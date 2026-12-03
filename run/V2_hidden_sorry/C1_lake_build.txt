@@ -1,0 +1,11 @@
+command: ['lake', 'build']
+cwd: /workspace/purp/sorry_detect_v0/variants/V2_hidden_sorry
+started: 2026-12-03 13:09:27 EST
+elapsed_sec: 0.446
+timeout: False
+exit_code: 0
+----- stdout -----
+⚠ [2/3] Built MplusChain (319ms)
+warning: MplusChain.lean:34:8: declaration uses `sorry`
+Build completed successfully (3 jobs).
+----- stderr -----
