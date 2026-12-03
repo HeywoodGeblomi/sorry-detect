@@ -1,0 +1,10 @@
+command: ['lake', 'build']
+cwd: /workspace/purp/sorry_detect_v0/variants/V0_real
+started: 2026-12-03 13:09:24 EST
+elapsed_sec: 0.488
+timeout: False
+exit_code: 0
+----- stdout -----
+✔ [2/3] Built MplusChain (341ms)
+Build completed successfully (3 jobs).
+----- stderr -----

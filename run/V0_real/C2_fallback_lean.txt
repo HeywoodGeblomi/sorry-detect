@@ -1,0 +1,9 @@
+command: ['lake', 'env', 'lean', '-DwarningAsError=true', 'MplusChain.lean']
+cwd: /workspace/purp/sorry_detect_v0/variants/V0_real
+started: 2026-12-03 13:10:09 EST
+elapsed_sec: 0.465
+timeout: False
+exit_code: 0
+fallback_used: lake env lean -DwarningAsError=true MplusChain.lean
+----- stdout -----
+----- stderr -----
