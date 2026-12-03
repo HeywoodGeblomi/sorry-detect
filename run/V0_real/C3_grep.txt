@@ -1,0 +1,8 @@
+command: ['grep', '-n', '-E', '(^|[^A-Za-z0-9_])sorry([^A-Za-z0-9_]|$)', 'MplusChain.lean']
+cwd: /workspace/purp/sorry_detect_v0/variants/V0_real
+started: 2026-12-03 13:09:24 EST
+elapsed_sec: 0.002
+timeout: False
+exit_code: 1
+----- stdout -----
+----- stderr -----

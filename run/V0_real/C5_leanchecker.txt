@@ -1,0 +1,8 @@
+command: ['lake', 'env', 'leanchecker', 'MplusChain']
+cwd: /workspace/purp/sorry_detect_v0/variants/V0_real
+started: 2026-12-03 13:09:25 EST
+elapsed_sec: 0.435
+timeout: False
+exit_code: 0
+----- stdout -----
+----- stderr -----
