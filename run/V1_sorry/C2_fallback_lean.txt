@@ -1,0 +1,10 @@
+command: ['lake', 'env', 'lean', '-DwarningAsError=true', 'MplusChain.lean']
+cwd: /workspace/purp/sorry_detect_v0/variants/V1_sorry
+started: 2026-12-03 13:10:10 EST
+elapsed_sec: 0.309
+timeout: False
+exit_code: 1
+fallback_used: lake env lean -DwarningAsError=true MplusChain.lean
+----- stdout -----
+MplusChain.lean:33:8: error: declaration uses `sorry`
+----- stderr -----

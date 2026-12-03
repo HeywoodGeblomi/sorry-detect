@@ -1,0 +1,9 @@
+command: ['grep', '-n', '-E', '(^|[^A-Za-z0-9_])sorry([^A-Za-z0-9_]|$)', 'MplusChain.lean']
+cwd: /workspace/purp/sorry_detect_v0/variants/V1_sorry
+started: 2026-12-03 13:09:26 EST
+elapsed_sec: 0.002
+timeout: False
+exit_code: 0
+----- stdout -----
+33:theorem A_eig : mv A ((10, 0), (-5, 15)) = smul u3 ((10, 0), (-5, 15)) := by sorry
+----- stderr -----
