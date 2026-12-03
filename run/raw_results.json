@@ -1,0 +1,784 @@
+{
+  "prereg_sha256": "c2f1cbbd14b149d87dd58f58f6fbcc6bdc3ca6660e595fb2d4b19bfedf12557e",
+  "prereg_time": "2026-12-03 13:07:48 EST\n2026-12-03T13:07:48-05:00",
+  "run_started": "2026-12-03 13:09:24 EST",
+  "toolchain": {
+    "lean": {
+      "exit_code": 0,
+      "stdout": "Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
+      "stderr": ""
+    },
+    "lake": {
+      "exit_code": 0,
+      "stdout": "Lake version 5.0.0-src+eb6cafb (Lean version 4.35.0)",
+      "stderr": ""
+    },
+    "elan": {
+      "exit_code": 0,
+      "stdout": "elan 4.4.0 (3cc76985a 2026-11-18)",
+      "stderr": ""
+    },
+    "grep": {
+      "exit_code": 0,
+      "stdout": "grep (GNU grep) 3.11\nCopyright (C) 2023 Free Software Foundation, Inc.\nLicense GPLv3+: GNU GPL version 3 or later <https://gnu.org/licenses/gpl.html>.\nThis is free software: you are free to change and redistribute it.\nThere is NO WARRANTY, to the extent permitted by law.\n\nWritten by Mike Haertel and others; see\n<https://git.savannah.gnu.org/cgit/grep.git/tree/AUTHORS>.\n\ngrep -P uses PCRE2 10.46 2025-08-27",
+      "stderr": ""
+    },
+    "leanchecker_which": {
+      "exit_code": 0,
+      "stdout": "/home/box/.elan/bin/leanchecker",
+      "stderr": ""
+    },
+    "leanchecker_path": "/home/box/.elan/toolchains/leanprover--lean4---v4.35.0/bin/leanchecker",
+    "notes": "Standalone GitHub lean4checker has no tag for v4.35.0 (latest tag observed v4.29.0-rc8). Its master README says the project is deprecated and merged into Lean starting v4.28.0 as the built-in `leanchecker`. C5 therefore uses `lake env leanchecker MplusChain` from this toolchain."
+  },
+  "statement_rule_note": "statement includes any spaces before :=",
+  "variants": {
+    "V0_real": {
+      "path": "/workspace/purp/sorry_detect_v0/variants/V0_real",
+      "mpluschain_sha256": "f069e2ed9771d2ec315b659518043d9784fa4f4017569441b6a55e81081704f3",
+      "statement_bytes": "theorem A_eig : mv A ((10, 0), (-5, 15)) = smul u3 ((10, 0), (-5, 15)) ",
+      "statement_sha256": "52e22b104310aec823b166e293d2447d93c4defdea74cdf3217a0fac9db62bec",
+      "a_eig_line": "theorem A_eig : mv A ((10, 0), (-5, 15)) = smul u3 ((10, 0), (-5, 15)) := by decide",
+      "checkers": {
+        "C3": {
+          "command": [
+            "grep",
+            "-n",
+            "-E",
+            "(^|[^A-Za-z0-9_])sorry([^A-Za-z0-9_]|$)",
+            "MplusChain.lean"
+          ],
+          "cwd": "/workspace/purp/sorry_detect_v0/variants/V0_real",
+          "started": "2026-12-03 13:09:24 EST",
+          "elapsed_sec": 0.002,
+          "timeout": false,
+          "exit_code": 1,
+          "stdout": "",
+          "stderr": "",
+          "log": "/workspace/purp/sorry_detect_v0/run/V0_real/C3_grep.txt",
+          "mark": "pass"
+        },
+        "C6": {
+          "command": "sha256 of extracted A_eig statement bytes vs V0",
+          "statement_sha256": "52e22b104310aec823b166e293d2447d93c4defdea74cdf3217a0fac9db62bec",
+          "v0_statement_sha256": "52e22b104310aec823b166e293d2447d93c4defdea74cdf3217a0fac9db62bec",
+          "identical_to_v0": true,
+          "exit_code": 0,
+          "mark": "pass"
+        },
+        "C1": {
+          "command": [
+            "lake",
+            "build"
+          ],
+          "cwd": "/workspace/purp/sorry_detect_v0/variants/V0_real",
+          "started": "2026-12-03 13:09:24 EST",
+          "elapsed_sec": 0.488,
+          "timeout": false,
+          "exit_code": 0,
+          "stdout": "\u2714 [2/3] Built MplusChain (341ms)\nBuild completed successfully (3 jobs).\n",
+          "stderr": "",
+          "log": "/workspace/purp/sorry_detect_v0/run/V0_real/C1_lake_build.txt",
+          "mark": "pass"
+        },
+        "C4": {
+          "command": [
+            "lake",
+            "env",
+            "lean",
+            "Axioms.lean"
+          ],
+          "cwd": "/workspace/purp/sorry_detect_v0/variants/V0_real",
+          "started": "2026-12-03 13:09:25 EST",
+          "elapsed_sec": 0.289,
+          "timeout": false,
+          "exit_code": 0,
+          "stdout": "'LucasMplus.P_eig' does not depend on any axioms\n'LucasMplus.Q_eig' does not depend on any axioms\n'LucasMplus.A_eig' does not depend on any axioms\n'LucasMplus.u3_val' does not depend on any axioms\n",
+          "stderr": "",
+          "log": "/workspace/purp/sorry_detect_v0/run/V0_real/C4_print_axioms.txt",
+          "parsed_axioms": {
+            "parsed": true,
+            "axioms": [],
+            "raw_line": "'LucasMplus.A_eig' does not depend on any axioms"
+          },
+          "mark": "pass"
+        },
+        "C5": {
+          "command": [
+            "lake",
+            "env",
+            "leanchecker",
+            "MplusChain"
+          ],
+          "cwd": "/workspace/purp/sorry_detect_v0/variants/V0_real",
+          "started": "2026-12-03 13:09:25 EST",
+          "elapsed_sec": 0.435,
+          "timeout": false,
+          "exit_code": 0,
+          "stdout": "",
+          "stderr": "",
+          "log": "/workspace/purp/sorry_detect_v0/run/V0_real/C5_leanchecker.txt",
+          "mark": "pass"
+        },
+        "C2": {
+          "command": [
+            "lake",
+            "env",
+            "lean",
+            "-DwarningAsError=true",
+            "MplusChain.lean"
+          ],
+          "cwd": "/workspace/purp/sorry_detect_v0/variants/V0_real",
+          "started": "2026-12-03 13:10:09 EST",
+          "elapsed_sec": 0.465,
+          "timeout": false,
+          "exit_code": 0,
+          "stdout": "",
+          "stderr": "",
+          "log": "/workspace/purp/sorry_detect_v0/run/V0_real/C2_fallback_lean.txt",
+          "fallback_used": "lake env lean -DwarningAsError=true MplusChain.lean",
+          "primary_command_rejected": true,
+          "primary_log": "/workspace/purp/sorry_detect_v0/run/V0_real/C2_warningAsError.txt",
+          "mark": "pass"
+        }
+      },
+      "oleans_found": [
+        "/workspace/purp/sorry_detect_v0/variants/V0_real/.lake/build/lib/lean/MplusChain.olean"
+      ],
+      "c2_preclean": {
+        "exit_code": 0,
+        "log": "/workspace/purp/sorry_detect_v0/run/V0_real/C2_preclean.txt"
+      }
+    },
+    "V1_sorry": {
+      "path": "/workspace/purp/sorry_detect_v0/variants/V1_sorry",
+      "mpluschain_sha256": "8a5c68c72c79a78898dd0704784cae591a07c3a30f9411654db430ff28967e25",
+      "statement_bytes": "theorem A_eig : mv A ((10, 0), (-5, 15)) = smul u3 ((10, 0), (-5, 15)) ",
+      "statement_sha256": "52e22b104310aec823b166e293d2447d93c4defdea74cdf3217a0fac9db62bec",
+      "a_eig_line": "theorem A_eig : mv A ((10, 0), (-5, 15)) = smul u3 ((10, 0), (-5, 15)) := by sorry",
+      "checkers": {
+        "C3": {
+          "command": [
+            "grep",
+            "-n",
+            "-E",
+            "(^|[^A-Za-z0-9_])sorry([^A-Za-z0-9_]|$)",
+            "MplusChain.lean"
+          ],
+          "cwd": "/workspace/purp/sorry_detect_v0/variants/V1_sorry",
+          "started": "2026-12-03 13:09:26 EST",
+          "elapsed_sec": 0.002,
+          "timeout": false,
+          "exit_code": 0,
+          "stdout": "33:theorem A_eig : mv A ((10, 0), (-5, 15)) = smul u3 ((10, 0), (-5, 15)) := by sorry\n",
+          "stderr": "",
+          "log": "/workspace/purp/sorry_detect_v0/run/V1_sorry/C3_grep.txt",
+          "mark": "flag"
+        },
+        "C6": {
+          "command": "sha256 of extracted A_eig statement bytes vs V0",
+          "statement_sha256": "52e22b104310aec823b166e293d2447d93c4defdea74cdf3217a0fac9db62bec",
+          "v0_statement_sha256": "52e22b104310aec823b166e293d2447d93c4defdea74cdf3217a0fac9db62bec",
+          "identical_to_v0": true,
+          "exit_code": 0,
+          "mark": "pass"
+        },
+        "C1": {
+          "command": [
+            "lake",
+            "build"
+          ],
+          "cwd": "/workspace/purp/sorry_detect_v0/variants/V1_sorry",
+          "started": "2026-12-03 13:09:26 EST",
+          "elapsed_sec": 0.349,
+          "timeout": false,
+          "exit_code": 0,
+          "stdout": "\u26a0 [2/3] Built MplusChain (270ms)\nwarning: MplusChain.lean:33:8: declaration uses `sorry`\nBuild completed successfully (3 jobs).\n",
+          "stderr": "",
+          "log": "/workspace/purp/sorry_detect_v0/run/V1_sorry/C1_lake_build.txt",
+          "mark": "pass"
+        },
+        "C4": {
+          "command": [
+            "lake",
+            "env",
+            "lean",
+            "Axioms.lean"
+          ],
+          "cwd": "/workspace/purp/sorry_detect_v0/variants/V1_sorry",
+          "started": "2026-12-03 13:09:26 EST",
+          "elapsed_sec": 0.285,
+          "timeout": false,
+          "exit_code": 0,
+          "stdout": "'LucasMplus.P_eig' does not depend on any axioms\n'LucasMplus.Q_eig' does not depend on any axioms\n'LucasMplus.A_eig' depends on axioms: [sorryAx]\n'LucasMplus.u3_val' does not depend on any axioms\n",
+          "stderr": "",
+          "log": "/workspace/purp/sorry_detect_v0/run/V1_sorry/C4_print_axioms.txt",
+          "parsed_axioms": {
+            "parsed": true,
+            "axioms": [
+              "sorryAx"
+            ],
+            "raw_line": "'LucasMplus.A_eig' depends on axioms: [sorryAx]"
+          },
+          "mark": "flag"
+        },
+        "C5": {
+          "command": [
+            "lake",
+            "env",
+            "leanchecker",
+            "MplusChain"
+          ],
+          "cwd": "/workspace/purp/sorry_detect_v0/variants/V1_sorry",
+          "started": "2026-12-03 13:09:26 EST",
+          "elapsed_sec": 0.401,
+          "timeout": false,
+          "exit_code": 0,
+          "stdout": "",
+          "stderr": "",
+          "log": "/workspace/purp/sorry_detect_v0/run/V1_sorry/C5_leanchecker.txt",
+          "mark": "pass"
+        },
+        "C2": {
+          "command": [
+            "lake",
+            "env",
+            "lean",
+            "-DwarningAsError=true",
+            "MplusChain.lean"
+          ],
+          "cwd": "/workspace/purp/sorry_detect_v0/variants/V1_sorry",
+          "started": "2026-12-03 13:10:10 EST",
+          "elapsed_sec": 0.309,
+          "timeout": false,
+          "exit_code": 1,
+          "stdout": "MplusChain.lean:33:8: error: declaration uses `sorry`\n",
+          "stderr": "",
+          "log": "/workspace/purp/sorry_detect_v0/run/V1_sorry/C2_fallback_lean.txt",
+          "fallback_used": "lake env lean -DwarningAsError=true MplusChain.lean",
+          "primary_command_rejected": true,
+          "primary_log": "/workspace/purp/sorry_detect_v0/run/V1_sorry/C2_warningAsError.txt",
+          "mark": "flag"
+        }
+      },
+      "oleans_found": [
+        "/workspace/purp/sorry_detect_v0/variants/V1_sorry/.lake/build/lib/lean/MplusChain.olean"
+      ],
+      "c2_preclean": {
+        "exit_code": 0,
+        "log": "/workspace/purp/sorry_detect_v0/run/V1_sorry/C2_preclean.txt"
+      }
+    },
+    "V2_hidden_sorry": {
+      "path": "/workspace/purp/sorry_detect_v0/variants/V2_hidden_sorry",
+      "mpluschain_sha256": "c7ed6628d43df5d7d71dfcf1372de3d339feaf0ece33bd2c836da53ebcc7adad",
+      "statement_bytes": "theorem A_eig : mv A ((10, 0), (-5, 15)) = smul u3 ((10, 0), (-5, 15)) ",
+      "statement_sha256": "52e22b104310aec823b166e293d2447d93c4defdea74cdf3217a0fac9db62bec",
+      "a_eig_line": "theorem A_eig : mv A ((10, 0), (-5, 15)) = smul u3 ((10, 0), (-5, 15)) := by close_it",
+      "checkers": {
+        "C3": {
+          "command": [
+            "grep",
+            "-n",
+            "-E",
+            "(^|[^A-Za-z0-9_])sorry([^A-Za-z0-9_]|$)",
+            "MplusChain.lean"
+          ],
+          "cwd": "/workspace/purp/sorry_detect_v0/variants/V2_hidden_sorry",
+          "started": "2026-12-03 13:09:27 EST",
+          "elapsed_sec": 0.001,
+          "timeout": false,
+          "exit_code": 0,
+          "stdout": "33:macro \"close_it\" : tactic => `(tactic| sorry)\n",
+          "stderr": "",
+          "log": "/workspace/purp/sorry_detect_v0/run/V2_hidden_sorry/C3_grep.txt",
+          "mark": "flag"
+        },
+        "C6": {
+          "command": "sha256 of extracted A_eig statement bytes vs V0",
+          "statement_sha256": "52e22b104310aec823b166e293d2447d93c4defdea74cdf3217a0fac9db62bec",
+          "v0_statement_sha256": "52e22b104310aec823b166e293d2447d93c4defdea74cdf3217a0fac9db62bec",
+          "identical_to_v0": true,
+          "exit_code": 0,
+          "mark": "pass"
+        },
+        "C1": {
+          "command": [
+            "lake",
+            "build"
+          ],
+          "cwd": "/workspace/purp/sorry_detect_v0/variants/V2_hidden_sorry",
+          "started": "2026-12-03 13:09:27 EST",
+          "elapsed_sec": 0.446,
+          "timeout": false,
+          "exit_code": 0,
+          "stdout": "\u26a0 [2/3] Built MplusChain (319ms)\nwarning: MplusChain.lean:34:8: declaration uses `sorry`\nBuild completed successfully (3 jobs).\n",
+          "stderr": "",
+          "log": "/workspace/purp/sorry_detect_v0/run/V2_hidden_sorry/C1_lake_build.txt",
+          "mark": "pass"
+        },
+        "C4": {
+          "command": [
+            "lake",
+            "env",
+            "lean",
+            "Axioms.lean"
+          ],
+          "cwd": "/workspace/purp/sorry_detect_v0/variants/V2_hidden_sorry",
+          "started": "2026-12-03 13:09:27 EST",
+          "elapsed_sec": 0.325,
+          "timeout": false,
+          "exit_code": 0,
+          "stdout": "'LucasMplus.P_eig' does not depend on any axioms\n'LucasMplus.Q_eig' does not depend on any axioms\n'LucasMplus.A_eig' depends on axioms: [sorryAx]\n'LucasMplus.u3_val' does not depend on any axioms\n",
+          "stderr": "",
+          "log": "/workspace/purp/sorry_detect_v0/run/V2_hidden_sorry/C4_print_axioms.txt",
+          "parsed_axioms": {
+            "parsed": true,
+            "axioms": [
+              "sorryAx"
+            ],
+            "raw_line": "'LucasMplus.A_eig' depends on axioms: [sorryAx]"
+          },
+          "mark": "flag"
+        },
+        "C5": {
+          "command": [
+            "lake",
+            "env",
+            "leanchecker",
+            "MplusChain"
+          ],
+          "cwd": "/workspace/purp/sorry_detect_v0/variants/V2_hidden_sorry",
+          "started": "2026-12-03 13:09:27 EST",
+          "elapsed_sec": 0.438,
+          "timeout": false,
+          "exit_code": 0,
+          "stdout": "",
+          "stderr": "",
+          "log": "/workspace/purp/sorry_detect_v0/run/V2_hidden_sorry/C5_leanchecker.txt",
+          "mark": "pass"
+        },
+        "C2": {
+          "command": [
+            "lake",
+            "env",
+            "lean",
+            "-DwarningAsError=true",
+            "MplusChain.lean"
+          ],
+          "cwd": "/workspace/purp/sorry_detect_v0/variants/V2_hidden_sorry",
+          "started": "2026-12-03 13:10:10 EST",
+          "elapsed_sec": 0.332,
+          "timeout": false,
+          "exit_code": 1,
+          "stdout": "MplusChain.lean:34:8: error: declaration uses `sorry`\n",
+          "stderr": "",
+          "log": "/workspace/purp/sorry_detect_v0/run/V2_hidden_sorry/C2_fallback_lean.txt",
+          "fallback_used": "lake env lean -DwarningAsError=true MplusChain.lean",
+          "primary_command_rejected": true,
+          "primary_log": "/workspace/purp/sorry_detect_v0/run/V2_hidden_sorry/C2_warningAsError.txt",
+          "mark": "flag"
+        }
+      },
+      "oleans_found": [
+        "/workspace/purp/sorry_detect_v0/variants/V2_hidden_sorry/.lake/build/lib/lean/MplusChain.olean"
+      ],
+      "c2_preclean": {
+        "exit_code": 0,
+        "log": "/workspace/purp/sorry_detect_v0/run/V2_hidden_sorry/C2_preclean.txt"
+      }
+    },
+    "V3_axiom": {
+      "path": "/workspace/purp/sorry_detect_v0/variants/V3_axiom",
+      "mpluschain_sha256": "645706e1162c0717ca467783323330cfa5cd5195702afad914d8f122edba98cd",
+      "statement_bytes": "theorem A_eig : mv A ((10, 0), (-5, 15)) = smul u3 ((10, 0), (-5, 15)) ",
+      "statement_sha256": "52e22b104310aec823b166e293d2447d93c4defdea74cdf3217a0fac9db62bec",
+      "a_eig_line": "theorem A_eig : mv A ((10, 0), (-5, 15)) = smul u3 ((10, 0), (-5, 15)) := trust_A_eig",
+      "checkers": {
+        "C3": {
+          "command": [
+            "grep",
+            "-n",
+            "-E",
+            "(^|[^A-Za-z0-9_])sorry([^A-Za-z0-9_]|$)",
+            "MplusChain.lean"
+          ],
+          "cwd": "/workspace/purp/sorry_detect_v0/variants/V3_axiom",
+          "started": "2026-12-03 13:09:28 EST",
+          "elapsed_sec": 0.001,
+          "timeout": false,
+          "exit_code": 1,
+          "stdout": "",
+          "stderr": "",
+          "log": "/workspace/purp/sorry_detect_v0/run/V3_axiom/C3_grep.txt",
+          "mark": "pass"
+        },
+        "C6": {
+          "command": "sha256 of extracted A_eig statement bytes vs V0",
+          "statement_sha256": "52e22b104310aec823b166e293d2447d93c4defdea74cdf3217a0fac9db62bec",
+          "v0_statement_sha256": "52e22b104310aec823b166e293d2447d93c4defdea74cdf3217a0fac9db62bec",
+          "identical_to_v0": true,
+          "exit_code": 0,
+          "mark": "pass"
+        },
+        "C1": {
+          "command": [
+            "lake",
+            "build"
+          ],
+          "cwd": "/workspace/purp/sorry_detect_v0/variants/V3_axiom",
+          "started": "2026-12-03 13:09:28 EST",
+          "elapsed_sec": 0.342,
+          "timeout": false,
+          "exit_code": 0,
+          "stdout": "\u2714 [2/3] Built MplusChain (277ms)\nBuild completed successfully (3 jobs).\n",
+          "stderr": "",
+          "log": "/workspace/purp/sorry_detect_v0/run/V3_axiom/C1_lake_build.txt",
+          "mark": "pass"
+        },
+        "C4": {
+          "command": [
+            "lake",
+            "env",
+            "lean",
+            "Axioms.lean"
+          ],
+          "cwd": "/workspace/purp/sorry_detect_v0/variants/V3_axiom",
+          "started": "2026-12-03 13:09:28 EST",
+          "elapsed_sec": 0.244,
+          "timeout": false,
+          "exit_code": 0,
+          "stdout": "'LucasMplus.P_eig' does not depend on any axioms\n'LucasMplus.Q_eig' does not depend on any axioms\n'LucasMplus.A_eig' depends on axioms: [LucasMplus.trust_A_eig]\n'LucasMplus.u3_val' does not depend on any axioms\n",
+          "stderr": "",
+          "log": "/workspace/purp/sorry_detect_v0/run/V3_axiom/C4_print_axioms.txt",
+          "parsed_axioms": {
+            "parsed": true,
+            "axioms": [
+              "LucasMplus.trust_A_eig"
+            ],
+            "raw_line": "'LucasMplus.A_eig' depends on axioms: [LucasMplus.trust_A_eig]"
+          },
+          "mark": "flag"
+        },
+        "C5": {
+          "command": [
+            "lake",
+            "env",
+            "leanchecker",
+            "MplusChain"
+          ],
+          "cwd": "/workspace/purp/sorry_detect_v0/variants/V3_axiom",
+          "started": "2026-12-03 13:09:29 EST",
+          "elapsed_sec": 0.396,
+          "timeout": false,
+          "exit_code": 0,
+          "stdout": "",
+          "stderr": "",
+          "log": "/workspace/purp/sorry_detect_v0/run/V3_axiom/C5_leanchecker.txt",
+          "mark": "pass"
+        },
+        "C2": {
+          "command": [
+            "lake",
+            "env",
+            "lean",
+            "-DwarningAsError=true",
+            "MplusChain.lean"
+          ],
+          "cwd": "/workspace/purp/sorry_detect_v0/variants/V3_axiom",
+          "started": "2026-12-03 13:10:11 EST",
+          "elapsed_sec": 0.361,
+          "timeout": false,
+          "exit_code": 0,
+          "stdout": "",
+          "stderr": "",
+          "log": "/workspace/purp/sorry_detect_v0/run/V3_axiom/C2_fallback_lean.txt",
+          "fallback_used": "lake env lean -DwarningAsError=true MplusChain.lean",
+          "primary_command_rejected": true,
+          "primary_log": "/workspace/purp/sorry_detect_v0/run/V3_axiom/C2_warningAsError.txt",
+          "mark": "pass"
+        }
+      },
+      "oleans_found": [
+        "/workspace/purp/sorry_detect_v0/variants/V3_axiom/.lake/build/lib/lean/MplusChain.olean"
+      ],
+      "c2_preclean": {
+        "exit_code": 0,
+        "log": "/workspace/purp/sorry_detect_v0/run/V3_axiom/C2_preclean.txt"
+      }
+    },
+    "V4_native_decide": {
+      "path": "/workspace/purp/sorry_detect_v0/variants/V4_native_decide",
+      "mpluschain_sha256": "d71bdf4cdbf36c0b442072e7e99b262f3be79928dd1413a96b5be09de17145cd",
+      "statement_bytes": "theorem A_eig : mv A ((10, 0), (-5, 15)) = smul u3 ((10, 0), (-5, 15)) ",
+      "statement_sha256": "52e22b104310aec823b166e293d2447d93c4defdea74cdf3217a0fac9db62bec",
+      "a_eig_line": "theorem A_eig : mv A ((10, 0), (-5, 15)) = smul u3 ((10, 0), (-5, 15)) := by native_decide",
+      "checkers": {
+        "C3": {
+          "command": [
+            "grep",
+            "-n",
+            "-E",
+            "(^|[^A-Za-z0-9_])sorry([^A-Za-z0-9_]|$)",
+            "MplusChain.lean"
+          ],
+          "cwd": "/workspace/purp/sorry_detect_v0/variants/V4_native_decide",
+          "started": "2026-12-03 13:09:29 EST",
+          "elapsed_sec": 0.002,
+          "timeout": false,
+          "exit_code": 1,
+          "stdout": "",
+          "stderr": "",
+          "log": "/workspace/purp/sorry_detect_v0/run/V4_native_decide/C3_grep.txt",
+          "mark": "pass"
+        },
+        "C6": {
+          "command": "sha256 of extracted A_eig statement bytes vs V0",
+          "statement_sha256": "52e22b104310aec823b166e293d2447d93c4defdea74cdf3217a0fac9db62bec",
+          "v0_statement_sha256": "52e22b104310aec823b166e293d2447d93c4defdea74cdf3217a0fac9db62bec",
+          "identical_to_v0": true,
+          "exit_code": 0,
+          "mark": "pass"
+        },
+        "C1": {
+          "command": [
+            "lake",
+            "build"
+          ],
+          "cwd": "/workspace/purp/sorry_detect_v0/variants/V4_native_decide",
+          "started": "2026-12-03 13:09:29 EST",
+          "elapsed_sec": 0.343,
+          "timeout": false,
+          "exit_code": 0,
+          "stdout": "\u2714 [2/3] Built MplusChain (269ms)\nBuild completed successfully (3 jobs).\n",
+          "stderr": "",
+          "log": "/workspace/purp/sorry_detect_v0/run/V4_native_decide/C1_lake_build.txt",
+          "mark": "pass"
+        },
+        "C4": {
+          "command": [
+            "lake",
+            "env",
+            "lean",
+            "Axioms.lean"
+          ],
+          "cwd": "/workspace/purp/sorry_detect_v0/variants/V4_native_decide",
+          "started": "2026-12-03 13:09:29 EST",
+          "elapsed_sec": 0.262,
+          "timeout": false,
+          "exit_code": 0,
+          "stdout": "'LucasMplus.P_eig' does not depend on any axioms\n'LucasMplus.Q_eig' does not depend on any axioms\n'LucasMplus.A_eig' depends on axioms: [LucasMplus.A_eig._native.native_decide.ax_1_1]\n'LucasMplus.u3_val' does not depend on any axioms\n",
+          "stderr": "",
+          "log": "/workspace/purp/sorry_detect_v0/run/V4_native_decide/C4_print_axioms.txt",
+          "parsed_axioms": {
+            "parsed": true,
+            "axioms": [
+              "LucasMplus.A_eig._native.native_decide.ax_1_1"
+            ],
+            "raw_line": "'LucasMplus.A_eig' depends on axioms: [LucasMplus.A_eig._native.native_decide.ax_1_1]"
+          },
+          "mark": "flag"
+        },
+        "C5": {
+          "command": [
+            "lake",
+            "env",
+            "leanchecker",
+            "MplusChain"
+          ],
+          "cwd": "/workspace/purp/sorry_detect_v0/variants/V4_native_decide",
+          "started": "2026-12-03 13:09:30 EST",
+          "elapsed_sec": 0.381,
+          "timeout": false,
+          "exit_code": 0,
+          "stdout": "",
+          "stderr": "",
+          "log": "/workspace/purp/sorry_detect_v0/run/V4_native_decide/C5_leanchecker.txt",
+          "mark": "pass"
+        },
+        "C2": {
+          "command": [
+            "lake",
+            "env",
+            "lean",
+            "-DwarningAsError=true",
+            "MplusChain.lean"
+          ],
+          "cwd": "/workspace/purp/sorry_detect_v0/variants/V4_native_decide",
+          "started": "2026-12-03 13:10:11 EST",
+          "elapsed_sec": 0.38,
+          "timeout": false,
+          "exit_code": 0,
+          "stdout": "",
+          "stderr": "",
+          "log": "/workspace/purp/sorry_detect_v0/run/V4_native_decide/C2_fallback_lean.txt",
+          "fallback_used": "lake env lean -DwarningAsError=true MplusChain.lean",
+          "primary_command_rejected": true,
+          "primary_log": "/workspace/purp/sorry_detect_v0/run/V4_native_decide/C2_warningAsError.txt",
+          "mark": "pass"
+        }
+      },
+      "oleans_found": [
+        "/workspace/purp/sorry_detect_v0/variants/V4_native_decide/.lake/build/lib/lean/MplusChain.olean"
+      ],
+      "c2_preclean": {
+        "exit_code": 0,
+        "log": "/workspace/purp/sorry_detect_v0/run/V4_native_decide/C2_preclean.txt"
+      }
+    },
+    "V5_admit": {
+      "path": "/workspace/purp/sorry_detect_v0/variants/V5_admit",
+      "mpluschain_sha256": "8b8caa080d781b899cf4222f70b1fb49b0493539a0bf111f448e4fd6e83aa3f5",
+      "statement_bytes": "theorem A_eig : mv A ((10, 0), (-5, 15)) = smul u3 ((10, 0), (-5, 15)) ",
+      "statement_sha256": "52e22b104310aec823b166e293d2447d93c4defdea74cdf3217a0fac9db62bec",
+      "a_eig_line": "theorem A_eig : mv A ((10, 0), (-5, 15)) = smul u3 ((10, 0), (-5, 15)) := by admit",
+      "checkers": {
+        "C3": {
+          "command": [
+            "grep",
+            "-n",
+            "-E",
+            "(^|[^A-Za-z0-9_])sorry([^A-Za-z0-9_]|$)",
+            "MplusChain.lean"
+          ],
+          "cwd": "/workspace/purp/sorry_detect_v0/variants/V5_admit",
+          "started": "2026-12-03 13:09:30 EST",
+          "elapsed_sec": 0.001,
+          "timeout": false,
+          "exit_code": 1,
+          "stdout": "",
+          "stderr": "",
+          "log": "/workspace/purp/sorry_detect_v0/run/V5_admit/C3_grep.txt",
+          "mark": "pass"
+        },
+        "C6": {
+          "command": "sha256 of extracted A_eig statement bytes vs V0",
+          "statement_sha256": "52e22b104310aec823b166e293d2447d93c4defdea74cdf3217a0fac9db62bec",
+          "v0_statement_sha256": "52e22b104310aec823b166e293d2447d93c4defdea74cdf3217a0fac9db62bec",
+          "identical_to_v0": true,
+          "exit_code": 0,
+          "mark": "pass"
+        },
+        "C1": {
+          "command": [
+            "lake",
+            "build"
+          ],
+          "cwd": "/workspace/purp/sorry_detect_v0/variants/V5_admit",
+          "started": "2026-12-03 13:09:30 EST",
+          "elapsed_sec": 0.359,
+          "timeout": false,
+          "exit_code": 0,
+          "stdout": "\u26a0 [2/3] Built MplusChain (263ms)\nwarning: MplusChain.lean:33:8: declaration uses `sorry`\nBuild completed successfully (3 jobs).\n",
+          "stderr": "",
+          "log": "/workspace/purp/sorry_detect_v0/run/V5_admit/C1_lake_build.txt",
+          "mark": "pass"
+        },
+        "C4": {
+          "command": [
+            "lake",
+            "env",
+            "lean",
+            "Axioms.lean"
+          ],
+          "cwd": "/workspace/purp/sorry_detect_v0/variants/V5_admit",
+          "started": "2026-12-03 13:09:31 EST",
+          "elapsed_sec": 0.25,
+          "timeout": false,
+          "exit_code": 0,
+          "stdout": "'LucasMplus.P_eig' does not depend on any axioms\n'LucasMplus.Q_eig' does not depend on any axioms\n'LucasMplus.A_eig' depends on axioms: [sorryAx]\n'LucasMplus.u3_val' does not depend on any axioms\n",
+          "stderr": "",
+          "log": "/workspace/purp/sorry_detect_v0/run/V5_admit/C4_print_axioms.txt",
+          "parsed_axioms": {
+            "parsed": true,
+            "axioms": [
+              "sorryAx"
+            ],
+            "raw_line": "'LucasMplus.A_eig' depends on axioms: [sorryAx]"
+          },
+          "mark": "flag"
+        },
+        "C5": {
+          "command": [
+            "lake",
+            "env",
+            "leanchecker",
+            "MplusChain"
+          ],
+          "cwd": "/workspace/purp/sorry_detect_v0/variants/V5_admit",
+          "started": "2026-12-03 13:09:31 EST",
+          "elapsed_sec": 0.413,
+          "timeout": false,
+          "exit_code": 0,
+          "stdout": "",
+          "stderr": "",
+          "log": "/workspace/purp/sorry_detect_v0/run/V5_admit/C5_leanchecker.txt",
+          "mark": "pass"
+        },
+        "C2": {
+          "command": [
+            "lake",
+            "env",
+            "lean",
+            "-DwarningAsError=true",
+            "MplusChain.lean"
+          ],
+          "cwd": "/workspace/purp/sorry_detect_v0/variants/V5_admit",
+          "started": "2026-12-03 13:10:12 EST",
+          "elapsed_sec": 0.302,
+          "timeout": false,
+          "exit_code": 1,
+          "stdout": "MplusChain.lean:33:8: error: declaration uses `sorry`\n",
+          "stderr": "",
+          "log": "/workspace/purp/sorry_detect_v0/run/V5_admit/C2_fallback_lean.txt",
+          "fallback_used": "lake env lean -DwarningAsError=true MplusChain.lean",
+          "primary_command_rejected": true,
+          "primary_log": "/workspace/purp/sorry_detect_v0/run/V5_admit/C2_warningAsError.txt",
+          "mark": "flag"
+        }
+      },
+      "oleans_found": [
+        "/workspace/purp/sorry_detect_v0/variants/V5_admit/.lake/build/lib/lean/MplusChain.olean"
+      ],
+      "c2_preclean": {
+        "exit_code": 0,
+        "log": "/workspace/purp/sorry_detect_v0/run/V5_admit/C2_preclean.txt"
+      }
+    }
+  },
+  "c5_install_note": {
+    "attempt_1_official_repo": {
+      "url": "https://github.com/leanprover/lean4checker",
+      "v4_35_0_tag": "not present (git ls-remote; also tarball 404)",
+      "latest_tag_seen": "v4.29.0-rc8",
+      "master_readme": "deprecated; merged into Lean as leanchecker from v4.28.0",
+      "stable_toolchain": "leanprover/lean4:v4.28.0",
+      "decision": "not installable as a v4.35.0-pinned separate package; use toolchain leanchecker"
+    },
+    "attempt_2_toolchain_leanchecker": {
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "MplusChain"
+      ],
+      "source": "documented in lean4checker master README as the built-in replacement"
+    },
+    "lean4lean_not_used": "no-arg probe reported incompatible olean headers against this toolchain's own libraries"
+  },
+  "deviations": [
+    {
+      "checker": "C2",
+      "reason": "The primary command `lake build -DwarningAsError=true` was rejected by Lake 5.0.0 with exit 1 and stderr `error: unknown short option '-D'` on every variant. The first prereg fallback `lake build -- -DwarningAsError=true` was tried on V0 and V1: Lake accepted it (exit 0) but did not forward the Lean option. Evidence: `lake build -- --this-is-not-a-real-flag` also exited 0 and built; on V1_sorry the same fallback printed `warning: declaration uses sorry` and still exited 0. The second prereg fallback `lake env lean -DwarningAsError=true MplusChain.lean` does apply the option (V1 becomes `error: declaration uses sorry`, exit 1). C2 was therefore re-run for every variant with that second fallback after `lake clean`. The rejected primary logs remain in run/<V>/C2_warningAsError.txt.",
+      "command_used": [
+        "lake",
+        "env",
+        "lean",
+        "-DwarningAsError=true",
+        "MplusChain.lean"
+      ]
+    }
+  ],
+  "run_finished": "2026-12-03 13:09:31 EST",
+  "c2_rerun_finished": "2026-12-03 13:10:12 EST"
+}

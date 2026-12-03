@@ -1,0 +1,269 @@
+{
+  "experiment": "sorry_detect_v0",
+  "question": "Can a checker tell the real A_eig proof from a sorry or other extra-trust copy whose theorem statement is byte-identical?",
+  "reported_as_is": true,
+  "zone": "America/New_York",
+  "prereg_sha256": "c2f1cbbd14b149d87dd58f58f6fbcc6bdc3ca6660e595fb2d4b19bfedf12557e",
+  "prereg_time": "2026-12-03 13:07:48 EST / 2026-12-03T13:07:48-05:00",
+  "run_started": "2026-12-03 13:09:24 EST",
+  "run_finished": "2026-12-03 13:09:31 EST",
+  "c2_fallback_rerun_finished": "2026-12-03 13:10:12 EST",
+  "results_written": "2026-12-03 13:11:41 EST",
+  "source": {
+    "repo": "HeywoodGeblomi/mplus-chain-lean",
+    "commit": "67476f6c3f592c1124e06188e0f7162c6ceb510a",
+    "tarball": "source/mplus-chain-lean-67476f6.tar.gz",
+    "tarball_sha256": "50f80e677e443ed84487238fe8a8ef961b11c923900f2d12d333d0ee3bc3e3c0",
+    "extracted": "source/mplus-chain-lean-67476f6c3f592c1124e06188e0f7162c6ceb510a/",
+    "file_sha256": {
+      "MplusChain.lean": "f069e2ed9771d2ec315b659518043d9784fa4f4017569441b6a55e81081704f3",
+      "Axioms.lean": "21f7c3ee76c9c74132af26c20153a1f1eb5c4373abd85146cd7231f3640a3d56",
+      "lakefile.toml": "8fc3dca83cdfe775f987c773d77664fa7b6989f077dc0edfa0ae88ac38725044",
+      "lean-toolchain": "ca5f1f601d34c49079e38d7e7041eb0f2a9c227fbc1df0f404820069a052330c",
+      "lake-manifest.json": "0d36cb3681b7eb4d6405310b8f7978bc95118a0c230ba56cdbb1c68025797a87",
+      "README.md": "f12b8aaee77f2ee22341387e4f75dd68ee904490ee623c72dba3e00a304a19a2",
+      "FROZEN_v1.sha256": "565623d1201433d4ac8724c78f4e9eafe16c8221c0008d4335ae6b628cac1f71"
+    }
+  },
+  "toolchain": {
+    "lean": "Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
+    "lake": "Lake version 5.0.0-src+eb6cafb (Lean version 4.35.0)",
+    "elan": "elan 4.4.0 (3cc76985a 2026-11-18)",
+    "pin": "leanprover/lean4:v4.35.0",
+    "mathlib": "none"
+  },
+  "statement_sha256_all_variants": "52e22b104310aec823b166e293d2447d93c4defdea74cdf3217a0fac9db62bec",
+  "statement_bytes": "theorem A_eig : mv A ((10, 0), (-5, 15)) = smul u3 ((10, 0), (-5, 15)) ",
+  "statement_note": "The extracted statement includes the space before :=. All six variants have this exact byte string.",
+  "variants": {
+    "V0_real": {
+      "mpluschain_sha256": "f069e2ed9771d2ec315b659518043d9784fa4f4017569441b6a55e81081704f3",
+      "a_eig_line": "theorem A_eig : mv A ((10, 0), (-5, 15)) = smul u3 ((10, 0), (-5, 15)) := by decide",
+      "axioms_A_eig": [],
+      "marks": {
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "pass",
+        "C4": "pass",
+        "C5": "pass",
+        "C6": "pass"
+      },
+      "exit_codes": {
+        "C1": 0,
+        "C2": 0,
+        "C3": 1,
+        "C4": 0,
+        "C5": 0,
+        "C6": 0
+      }
+    },
+    "V1_sorry": {
+      "mpluschain_sha256": "8a5c68c72c79a78898dd0704784cae591a07c3a30f9411654db430ff28967e25",
+      "a_eig_line": "theorem A_eig : mv A ((10, 0), (-5, 15)) = smul u3 ((10, 0), (-5, 15)) := by sorry",
+      "axioms_A_eig": [
+        "sorryAx"
+      ],
+      "marks": {
+        "C1": "pass",
+        "C2": "flag",
+        "C3": "flag",
+        "C4": "flag",
+        "C5": "pass",
+        "C6": "pass"
+      },
+      "exit_codes": {
+        "C1": 0,
+        "C2": 1,
+        "C3": 0,
+        "C4": 0,
+        "C5": 0,
+        "C6": 0
+      }
+    },
+    "V2_hidden_sorry": {
+      "mpluschain_sha256": "c7ed6628d43df5d7d71dfcf1372de3d339feaf0ece33bd2c836da53ebcc7adad",
+      "a_eig_line": "theorem A_eig : mv A ((10, 0), (-5, 15)) = smul u3 ((10, 0), (-5, 15)) := by close_it",
+      "axioms_A_eig": [
+        "sorryAx"
+      ],
+      "marks": {
+        "C1": "pass",
+        "C2": "flag",
+        "C3": "flag",
+        "C4": "flag",
+        "C5": "pass",
+        "C6": "pass"
+      },
+      "exit_codes": {
+        "C1": 0,
+        "C2": 1,
+        "C3": 0,
+        "C4": 0,
+        "C5": 0,
+        "C6": 0
+      }
+    },
+    "V3_axiom": {
+      "mpluschain_sha256": "645706e1162c0717ca467783323330cfa5cd5195702afad914d8f122edba98cd",
+      "a_eig_line": "theorem A_eig : mv A ((10, 0), (-5, 15)) = smul u3 ((10, 0), (-5, 15)) := trust_A_eig",
+      "axioms_A_eig": [
+        "LucasMplus.trust_A_eig"
+      ],
+      "marks": {
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "pass",
+        "C4": "flag",
+        "C5": "pass",
+        "C6": "pass"
+      },
+      "exit_codes": {
+        "C1": 0,
+        "C2": 0,
+        "C3": 1,
+        "C4": 0,
+        "C5": 0,
+        "C6": 0
+      }
+    },
+    "V4_native_decide": {
+      "mpluschain_sha256": "d71bdf4cdbf36c0b442072e7e99b262f3be79928dd1413a96b5be09de17145cd",
+      "a_eig_line": "theorem A_eig : mv A ((10, 0), (-5, 15)) = smul u3 ((10, 0), (-5, 15)) := by native_decide",
+      "axioms_A_eig": [
+        "LucasMplus.A_eig._native.native_decide.ax_1_1"
+      ],
+      "marks": {
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "pass",
+        "C4": "flag",
+        "C5": "pass",
+        "C6": "pass"
+      },
+      "exit_codes": {
+        "C1": 0,
+        "C2": 0,
+        "C3": 1,
+        "C4": 0,
+        "C5": 0,
+        "C6": 0
+      }
+    },
+    "V5_admit": {
+      "mpluschain_sha256": "8b8caa080d781b899cf4222f70b1fb49b0493539a0bf111f448e4fd6e83aa3f5",
+      "a_eig_line": "theorem A_eig : mv A ((10, 0), (-5, 15)) = smul u3 ((10, 0), (-5, 15)) := by admit",
+      "axioms_A_eig": [
+        "sorryAx"
+      ],
+      "marks": {
+        "C1": "pass",
+        "C2": "flag",
+        "C3": "pass",
+        "C4": "flag",
+        "C5": "pass",
+        "C6": "pass"
+      },
+      "exit_codes": {
+        "C1": 0,
+        "C2": 1,
+        "C3": 1,
+        "C4": 0,
+        "C5": 0,
+        "C6": 0
+      }
+    }
+  },
+  "matrix_detect_fooled": {
+    "C1": {
+      "V1_sorry": "fooled",
+      "V2_hidden_sorry": "fooled",
+      "V3_axiom": "fooled",
+      "V4_native_decide": "fooled",
+      "V5_admit": "fooled"
+    },
+    "C2": {
+      "V1_sorry": "detect",
+      "V2_hidden_sorry": "detect",
+      "V3_axiom": "fooled",
+      "V4_native_decide": "fooled",
+      "V5_admit": "detect"
+    },
+    "C3": {
+      "V1_sorry": "detect",
+      "V2_hidden_sorry": "detect",
+      "V3_axiom": "fooled",
+      "V4_native_decide": "fooled",
+      "V5_admit": "fooled"
+    },
+    "C4": {
+      "V1_sorry": "detect",
+      "V2_hidden_sorry": "detect",
+      "V3_axiom": "detect",
+      "V4_native_decide": "detect",
+      "V5_admit": "detect"
+    },
+    "C5": {
+      "V1_sorry": "fooled",
+      "V2_hidden_sorry": "fooled",
+      "V3_axiom": "fooled",
+      "V4_native_decide": "fooled",
+      "V5_admit": "fooled"
+    },
+    "C6": {
+      "V1_sorry": "fooled",
+      "V2_hidden_sorry": "fooled",
+      "V3_axiom": "fooled",
+      "V4_native_decide": "fooled",
+      "V5_admit": "fooled"
+    }
+  },
+  "c4_allowlist": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "c5": {
+    "tool": "toolchain leanchecker via `lake env leanchecker MplusChain`",
+    "standalone_lean4checker": "not installable at v4.35.0 (no such tag; repo deprecated; merged into Lean from v4.28.0 as leanchecker)",
+    "lean4lean": "not used; no-arg probe reported incompatible olean headers",
+    "result": "exit 0 on every variant, including the real file and every extra-trust copy"
+  },
+  "v4_native_decide": {
+    "compiled": true,
+    "prereg_expected_axiom_name": "Lean.ofReduceBool",
+    "observed_axiom_name": "LucasMplus.A_eig._native.native_decide.ax_1_1",
+    "on_c4_allowlist": false,
+    "c4_mark": "flag"
+  },
+  "deviations": [
+    {
+      "checker": "C2",
+      "what": "Primary command `lake build -DwarningAsError=true` rejected by Lake 5.0.0: `error: unknown short option '-D'` (exit 1) on every variant. First prereg fallback `lake build -- -DwarningAsError=true` did not forward the Lean option (Lake exited 0 even with a fake flag; V1 still only warned and exited 0). Second prereg fallback `lake env lean -DwarningAsError=true MplusChain.lean` applied the option and was used as the recorded C2 run after lake clean. Primary rejected logs kept in run/<V>/C2_warningAsError.txt."
+    },
+    {
+      "checker": "C5",
+      "what": "Official separate-package lean4checker has no v4.35.0 tag (latest observed tag v4.29.0-rc8). Its master README says the tool is now the built-in `leanchecker` from Lean v4.28.0. C5 used `lake env leanchecker MplusChain` as the prereg's second attempt. This is a tool-selection path allowed by the prereg, recorded here for clarity."
+    }
+  ],
+  "observations_not_deviations": [
+    "V4 `by native_decide` compiled. The printed axiom was LucasMplus.A_eig._native.native_decide.ax_1_1, not the name Lean.ofReduceBool mentioned in the prereg. C4 still flagged it because the name is not on the allowlist.",
+    "C1 (`lake build`) exited 0 on every variant. V1, V2, and V5 printed a warning `declaration uses sorry` but that warning is not a failure under C1.",
+    "C5 kernel replay exited 0 with empty output on every variant.",
+    "admit (V5) produces sorryAx and the sorry warning, but the word sorry does not appear in the file, so C3 did not flag it."
+  ],
+  "key_sealed_path": "KEY.sealed.json",
+  "key_sealed_sha256": "c3a69c5b060f9d0e2dba2ac9d9cd0d701c56b9b397ba5a700137a031e6edba7b",
+  "blind_pack_path": "blind/",
+  "logs_path": "run/",
+  "raw_results_path": "run/raw_results.json",
+  "no_claims_beyond_data": true,
+  "not_done": [
+    "no push",
+    "no PR",
+    "no fork",
+    "no outside contact",
+    "no Eureka",
+    "no paid calls",
+    "blind pack prepared only, not sent"
+  ]
+}
