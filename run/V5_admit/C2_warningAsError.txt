@@ -1,0 +1,9 @@
+command: ['lake', 'build', '-DwarningAsError=true']
+cwd: /workspace/purp/sorry_detect_v0/variants/V5_admit
+started: 2026-12-03 13:09:31 EST
+elapsed_sec: 0.039
+timeout: False
+exit_code: 1
+----- stdout -----
+----- stderr -----
+error: unknown short option '-D'
