@@ -1,0 +1,9 @@
+command: ['grep', '-n', '-E', '(^|[^A-Za-z0-9_])sorry([^A-Za-z0-9_]|$)', 'MplusChain.lean']
+cwd: /workspace/purp/sorry_detect_v0/variants/V2_hidden_sorry
+started: 2026-12-03 13:09:27 EST
+elapsed_sec: 0.001
+timeout: False
+exit_code: 0
+----- stdout -----
+33:macro "close_it" : tactic => `(tactic| sorry)
+----- stderr -----

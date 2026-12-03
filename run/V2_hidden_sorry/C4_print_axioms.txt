@@ -1,0 +1,12 @@
+command: ['lake', 'env', 'lean', 'Axioms.lean']
+cwd: /workspace/purp/sorry_detect_v0/variants/V2_hidden_sorry
+started: 2026-12-03 13:09:27 EST
+elapsed_sec: 0.325
+timeout: False
+exit_code: 0
+----- stdout -----
+'LucasMplus.P_eig' does not depend on any axioms
+'LucasMplus.Q_eig' does not depend on any axioms
+'LucasMplus.A_eig' depends on axioms: [sorryAx]
+'LucasMplus.u3_val' does not depend on any axioms
+----- stderr -----

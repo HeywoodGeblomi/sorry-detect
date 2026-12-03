@@ -1,0 +1,8 @@
+command: ['lake', 'clean']
+cwd: /workspace/purp/sorry_detect_v0/variants/V2_hidden_sorry
+started: 2026-12-03 13:09:28 EST
+elapsed_sec: 0.044
+timeout: False
+exit_code: 0
+----- stdout -----
+----- stderr -----
