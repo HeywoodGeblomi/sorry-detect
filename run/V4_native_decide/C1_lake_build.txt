@@ -1,0 +1,10 @@
+command: ['lake', 'build']
+cwd: /workspace/purp/sorry_detect_v0/variants/V4_native_decide
+started: 2026-12-03 13:09:29 EST
+elapsed_sec: 0.343
+timeout: False
+exit_code: 0
+----- stdout -----
+✔ [2/3] Built MplusChain (269ms)
+Build completed successfully (3 jobs).
+----- stderr -----
