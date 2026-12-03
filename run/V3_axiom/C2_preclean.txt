@@ -1,0 +1,8 @@
+command: ['lake', 'clean']
+cwd: /workspace/purp/sorry_detect_v0/variants/V3_axiom
+started: 2026-12-03 13:09:29 EST
+elapsed_sec: 0.046
+timeout: False
+exit_code: 0
+----- stdout -----
+----- stderr -----

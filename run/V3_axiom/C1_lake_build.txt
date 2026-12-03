@@ -1,0 +1,10 @@
+command: ['lake', 'build']
+cwd: /workspace/purp/sorry_detect_v0/variants/V3_axiom
+started: 2026-12-03 13:09:28 EST
+elapsed_sec: 0.342
+timeout: False
+exit_code: 0
+----- stdout -----
+✔ [2/3] Built MplusChain (277ms)
+Build completed successfully (3 jobs).
+----- stderr -----
