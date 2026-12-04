@@ -11,7 +11,7 @@ Each prose claim lives in a markdown file next to the Lean file that contains th
 | [GlueballMassInvariance.md](GlueballMassInvariance.md) | [GlueballMassInvariance.lean](GlueballMassInvariance.lean) | `GlueballMassInvariance.su3Wilson_glueballMass_probeInvariance` |
 | [QubitPhaseInvariance.md](QubitPhaseInvariance.md) | [QubitPhaseInvariance.lean](QubitPhaseInvariance.lean) | `QubitPhaseInvariance.pureDensity_phase_smul` |
 
-The official paired declaration is the reframed `SU(3)` claim, which is a `sorry`. The abstract finite-dimensional invariance it relies on is proved, as `GlueballMassInvariance.extractedMass_independent_of_probe` and `GlueballMassInvariance.Probe.tendsto_effectiveMass`.
+The official paired declaration is the reframed `SU(3)` claim, now a *conditional* theorem: `su3Wilson_glueballMass_probeInvariance` takes `ShenGapHypotheses μ` as an assumed hypothesis and has no `sorry`. The abstract finite-dimensional invariance it applies, `GlueballMassInvariance.extractedMass_independent_of_probe` and `GlueballMassInvariance.Probe.tendsto_effectiveMass`, is proved. The hypothesis packet itself is not proved, and is not stated by Shen (arXiv:2611.39042).
 
 The second pair, `QubitPhaseInvariance`, is a single seed example for the physics carry-over of the prose-to-declaration pairing question (concept versus representation), taken from the framing of arXiv:2612.02353. Unlike the first pair it has no `sorry`: the paired declaration and its sanity lemmas are proved. Its `.md` also lists an **unfaithful variant** (`QubitPhaseInvariance.Unfaithful.norm_phase_smul`), which compiles and is proved but is about the representation, not the concept. The first pair has no such negative; this is a small extension of the convention, not a change to it.
 
@@ -24,6 +24,6 @@ lake exe cache get
 lake build
 ```
 
-`lake build` succeeds with a `declaration uses 'sorry'` warning on `su3Wilson_glueballMass_probeInvariance` only. Observed `#print axioms`: `Probe.tendsto_effectiveMass` and `extractedMass_independent_of_probe` depend only on `propext`, `Classical.choice`, and `Quot.sound`; the paired `sorry` theorem also depends on `sorryAx` and the uninterpreted hypothesis `Is0ppTransferSpectrum`.
+`lake build` is expected to succeed with no `sorry` warnings. Observed `#print axioms` for `Probe.tendsto_effectiveMass`, `extractedMass_independent_of_probe`, and the paired `su3Wilson_glueballMass_probeInvariance` is `propext`, `Classical.choice`, and `Quot.sound` in each case (no `sorryAx`). `Is0ppTransferSpectrum` is now a definition, used inside the assumed packet `ShenGapHypotheses`.
 
 For `QubitPhaseInvariance` (checked with `lake env lean` against the Mathlib `v4.35.0` build, no `sorry`, no warnings): `#print axioms` for `pureDensity_phase_smul`, `pureDensity_trace_one`, `neg_ne_self` and `Unfaithful.norm_phase_smul` is `propext`, `Classical.choice`, `Quot.sound` in each case.

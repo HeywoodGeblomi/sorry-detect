@@ -34,7 +34,7 @@ This was one lemma, six files, and these tools. The judges could read the code a
 | [GlueballMassInvariance.md](claims/GlueballMassInvariance.md) | [GlueballMassInvariance.lean](claims/GlueballMassInvariance.lean) | `GlueballMassInvariance.su3Wilson_glueballMass_probeInvariance` |
 | [QubitPhaseInvariance.md](claims/QubitPhaseInvariance.md) | [QubitPhaseInvariance.lean](claims/QubitPhaseInvariance.lean) | `QubitPhaseInvariance.pureDensity_phase_smul` |
 
-The first pair is a reframed lattice-spectroscopy claim: once an ensemble is fixed, the lightest `0++` glueball mass extracted from a correlator does not depend on the probe. The official paired declaration is the `SU(3)` Wilson instantiation, which is a `sorry`. The abstract finite-dimensional lemmas it uses, `extractedMass_independent_of_probe` and `Probe.tendsto_effectiveMass`, are proved.
+The first pair is a reframed lattice-spectroscopy claim: once an ensemble is fixed, the lightest `0++` glueball mass extracted from a correlator does not depend on the probe. The official paired declaration is the `SU(3)` Wilson instantiation, now a *conditional* theorem: it takes `ShenGapHypotheses μ` as an assumed hypothesis and has no `sorry`. The abstract finite-dimensional lemmas it applies, `extractedMass_independent_of_probe` and `Probe.tendsto_effectiveMass`, are proved. The hypothesis packet itself is not proved.
 
 The second pair is a single seed example for the physics carry-over of the pairing question, drawn from the framing of [arXiv:2612.02353](https://arxiv.org/abs/2612.02353): a unit vector represents a pure qubit state, but the state itself is the density operator, so a global phase changes the vector and not the state. The paired declaration `pureDensity_phase_smul` is proved (no `sorry`). This pair also has an **unfaithful variant**, `QubitPhaseInvariance.Unfaithful.norm_phase_smul`, which compiles and is proved but is about the vector's norm, not the state. The first pair has no such negative; that is a small extension of the convention, not a change to it. The Lean was written here, not taken from that paper's library.
 
@@ -72,7 +72,7 @@ lake exe cache get
 lake build
 ```
 
-`lake build` is expected to succeed with a `declaration uses 'sorry'` warning on `su3Wilson_glueballMass_probeInvariance` only. Observed `#print axioms`: `Probe.tendsto_effectiveMass` and `extractedMass_independent_of_probe` depend only on `propext`, `Classical.choice`, and `Quot.sound`; the paired `sorry` theorem also depends on `sorryAx` and the uninterpreted hypothesis `Is0ppTransferSpectrum`. For `QubitPhaseInvariance` (checked with `lake env lean` against Mathlib `v4.35.0`, no `sorry`, no warnings), `#print axioms` for `pureDensity_phase_smul`, `pureDensity_trace_one`, `neg_ne_self`, and `Unfaithful.norm_phase_smul` is `propext`, `Classical.choice`, and `Quot.sound` in each case.
+`lake build` is expected to succeed with no `sorry` warnings. Observed `#print axioms` for `Probe.tendsto_effectiveMass`, `extractedMass_independent_of_probe`, and the paired `su3Wilson_glueballMass_probeInvariance` is `propext`, `Classical.choice`, and `Quot.sound` in each case (no `sorryAx`). For `QubitPhaseInvariance` (checked with `lake env lean` against Mathlib `v4.35.0`, no `sorry`, no warnings), `#print axioms` for `pureDensity_phase_smul`, `pureDensity_trace_one`, `neg_ne_self`, and `Unfaithful.norm_phase_smul` is `propext`, `Classical.choice`, and `Quot.sound` in each case.
 
 ## Layout
 
