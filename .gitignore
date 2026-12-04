@@ -1,0 +1,5 @@
+# Local replay output from scripts/run_checkers.py (do not overwrite frozen run/).
+run-replay/
+
+# Lake build directories created by a replay or `lake build`.
+**/.lake/

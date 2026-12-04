@@ -46,13 +46,23 @@ Both parts use Lean 4.35.0 (`leanprover/lean4:v4.35.0`). Install it with [elan](
 
 ### Checker variants (no Mathlib)
 
+Dependencies: Python 3, and [elan](https://github.com/leanprover/elan) with the Lean 4.35.0 toolchain (`leanprover/lean4:v4.35.0`), which provides `lean`, `lake`, and `leanchecker`. Put elan's `bin` directory on your `PATH` (elan does this in a login shell; the runner also looks in `$ELAN_HOME/bin` and `~/.elan/bin`). These packages do not use Mathlib, so `lake exe cache get` is not needed here (it is only for `claims/`).
+
 Each directory under `variants/` is a self-contained package. From a variant directory:
 
 ```
 lake build
 ```
 
-Historical checker logs are under `run/`. `scripts/run_checkers.py` is the script that produced them; it still hardcodes the original lab work directory, so it will not run as-is from a fresh clone. Leave it, and the frozen logs, as they are.
+To replay the six checkers from a fresh clone, without touching the frozen logs under `run/`:
+
+```
+python3 scripts/run_checkers.py
+```
+
+New logs and `raw_results.json` go to `run-replay/` by default. Override the directory with `--output DIR` or the `SORRY_DETECT_RUN_DIR` environment variable. The runner will refuse to write to the frozen `run/` path. Leave `run/` as it is: it is the original record.
+
+On Lake 5, `lake build -DwarningAsError=true` is rejected (`unknown short option '-D'`). The runner then tries the prereg fallbacks and records C2 as `lake env lean -DwarningAsError=true MplusChain.lean`, which is the command used in the frozen results (see `RESULTS.md`, deviation 1). A replay on this box reproduced the same detect/fooled matrix as `README.md` / `RESULTS.md`.
 
 ### `claims/` (Mathlib `v4.35.0`)
 
@@ -86,5 +96,5 @@ lake build
 
 Issues and pull requests are welcome. New claim pairs should follow the convention in [`claims/README.md`](claims/README.md): a markdown file for the prose, a Lean file with an honest "what is proved / what is not" header, and a row in the pairing table. If you add an unfaithful (negative) variant, label it as such and say why it fails to capture the claim.
 
-Please do not edit the frozen checker artifacts listed above. This repository is licensed under the MIT License; see [LICENSE](LICENSE).
+Please do not edit the frozen checker artifacts listed above. There is currently no `LICENSE` in this repository, so terms of reuse have not been set; that choice is still open.
 

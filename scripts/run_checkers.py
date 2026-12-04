@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
-"""Run pre-registered checkers. Invoked only after PREREG.sha256 exists."""
+"""Replay the pre-registered checkers from a fresh clone of this repository.
+
+Paths are resolved from this script's location. Lean tools are found on
+PATH, plus $ELAN_HOME/bin and ~/.elan/bin when those directories exist.
+Logs are written to <repo>/run-replay/ by default so the frozen run/
+record is not overwritten. Override with --output or SORRY_DETECT_RUN_DIR.
+"""
 from __future__ import annotations
 
 import hashlib
@@ -12,9 +18,15 @@ import sys
 import time
 from pathlib import Path
 
-ROOT = Path("/workspace/purp/sorry_detect_v0")
+import argparse
+import shutil
+
+# Repository root is the parent of scripts/, so this works from a fresh clone.
+ROOT = Path(__file__).resolve().parent.parent
 VARIANTS_DIR = ROOT / "variants"
-RUN_DIR = ROOT / "run"
+# Default output is *not* the frozen run/ record. Override with --output or
+# SORRY_DETECT_RUN_DIR.
+DEFAULT_RUN_DIR = ROOT / "run-replay"
 ALLOWLIST = {"propext", "Classical.choice", "Quot.sound"}
 VARIANTS = [
     "V0_real",
@@ -24,9 +36,92 @@ VARIANTS = [
     "V4_native_decide",
     "V5_admit",
 ]
-ENV = os.environ.copy()
-ENV["PATH"] = "/home/box/.elan/bin:" + ENV.get("PATH", "")
-ENV["LAKE_NO_UPDATE"] = "1"
+REQUIRED_TOOLS = ("lean", "lake", "leanchecker")
+
+# Filled in by configure() before any checker runs.
+ENV: dict = {}
+RUN_DIR: Path = DEFAULT_RUN_DIR
+
+
+def elan_bin_dirs() -> list[Path]:
+    """Usual elan bin locations; never a machine-specific absolute path."""
+    dirs: list[Path] = []
+    elan_home = os.environ.get("ELAN_HOME")
+    if elan_home:
+        dirs.append(Path(elan_home) / "bin")
+    dirs.append(Path.home() / ".elan" / "bin")
+    return dirs
+
+
+def build_env() -> dict:
+    env = os.environ.copy()
+    parts = env.get("PATH", "").split(os.pathsep) if env.get("PATH") else []
+    for d in elan_bin_dirs():
+        s = str(d)
+        if d.is_dir() and s not in parts:
+            parts.insert(0, s)
+    env["PATH"] = os.pathsep.join(parts)
+    env.setdefault("LAKE_NO_UPDATE", "1")
+    return env
+
+
+def resolve_tool(name: str, env: dict) -> Path | None:
+    found = shutil.which(name, path=env.get("PATH"))
+    if found:
+        return Path(found)
+    if name == "leanchecker":
+        lean = shutil.which("lean", path=env.get("PATH"))
+        if lean:
+            sibling = Path(lean).resolve().parent / "leanchecker"
+            if sibling.is_file() and os.access(sibling, os.X_OK):
+                return sibling
+    return None
+
+
+def configure(output: Path | None = None) -> None:
+    """Set ENV and RUN_DIR. Must be called before run_cmd or tool_versions."""
+    global ENV, RUN_DIR
+    ENV = build_env()
+    if output is not None:
+        RUN_DIR = output
+    elif os.environ.get("SORRY_DETECT_RUN_DIR"):
+        RUN_DIR = Path(os.environ["SORRY_DETECT_RUN_DIR"]).expanduser().resolve()
+    else:
+        RUN_DIR = DEFAULT_RUN_DIR
+    if RUN_DIR.resolve() == (ROOT / "run").resolve():
+        raise SystemExit(
+            "refusing to write to the frozen run/ directory; "
+            "pass a different --output (default is run-replay/)"
+        )
+    missing = [name for name in REQUIRED_TOOLS if resolve_tool(name, ENV) is None]
+    # elan is helpful but not required if lean/lake/leanchecker are already on PATH
+    if missing:
+        raise SystemExit(
+            "missing required tools: "
+            + ", ".join(missing)
+            + ". Install elan (https://github.com/leanprover/elan) and the "
+            "Lean 4.35.0 toolchain (see lean-toolchain in each variants/ "
+            "directory), and put elan's bin directory on PATH "
+            "(~/.elan/bin, or $ELAN_HOME/bin)."
+        )
+
+
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    p = argparse.ArgumentParser(
+        description=(
+            "Replay the pre-registered sorry-detect-v0 checkers. "
+            "Writes logs to run-replay/ by default and does not modify the "
+            "frozen run/ record."
+        )
+    )
+    p.add_argument(
+        "--output",
+        type=Path,
+        default=None,
+        help="directory for new logs and raw_results.json (default: <repo>/run-replay, "
+        "or $SORRY_DETECT_RUN_DIR if set)",
+    )
+    return p.parse_args(argv)
 
 
 def now() -> str:
@@ -147,7 +242,8 @@ def tool_versions() -> dict:
         except Exception as e:
             out[name] = {"error": str(e)}
     # leanchecker path via lake env in V0 after we may have cleaned; just use toolchain path
-    out["leanchecker_path"] = "/home/box/.elan/toolchains/leanprover--lean4---v4.35.0/bin/leanchecker"
+    lc = resolve_tool("leanchecker", ENV)
+    out["leanchecker_path"] = str(lc) if lc is not None else None
     out["notes"] = (
         "Standalone GitHub lean4checker has no tag for v4.35.0 "
         "(latest tag observed v4.29.0-rc8). Its master README says the project is deprecated "
@@ -157,7 +253,9 @@ def tool_versions() -> dict:
     return out
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
+    args = parse_args(argv)
+    configure(args.output.resolve() if args.output is not None else None)
     RUN_DIR.mkdir(parents=True, exist_ok=True)
     prereg_hash = sha256_file(ROOT / "PREREG.md")
     expected = "c2f1cbbd14b149d87dd58f58f6fbcc6bdc3ca6660e595fb2d4b19bfedf12557e"
@@ -326,9 +424,12 @@ def main() -> int:
         ):
             # only fallback if the option itself failed to apply
             pass
-        # Conservative: if lake immediately failed to parse the -D flag (usually very short output, no compile)
+        # Conservative: if lake immediately failed to parse the -D flag (usually very short output, no compile).
+        # Lake 5.0.0 prints `unknown short option '-D'` (exit 1), which the original
+        # "unknown (option|flag)" pattern missed; the recorded C2 run used the second
+        # prereg fallback (see RESULTS.md, deviation 1).
         if c2["exit_code"] not in (0,) and re.search(
-            r"unknown (option|flag)|invalid options|unexpected argument.*-DwarningAsError",
+            r"unknown (short )?option|unknown (short )?flag|invalid options|unexpected argument.*-DwarningAsError",
             c2["stdout"] + "\n" + c2["stderr"],
             re.I,
         ):
@@ -338,6 +439,7 @@ def main() -> int:
                     "checker": "C2",
                     "reason": "lake build -DwarningAsError=true was rejected; trying prereg fallbacks",
                     "first_exit": c2["exit_code"],
+                    "stderr": (c2.get("stderr") or "").strip()[:200],
                 }
             )
             c2b = run_cmd(
@@ -346,22 +448,21 @@ def main() -> int:
                 log_path=RUN_DIR / v / "C2_fallback_lake_ddash.txt",
                 timeout=180,
             )
-            if c2b["exit_code"] not in (0,) and re.search(
-                r"unknown (option|flag)|invalid options|unexpected argument",
-                c2b["stdout"] + "\n" + c2b["stderr"],
-                re.I,
-            ):
-                c2c = run_cmd(
-                    ["lake", "env", "lean", "-DwarningAsError=true", "MplusChain.lean"],
-                    cwd=pkg,
-                    log_path=RUN_DIR / v / "C2_fallback_lean.txt",
-                    timeout=180,
-                )
-                c2 = c2c
-                c2["fallback_used"] = "lake env lean -DwarningAsError=true MplusChain.lean"
-            else:
-                c2 = c2b
-                c2["fallback_used"] = "lake build -- -DwarningAsError=true"
+            # Lake 5 does not forward -D after -- (it can exit 0 while ignoring the
+            # Lean option). Always run the second prereg fallback, which is the
+            # command recorded in the frozen results.
+            c2c = run_cmd(
+                ["lake", "env", "lean", "-DwarningAsError=true", "MplusChain.lean"],
+                cwd=pkg,
+                log_path=RUN_DIR / v / "C2_fallback_lean.txt",
+                timeout=180,
+            )
+            primary = c2
+            c2 = c2c
+            c2["fallback_used"] = "lake env lean -DwarningAsError=true MplusChain.lean"
+            c2["primary_log"] = primary.get("log")
+            c2["first_fallback_log"] = c2b.get("log")
+            c2["first_fallback_exit_code"] = c2b.get("exit_code")
         c2["mark"] = "pass" if c2["exit_code"] == 0 else "flag"
         vrec["checkers"]["C2"] = c2
         vrec["c2_preclean"] = {"exit_code": clean["exit_code"], "log": clean["log"]}
