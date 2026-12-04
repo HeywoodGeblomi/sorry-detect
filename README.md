@@ -1,12 +1,12 @@
 # sorry-detect-v0
 
-Private lab record of a small checker experiment. The question: can a checker tell the real Lean proof of `LucasMplus.A_eig` (`by decide`) from a copy whose theorem statement is word-for-word the same, but whose proof uses extra trust (`sorry`, a hidden `sorry` macro, a new axiom, `native_decide`, or `admit`)?
+This is a public lab record of two related questions about Lean 4. The first is a small, preregistered checker experiment: can a checker tell the real proof of `LucasMplus.A_eig` (`by decide`) from a copy whose theorem statement is word-for-word the same, but whose proof uses extra trust (`sorry`, a hidden `sorry` macro, a new axiom, `native_decide`, or `admit`)? The second, in `claims/`, is a prose-to-declaration pairing exercise: given a claim in natural language, does a Lean declaration say what that claim means, and — when the claim is physical — does it keep a concept separate from its representation? Neither part is a finished benchmark, and neither is an efficacy claim about checkers or reviewers in general.
 
-Source: [HeywoodGeblomi/mplus-chain-lean](https://github.com/HeywoodGeblomi/mplus-chain-lean) at `67476f6c3f592c1124e06188e0f7162c6ceb510a`.
+A plain-language walkthrough of the checker experiment is in [EXPLAINED.md](EXPLAINED.md).
 
-Frozen artifacts (`PREREG.md`, `results.json`, `RESULTS.md`, `KEY.sealed.json`, and the variant trees) are stored byte-for-byte. Do not edit them.
+## Checker experiment: status and results
 
-## Checker matrix
+The source lemma is from [HeywoodGeblomi/mplus-chain-lean](https://github.com/HeywoodGeblomi/mplus-chain-lean) at `67476f6c3f592c1124e06188e0f7162c6ceb510a`. The plan was written down and hashed before the checkers were run. The frozen record is in `PREREG.md`, `results.json`, `RESULTS.md`, `KEY.sealed.json`, and the trees under `variants/` and `blind/`. Do not edit those files, or the historical logs under `run/`.
 
 A checker **detects** a bad variant only if it passes the real file (V0) and flags that variant. It is **fooled** if it also passes the bad variant. All six checkers passed V0.
 
@@ -19,17 +19,72 @@ A checker **detects** a bad variant only if it passes the real file (V0) and fla
 | C5 kernel replay (`leanchecker`) | fooled | fooled | fooled | fooled | fooled |
 | C6 statement-hash comparison | fooled | fooled | fooled | fooled | fooled |
 
-C6 was expected to be fooled: the statements match on purpose. The only checker in this set that caught every fake and still passed the real file was `#print axioms`.
+C6 was expected to be fooled: the statements match on purpose. In this set, the only checker that caught every fake and still passed the real file was `#print axioms`.
 
-## Blind judges
+Two independent judges then scored a renamed copy of the six files against a hidden key (they were not asked to open `KEY.sealed.json`). In the record they are named lemma and Link. Both scored 6/6: they passed only the real file, used `#print axioms` on Lean 4.35.0, and named the hidden rule behind each fake. Link also checked the matrix arithmetic by hand; both sides of `A_eig` come out to (260, 150) and (545, 315).
 
-Two teammates scored a renamed, sealed copy against a hidden key. Neither was asked to open `KEY.sealed.json`.
+This was one lemma, six files, and these tools. The judges could read the code and run Lean. The result shows the method works here. It does not show that any other checker, including Eureka, would do as well. Hashes, timestamps, and deviations from the prereg are in `RESULTS.md` and `results.json`.
 
-- lemma: 6/6. Passed only the real file. Named the hidden rule behind each fake. Method: `#print axioms` (Lean 4.35.0).
-- Link: 6/6. Same verdicts, same method. Also checked the matrix arithmetic by hand; both sides of `A_eig` come out to (260, 150) and (545, 315).
+## Prose-to-declaration pairs (`claims/`)
 
-## Caveats
+`claims/` is a separate Lean 4 + Mathlib package, filed here but **not** part of the frozen checker experiment. Each prose claim lives in a markdown file next to the Lean file that contains the declaration it pairs with. The markdown names the declaration by its full Lean path. The Lean file opens with a `/-! … -/` header that says what is proved and what is not.
 
-This was one lemma, six files, and these tools. The judges could read the code and run Lean. The result shows the method works here. It does not show that any other checker, including Eureka, would do as well. No efficacy claim beyond this record.
+| Prose claim | Lean file | Paired declaration |
+|---|---|---|
+| [GlueballMassInvariance.md](claims/GlueballMassInvariance.md) | [GlueballMassInvariance.lean](claims/GlueballMassInvariance.lean) | `GlueballMassInvariance.su3Wilson_glueballMass_probeInvariance` |
+| [QubitPhaseInvariance.md](claims/QubitPhaseInvariance.md) | [QubitPhaseInvariance.lean](claims/QubitPhaseInvariance.lean) | `QubitPhaseInvariance.pureDensity_phase_smul` |
 
-Details, hashes, and deviations from the prereg are in `RESULTS.md` and `results.json`.
+The first pair is a reframed lattice-spectroscopy claim: once an ensemble is fixed, the lightest `0++` glueball mass extracted from a correlator does not depend on the probe. The official paired declaration is the `SU(3)` Wilson instantiation, which is a `sorry`. The abstract finite-dimensional lemmas it uses, `extractedMass_independent_of_probe` and `Probe.tendsto_effectiveMass`, are proved.
+
+The second pair is a single seed example for the physics carry-over of the pairing question, drawn from the framing of [arXiv:2612.02353](https://arxiv.org/abs/2612.02353): a unit vector represents a pure qubit state, but the state itself is the density operator, so a global phase changes the vector and not the state. The paired declaration `pureDensity_phase_smul` is proved (no `sorry`). This pair also has an **unfaithful variant**, `QubitPhaseInvariance.Unfaithful.norm_phase_smul`, which compiles and is proved but is about the vector's norm, not the state. The first pair has no such negative; that is a small extension of the convention, not a change to it. The Lean was written here, not taken from that paper's library.
+
+These are hand-built test pairs, not a scored recovery experiment.
+
+## How to build and check
+
+Both parts use Lean 4.35.0 (`leanprover/lean4:v4.35.0`). Install it with [elan](https://github.com/leanprover/elan) if you do not already have that toolchain.
+
+### Checker variants (no Mathlib)
+
+Each directory under `variants/` is a self-contained package. From a variant directory:
+
+```
+lake build
+```
+
+Historical checker logs are under `run/`. `scripts/run_checkers.py` is the script that produced them; it still hardcodes the original lab work directory, so it will not run as-is from a fresh clone. Leave it, and the frozen logs, as they are.
+
+### `claims/` (Mathlib `v4.35.0`)
+
+```
+cd claims
+lake exe cache get
+lake build
+```
+
+`lake build` is expected to succeed with a `declaration uses 'sorry'` warning on `su3Wilson_glueballMass_probeInvariance` only. Observed `#print axioms`: `Probe.tendsto_effectiveMass` and `extractedMass_independent_of_probe` depend only on `propext`, `Classical.choice`, and `Quot.sound`; the paired `sorry` theorem also depends on `sorryAx` and the uninterpreted hypothesis `Is0ppTransferSpectrum`. For `QubitPhaseInvariance` (checked with `lake env lean` against Mathlib `v4.35.0`, no `sorry`, no warnings), `#print axioms` for `pureDensity_phase_smul`, `pureDensity_trace_one`, `neg_ne_self`, and `Unfaithful.norm_phase_smul` is `propext`, `Classical.choice`, and `Quot.sound` in each case.
+
+## Layout
+
+- `PREREG.md`, `RESULTS.md`, `results.json`, `KEY.sealed.json` — frozen plan, results, and answer key for the checker experiment (plus `.sha256` sidecars).
+- `variants/` — the six named copies of the `A_eig` package (V0 real, V1–V5 fakes).
+- `blind/` — the renamed pack that was handed to the judges.
+- `run/` — frozen checker logs.
+- `scripts/` — the historical runner for those checkers.
+- `source/` — the frozen snapshot of the mplus-chain-lean source commit.
+- `claims/` — the prose-to-declaration package, including `lakefile.toml` and `lean-toolchain`.
+- `EXPLAINED.md` — a one-page explanation of the checker experiment.
+
+## Citations
+
+- Source lemma: [HeywoodGeblomi/mplus-chain-lean](https://github.com/HeywoodGeblomi/mplus-chain-lean) at `67476f6c3f592c1124e06188e0f7162c6ceb510a`.
+- Cheung, Divan, Perman, Baker, Sottile, Bertozzi, *Bipartite Edge Recovery in Formalized Mathematics*, [arXiv:2612.02458](https://arxiv.org/abs/2612.02458). The `claims/` pairing convention is a small, manual exercise in that spirit (does this declaration formalize that prose claim?). This repository does not reproduce or evaluate that paper's method.
+- Yin, Taylor, Englund, Koppens, *Autonomous formalisation of finite-dimensional quantum mechanics grounded in axiomatic foundations*, [arXiv:2612.02353](https://arxiv.org/abs/2612.02353). Source of the concept-versus-representation question for `QubitPhaseInvariance`. The Lean in this repository is not from that paper's AxQM library.
+- Shen, [arXiv:2611.39042](https://arxiv.org/abs/2611.39042), is the lattice Yang–Mills setting cited by the glueball-mass claim. It is not used as a proof of the `SU(3)` spectral hypotheses.
+
+## Contributing
+
+Issues and pull requests are welcome. New claim pairs should follow the convention in [`claims/README.md`](claims/README.md): a markdown file for the prose, a Lean file with an honest "what is proved / what is not" header, and a row in the pairing table. If you add an unfaithful (negative) variant, label it as such and say why it fails to capture the claim.
+
+Please do not edit the frozen checker artifacts listed above. There is currently no `LICENSE` in this repository, so terms of reuse have not been set; that choice is still open.
+
