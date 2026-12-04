@@ -1,6 +1,6 @@
 name = "claims"
 version = "0.1.0"
-defaultTargets = ["GlueballMassInvariance"]
+defaultTargets = ["GlueballMassInvariance", "QubitPhaseInvariance"]
 
 [[require]]
 name = "mathlib"
@@ -11,3 +11,8 @@ rev = "v4.35.0"
 name = "GlueballMassInvariance"
 srcDir = "."
 globs = ["GlueballMassInvariance"]
+
+[[lean_lib]]
+name = "QubitPhaseInvariance"
+srcDir = "."
+globs = ["QubitPhaseInvariance"]
