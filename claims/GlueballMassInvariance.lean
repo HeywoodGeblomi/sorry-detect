@@ -33,12 +33,16 @@ This is NOT the original claim that “observation renders the gap.”
 
 * Existence of a transfer matrix, a mass gap, or a `0++` glueball state
   for the `SU(N)` (in particular `SU(3)`) Wilson measure, anisotropic or
-  not. Those are recorded as the uninterpreted predicate
-  `Is0ppTransferSpectrum` and the `sorry` theorem
-  `su3Wilson_glueballMass_probeInvariance`.
-* Shen (arXiv:2611.39042) gives clustering only when some orientation
-  couplings are small; that result is not used here, and is not a proof
-  of the spectral hypotheses at the usual anisotropic working points.
+  not. `su3Wilson_glueballMass_probeInvariance` is now a *conditional*
+  theorem: it has no `sorry`, but it takes the packet
+  `ShenGapHypotheses μ` as an ASSUMED hypothesis (finite `0++` spectrum,
+  `Δ > 0`, two probes with ground-state overlap). The packet is not
+  formalized from, and not stated by, Shen.
+* Shen (arXiv:2611.39042) proves plaquette-covariance clustering and
+  Gibbs uniqueness on the lattice only when some orientation couplings
+  are extremely small (`b*(4) ≈ 3e-11`); no transfer matrix, spectrum or
+  overlap statement. That result is not used or formalized here, and it
+  does not prove the Jaffe–Witten problem.
 * Infinite-dimensional Hilbert space, continuous spectrum, or the
   identification of lattice operators with the vectors of the model.
 * Any statement about continuum Yang–Mills or the Millennium mass gap.
@@ -337,53 +341,109 @@ theorem extractedMass_independent_of_probe
   dsimp [HasGroundOverlap] at hA hB
   exact ⟨hA ▸ A.tendsto_effectiveMass, hB ▸ B.tendsto_effectiveMass⟩
 
-/-! ## Instantiation to the SU(3) Wilson measure (not proved) -/
+/-! ## Instantiation to the SU(3) Wilson measure (conditional, hypotheses ASSUMED) -/
 
 /-- A name for a fixed, unformalized `SU(3)` Wilson ensemble in the Shen
 setting (per-orientation couplings, a finite free-boundary box or, when
 it exists, the unique infinite-volume Gibbs measure of
 arXiv:2611.39042). This type is a tag, not a construction of the
-measure. -/
+measure: nothing below actually depends on which `μ` is given. -/
 structure SU3ShenEnsemble where
   dummy : PUnit := ⟨⟩
 
-/-- Uninterpreted predicate: `S` is a `0++` transfer-matrix spectrum for
-the ensemble `μ`, and `Δ` is its ground-state energy (the lightest `0++`
-glueball mass). Mathlib does not contain the Wilson measure, so this is
-an axiom (a labelled hypothesis), not a theorem. -/
-axiom Is0ppTransferSpectrum (_μ : SU3ShenEnsemble)
-    {n : ℕ} (_S : EnergySpectrum n) (_Δ : ℝ) : Prop
+/-- `S` is a finite `0++`-sector spectrum whose lowest energy is `Δ`: some
+state has energy exactly `Δ` and no state is lighter. This is a plain
+definition (it was previously an uninterpreted Lean `axiom`). It is a
+property of the abstract list of energies `S` only; it does not mention
+`μ`, so it is not connected to the Wilson measure except through the
+assumed packet `ShenGapHypotheses`. -/
+def Is0ppTransferSpectrum (_μ : SU3ShenEnsemble)
+    {n : ℕ} (S : EnergySpectrum n) (Δ : ℝ) : Prop :=
+  (∃ i, S.E i = Δ) ∧ ∀ j, Δ ≤ S.E j
 
-/-- **Reframed 'estimator bias' claim, not 'observation renders the gap'.**
+/-- **ASSUMED, NOT PROVED, AND NOT STATED IN THIS FORM BY SHEN.**
+The minimal "Shen-type gap" packet that the probe-independence lemmas
+need for an ensemble `μ`:
 
-For a fixed `SU(3)` Wilson ensemble in the Shen setting, the lightest
-`0++` glueball mass extracted as `lim_{t→∞} -log(C(t+1)/C(t))` is the
-same for any two local gauge-invariant probes that have nonzero overlap
-with that `0++` ground state (and none with a lighter state). Apparent
-shifts between probes are outside this ideal limit: they are estimator
-bias from finite-time excited-state contamination or finite statistics,
-not a change in the physical gap.
+* a finite transfer-matrix decomposition `S` of a `0++` sector, whose
+  lowest energy is `Δ` (`Is0ppTransferSpectrum`);
+* a strictly positive lowest energy `Δ > 0` (vacuum subtracted);
+* two local gauge-invariant probes `probeA`, `probeB`, each with nonzero
+  overlap on the ground state and none on a lighter state.
 
-This does **not** assert that observation, coarse-graining, or the choice
-of probe creates or moves the gap. The gap is a property of the fixed
-ensemble's spectrum; the probes only have to see it.
+Nothing in arXiv:2611.39042 states or implies this packet (see the doc
+comment of `su3Wilson_glueballMass_probeInvariance`). It is a hypothesis
+type: no instance is constructed anywhere in this file. -/
+structure ShenGapHypotheses (μ : SU3ShenEnsemble) where
+  n : ℕ
+  S : EnergySpectrum n
+  Δ : ℝ
+  spectrum : Is0ppTransferSpectrum μ S Δ
+  Δ_pos : 0 < Δ
+  probeA : Probe n S
+  probeB : Probe n S
+  overlapA : HasGroundOverlap probeA Δ
+  overlapB : HasGroundOverlap probeB Δ
 
-The `sorry` is only the realization statement: that the actual `SU(3)`
-Wilson measure admits a `0++` transfer-matrix spectrum in the sense of
-`Is0ppTransferSpectrum`, with `Δ` equal to the lightest `0++` glueball
-mass. Once that spectrum is assumed, probe-independence is
-`extractedMass_independent_of_probe`, which is proved. Shen
-(arXiv:2611.39042) supplies clustering only when some orientation
-couplings are small, and is not a proof of these spectral hypotheses at
-standard anisotropic working points. -/
-theorem su3Wilson_glueballMass_probeInvariance (μ : SU3ShenEnsemble) :
+/-- **Reframed 'estimator bias' claim, not 'observation renders the gap'
+-- now CONDITIONAL on assumed gap hypotheses.**
+
+Given the assumed packet `ShenGapHypotheses μ` (a finite `0++`
+transfer-matrix spectrum with lowest energy `Δ > 0` and two probes with
+nonzero ground-state overlap), the effective mass
+`-log(C(t+1)/C(t))` of *any* two probes with nonzero overlap on that
+ground state (and none on a lighter state) tends to the same `Δ`.
+Apparent shifts between probes are then estimator bias from finite-time
+excited-state contamination or finite statistics, not a change in the
+physical gap. This does **not** assert that observation, coarse-graining
+or the choice of probe creates or moves the gap.
+
+**What changed.** The former `sorry` is gone, but not because anything
+about `SU(3)` was proved. The statement is now an implication whose
+hypothesis `hShen : ShenGapHypotheses μ` is ASSUMED, not formalized.
+The proof is: take the witnesses out of `hShen`, then apply the already
+proved `extractedMass_independent_of_probe`. The theorem is therefore
+only as strong as the hypothesis, and the hypothesis is exactly the
+unproved realization statement.
+
+**What Shen (arXiv:2611.39042) actually proves, and what it does not.**
+Shen proves, for the Wilson measure on `Z^n` boxes with free boundary
+and per-orientation couplings, (i) a volume-uniform exponential
+covariance bound `|Cov(W_p, W_p')| ≤ C N² e^{-m d(p,p')}` for plaquette
+traces, `m = (1/2) log 2` in lattice units (Thms 1.1, 1.2), and (ii)
+uniqueness of the infinite-volume Gibbs (DLR) measure (Thm 6.1). Both
+need some plaquette orientations to have extremely small coupling:
+`N² β ≤ b*`, with explicit conservative values `b*(3) ≈ 4e-9` and
+`b*(4) ≈ 3e-11`. These are lattice clustering / Gibbs-uniqueness
+statements at fixed lattice spacing. Shen does NOT state a transfer
+matrix, reflection positivity, a Hilbert-space spectrum, a `0++`
+sector, a lowest eigenvalue, or any ground-state overlap; the paper
+contains no such statement. Turning a covariance bound into a
+transfer-matrix gap would need an additional argument (a reflection-
+positive transfer matrix for the anisotropic action, clustering for a
+cyclic set of observables, and so on) that is not carried out here or,
+to my reading, in the paper. A covariance upper bound also cannot give
+a *nonzero* overlap of a probe with the ground state, and the "finite"
+transfer matrix is a modelling truncation (the actual one acts on an
+infinite-dimensional `L²` of a compact group). So `ShenGapHypotheses`
+goes beyond what Shen states.
+
+**What this does not prove.** It does not prove the Jaffe–Witten
+Yang–Mills existence and mass-gap problem: no continuum limit, no
+`R^4` theory, no renormalized physical mass. `SU3ShenEnsemble` is an
+empty tag, so the hypothesis is not even tied to a specific measure.
+The couplings Shen needs are not those of any physical or standard
+anisotropic working point. -/
+theorem su3Wilson_glueballMass_probeInvariance (μ : SU3ShenEnsemble)
+    (hShen : ShenGapHypotheses μ) :
     ∃ (n : ℕ) (S : EnergySpectrum n) (Δ : ℝ),
       Is0ppTransferSpectrum μ S Δ ∧
         0 < Δ ∧
           ∀ (A B : Probe n S),
             HasGroundOverlap A Δ → HasGroundOverlap B Δ →
               Tendsto A.effectiveMass atTop (nhds Δ) ∧
-                Tendsto B.effectiveMass atTop (nhds Δ) := by
-  sorry
+                Tendsto B.effectiveMass atTop (nhds Δ) :=
+  ⟨hShen.n, hShen.S, hShen.Δ, hShen.spectrum, hShen.Δ_pos,
+    fun A B hA hB => extractedMass_independent_of_probe A B hA hB⟩
 
 end GlueballMassInvariance
