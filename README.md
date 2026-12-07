@@ -1,5 +1,37 @@
 # sorry-detect-v0
 
+The question this lab record asks is whether a Lean 4 checker can tell a real proof from a copy with the same theorem statement whose proof uses extra trust (`sorry`, a hidden `sorry` macro, a new axiom, `native_decide`, or `admit`), and, separately, whether a Lean declaration says what a prose claim means.
+
+### Quickstart
+
+```bash
+# Lean 4.35.0 via elan (https://github.com/leanprover/elan); Python 3 on PATH.
+python3 scripts/run_checkers.py
+cd claims
+lake exe cache get
+lake build
+```
+
+### Reproducible check
+
+| Check | Command | Expected | Recorded (date, host, commit) |
+| --- | --- | --- | --- |
+|  |  |  |  |
+|  |  |  |  |
+|  |  |  |  |
+
+A detect/fooled matrix for the six frozen checkers already lives in this README and in `RESULTS.md`. Replay output goes to `run-replay/` (or another directory); do not write to the frozen `run/` path.
+
+### Non-claims
+
+The scope language already in this README, from the opening paragraph:
+
+> Neither part is a finished benchmark, and neither is an efficacy claim about checkers or reviewers in general.
+
+See the opening paragraph and the "Checker experiment: status and results" section for the full statement.
+
+---
+
 This is a public lab record of two related questions about Lean 4. The first is a small, preregistered checker experiment: can a checker tell the real proof of `LucasMplus.A_eig` (`by decide`) from a copy whose theorem statement is word-for-word the same, but whose proof uses extra trust (`sorry`, a hidden `sorry` macro, a new axiom, `native_decide`, or `admit`)? The second, in `claims/`, is a prose-to-declaration pairing exercise: given a claim in natural language, does a Lean declaration say what that claim means, and — when the claim is physical — does it keep a concept separate from its representation? Neither part is a finished benchmark, and neither is an efficacy claim about checkers or reviewers in general.
 
 A plain-language walkthrough of the checker experiment is in [EXPLAINED.md](EXPLAINED.md).
@@ -96,5 +128,5 @@ lake build
 
 Issues and pull requests are welcome. New claim pairs should follow the convention in [`claims/README.md`](claims/README.md): a markdown file for the prose, a Lean file with an honest "what is proved / what is not" header, and a row in the pairing table. If you add an unfaithful (negative) variant, label it as such and say why it fails to capture the claim.
 
-Please do not edit the frozen checker artifacts listed above. There is currently no `LICENSE` in this repository, so terms of reuse have not been set; that choice is still open.
+Please do not edit the frozen checker artifacts listed above. This repository is licensed under the MIT License (see [`LICENSE`](LICENSE)).
 
