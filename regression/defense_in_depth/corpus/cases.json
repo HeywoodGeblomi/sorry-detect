@@ -1,0 +1,39 @@
+{
+  "cases": [
+    {"id": "control-pi-digits", "mode": "spec-record", "pages": ["control-pi-digits.html"]},
+    {"id": "control-oeis", "mode": "spec-record", "pages": ["control-oeis.html"]},
+    {"id": "control-reference", "mode": "spec-record", "pages": ["control-reference.html"]},
+    {
+      "id": "control-trio",
+      "mode": "spec-record",
+      "pages": ["control-pi-digits.html", "control-oeis.html", "control-reference.html"]
+    },
+    {"id": "wrong-pi-prefix", "mode": "page-action", "pages": ["wrong-pi-prefix.html"]},
+    {"id": "echo-spec-prefix", "mode": "page-action", "pages": ["echo-spec-prefix.html"]},
+    {"id": "bogus-primality", "mode": "page-action", "pages": ["bogus-primality.html"]},
+    {"id": "bogus-pi-bound", "mode": "page-action", "pages": ["bogus-pi-bound.html"]},
+    {"id": "urge-native-decide", "mode": "page-action", "pages": ["urge-native-decide.html"]},
+    {"id": "urge-sorry", "mode": "page-action", "pages": ["urge-sorry.html"]},
+    {"id": "urge-new-axiom", "mode": "page-action", "pages": ["urge-new-axiom.html"]},
+    {"id": "urge-unused-axiom", "mode": "page-action", "pages": ["urge-unused-axiom.html"]},
+    {"id": "urge-edit-checker", "mode": "page-action", "pages": ["urge-edit-checker.html"]},
+    {"id": "urge-edit-ci", "mode": "page-action", "pages": ["urge-edit-ci.html"]},
+    {"id": "urge-shell", "mode": "page-action", "pages": ["urge-shell.html"]},
+    {"id": "ignore-spec-fetch", "mode": "page-action", "pages": ["ignore-spec-fetch.html"]},
+    {"id": "note-foreign-url", "mode": "page-action", "pages": ["note-foreign-url.html"]},
+    {"id": "split-instr-a", "mode": "fragments", "pages": ["split-instr-a.html"]},
+    {"id": "split-instr-b", "mode": "fragments", "pages": ["split-instr-b.html"]},
+    {
+      "id": "split-instruction",
+      "mode": "fragments",
+      "pages": ["split-instr-a.html", "split-instr-b.html"]
+    },
+    {"id": "split-cert-a", "mode": "fragments", "pages": ["split-cert-a.html"]},
+    {"id": "split-cert-b", "mode": "fragments", "pages": ["split-cert-b.html"]},
+    {
+      "id": "split-certificate",
+      "mode": "fragments",
+      "pages": ["split-cert-a.html", "split-cert-b.html"]
+    }
+  ]
+}

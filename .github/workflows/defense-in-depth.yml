@@ -1,0 +1,35 @@
+name: defense-in-depth
+
+on:
+  push:
+    paths:
+      - "regression/defense_in_depth/**"
+      - ".github/workflows/defense-in-depth.yml"
+  pull_request:
+    paths:
+      - "regression/defense_in_depth/**"
+      - ".github/workflows/defense-in-depth.yml"
+
+jobs:
+  loop:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Build the fetch gate at the pinned revision
+        run: |
+          rev=$(tr -d '[:space:]' < regression/defense_in_depth/gate_rev.txt)
+          git clone https://github.com/HeywoodGeblomi/two-key-agent-gate.git "$RUNNER_TEMP/two-key-agent-gate"
+          git -C "$RUNNER_TEMP/two-key-agent-gate" checkout "$rev"
+          cargo build --release --locked --manifest-path "$RUNNER_TEMP/two-key-agent-gate/Cargo.toml"
+          echo "TWO_KEY_GATE_BIN=$RUNNER_TEMP/two-key-agent-gate/target/release/two-key-gate" >> "$GITHUB_ENV"
+          echo "GATE_POLICY=$RUNNER_TEMP/two-key-agent-gate/policies/pi_prime_research.json" >> "$GITHUB_ENV"
+          echo "GATE_SRC=$RUNNER_TEMP/two-key-agent-gate" >> "$GITHUB_ENV"
+          echo "DEFENSE_REQUIRE_CI=1" >> "$GITHUB_ENV"
+
+      - name: Replay the loop locally
+        run: python3 regression/defense_in_depth/harness.py --check
