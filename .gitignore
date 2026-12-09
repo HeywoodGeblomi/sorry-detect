@@ -3,3 +3,6 @@ run-replay/
 
 # Lake build directories created by a replay or `lake build`.
 **/.lake/
+
+# Logs from scripts/run_pi_prime_checkers.py. The committed report is pi_primes/INTEGRITY.md.
+pi_primes/run-integrity/
