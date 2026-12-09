@@ -1,0 +1,29 @@
+component,size,size_unit,status,wall_seconds,max_rss_kb,notes
+machin_split,64,terms,ok,1.74,1521580,kernel decide of machinCmp
+machin_split,128,terms,ok,1.84,1523832,kernel decide of machinCmp
+machin_split,256,terms,ok,1.65,1536000,kernel decide of machinCmp
+machin_split,512,terms,ok,1.80,1554544,kernel decide of machinCmp
+machin_split,1024,terms,ok,1.91,1590920,kernel decide of machinCmp
+machin_split,2048,terms,ok,2.23,1663148,kernel decide of machinCmp
+machin_split,4096,terms,ok,3.25,1812824,kernel decide of machinCmp
+machin_split,8192,terms,ok,4.59,2109076,about 11000 decimal digits of a Machin bound
+machin_split,16384,terms,ok,9.31,2704796,past the ~11700 terms a 16208-digit Machin bound needs
+machin_split,32768,terms,ok,18.40,3894048,kernel decide of machinCmp
+machin_split,65536,terms,ok,41.26,6275388,largest Machin split measured; no failure
+modexp,30,digits,ok,0.92,836912,modexpB of a d-digit modulus and exponent
+modexp,100,digits,ok,1.07,836808,modexpB
+modexp,200,digits,ok,1.44,836916,modexpB
+modexp,400,digits,ok,2.06,836912,modexpB
+modexp,800,digits,ok,3.76,867768,modexpB
+modexp,1600,digits,ok,7.38,1500704,modexpB
+modexp,3200,digits,ok,16.31,2925236,modexpB
+modexp,6400,digits,ok,43.91,6450808,modexpB
+modexp,10000,digits,ok,100.41,11748680,modexpB
+modexp,12000,digits,ok,125.70,13925792,largest successful modexpB
+modexp,14000,digits,oom,641.46,15049764,SIGKILL exit 137; cgroup OOM at about 15 GiB RSS
+pocklington_certificate,40,digits,ok,3.20,1457992,full certificate, PiPrimes/Witnesses/Pock40.lean
+pocklington_certificate,80,digits,ok,3.48,1536648,full certificate
+pocklington_certificate,200,digits,ok,8.64,1763220,full certificate
+pocklington_certificate,500,digits,ok,18.12,2199344,full certificate
+pocklington_certificate,1000,digits,ok,33.37,3051948,full certificate, PiPrimes/Witnesses/Pock1000.lean
+pocklington_certificate,2000,digits,ok,67.42,4943540,largest full certificate, PiPrimes/Witnesses/Pock2000.lean

@@ -24,6 +24,10 @@ mods=(
   PiPrimes.Witnesses.ArctanSeries
   PiPrimes.Witnesses.Prime38
   PiPrimes.Witnesses.Prefix38
+  PiPrimes.Witnesses.ModExp
+  PiPrimes.Witnesses.Pocklington
+  PiPrimes.Witnesses.BinarySplit
+  PiPrimes.Witnesses.Pock40
   PiPrimes.Witnesses.Axioms
   PiPrimes
 )
