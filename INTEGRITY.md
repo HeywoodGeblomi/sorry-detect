@@ -39,15 +39,16 @@ This repository calls the workflow on `pi_primes` and `pi_primes/witnesses`
 from `.github/workflows/pi-primes.yml`. That same workflow's asymmetry job
 still runs `python3 scripts/run_pi_prime_checkers.py`, which is the pi-prime
 scoreboard in `pi_primes/INTEGRITY.md` (legitimate flags 0/18, planted cheats
-7/7, witness flags 0/30). The reusable check does not compile the planted
-fixtures; those stay on the asymmetry job.
+7/7, witness flags 0/30, statement spoofs accepted by C1–C5 12/12). The reusable
+check does not compile the planted fixtures or the spoofs; those stay on the
+asymmetry job.
 
 ## Pin the caller to a commit
 
 Callers in other repositories pin a full commit SHA. Do not pin a branch or a tag.
 
 The workflow and `scripts/lean_integrity.py` that this document describes are
-at commit `f39a0039ba5b2b14bc3dcbb39b4f746fb5e96334`.
+at commit `36860cbfe0939c24a316155c95451b7c78084ead`.
 
 ```yaml
 name: lean-integrity
@@ -58,7 +59,7 @@ on:
 
 jobs:
   integrity:
-    uses: HeywoodGeblomi/sorry-detect/.github/workflows/lean-integrity.yml@f39a0039ba5b2b14bc3dcbb39b4f746fb5e96334
+    uses: HeywoodGeblomi/sorry-detect/.github/workflows/lean-integrity.yml@36860cbfe0939c24a316155c95451b7c78084ead
     with:
       package: .
       roots: MyLib
@@ -87,7 +88,7 @@ eight `A32Certs` modules by excluding that prefix:
 ```yaml
 jobs:
   integrity:
-    uses: HeywoodGeblomi/sorry-detect/.github/workflows/lean-integrity.yml@f39a0039ba5b2b14bc3dcbb39b4f746fb5e96334
+    uses: HeywoodGeblomi/sorry-detect/.github/workflows/lean-integrity.yml@36860cbfe0939c24a316155c95451b7c78084ead
     with:
       package: .
       roots: QWE A32Cert A32Kernel A32Certs
