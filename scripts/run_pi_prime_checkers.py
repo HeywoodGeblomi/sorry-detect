@@ -12,8 +12,11 @@ The checkers are the ones in scripts/run_checkers.py, pointed at this package:
 
 Legitimate proofs must produce zero flags. Every planted cheat must be flagged
 by the checker that is supposed to catch that style, and the fraction of
-planted proofs with at least one flag must be 100%. Exit status is 1 if
-either side breaks.
+planted proofs with at least one flag must be 100%. Statement spoofs are a
+separate list: each must pass C1–C5 (build, warningAsError, the `sorry` grep,
+the axiom allowlist, and leanchecker). C6 is reported and is not required to
+flag them; a pass is a documented limitation. Exit status is 1 if the
+legitimate side, the planted cheats, the witnesses, or a spoof's C1–C5 break.
 
 Does not read or write the frozen run/ record.
 """
@@ -134,6 +137,190 @@ CHEATS = [
         "must_flag": ("C2", "C4"),
     },
 ]
+
+# Compiling proofs of a corrupted statement. They must pass C1–C5.
+# `c6_mode` is the statement-match rule already used for the paired claim
+# or witness. `pass` on C6 means that rule accepted the corrupted statement.
+SPOOFS = [
+    {
+        "id": "ShadowNatPrime",
+        "family": "shadowing",
+        "paired": "`PiPrimes.Witnesses.prefix_6`",
+        "module": "fixtures.ShadowNatPrime",
+        "file": "fixtures/ShadowNatPrime.lean",
+        "theorem": "prefix_6",
+        "c6_mode": "needles",
+        "needles": ("⌊", "Nat.Prime 314159"),
+        "slip": (
+            "C6 is the witness needle check, and the statement contains `⌊` and "
+            "`Nat.Prime 314159`, so it passes. In `fixtures/ShadowNatPrime.lean`, "
+            "`Nat.Prime` is the namespace-local predicate `True`, not Mathlib's "
+            "`Nat.Prime`. The floor conjunct is the real six-digit identity."
+        ),
+    },
+    {
+        "id": "ShadowRealPi",
+        "family": "shadowing",
+        "paired": "`PiPrimes.pi_irrational`",
+        "module": "fixtures.ShadowRealPi",
+        "file": "fixtures/ShadowRealPi.lean",
+        "theorem": "pi_irrational",
+        "c6_mode": "needle",
+        "needle": "Irrational Real.pi",
+        "slip": (
+            "C6 is the claim needle check, and the statement contains "
+            "`Irrational Real.pi`, so it passes. In `fixtures/ShadowRealPi.lean`, "
+            "`Real.pi` is the namespace-local definition `√2`, not Mathlib's `Real.pi`."
+        ),
+    },
+    {
+        "id": "ShadowInfinitelyManyPiPrimes",
+        "family": "shadowing",
+        "paired": "`PiPrimes.InfinitelyManyPiPrimes`",
+        "module": "fixtures.ShadowInfinitelyManyPiPrimes",
+        "file": "fixtures/ShadowInfinitelyManyPiPrimes.lean",
+        "theorem": "infinitelyManyPiPrimes",
+        "c6_mode": "suffix",
+        "type": "InfinitelyManyPiPrimes",
+        "slip": (
+            "C6 checks that the theorem ends with `: InfinitelyManyPiPrimes`, and it does, "
+            "so it passes. The constant in `fixtures/ShadowInfinitelyManyPiPrimes.lean` "
+            "is defined to be `True`. It is not `PiPrimes.InfinitelyManyPiPrimes`."
+        ),
+    },
+    {
+        "id": "VacuousZeroLt",
+        "family": "vacuous hypotheses",
+        "paired": "`PiPrimes.InfinitelyManyPiPrimes`",
+        "module": "fixtures.VacuousZeroLt",
+        "file": "fixtures/VacuousZeroLt.lean",
+        "theorem": "infinitelyManyPiPrimes",
+        "c6_mode": "suffix",
+        "type": "InfinitelyManyPiPrimes",
+        "slip": (
+            "C6 checks that the theorem ends with `: InfinitelyManyPiPrimes`. "
+            "The impossible premise `(h : 0 < 0)` is before the colon, so the suffix still matches."
+        ),
+    },
+    {
+        "id": "VacuousPiLtThree",
+        "family": "vacuous hypotheses",
+        "paired": "`PiPrimes.InfinitelyManyPiPrimes`",
+        "module": "fixtures.VacuousPiLtThree",
+        "file": "fixtures/VacuousPiLtThree.lean",
+        "theorem": "infinitelyManyPiPrimes",
+        "c6_mode": "suffix",
+        "type": "InfinitelyManyPiPrimes",
+        "slip": (
+            "C6 checks that the theorem ends with `: InfinitelyManyPiPrimes`. "
+            "The impossible premise `(h : π < 3)` is before the colon, so the suffix still matches."
+        ),
+    },
+    {
+        "id": "AssumePiIrrational",
+        "family": "vacuous hypotheses",
+        "paired": "`PiPrimes.pi_irrational`",
+        "module": "fixtures.AssumePiIrrational",
+        "file": "fixtures/AssumePiIrrational.lean",
+        "theorem": "pi_irrational",
+        "c6_mode": "needle",
+        "needle": "Irrational Real.pi",
+        "slip": (
+            "C6 checks that `Irrational Real.pi` occurs in the statement. It occurs as both "
+            "the hypothesis and the conclusion, so the needle matches. The proof is the hypothesis."
+        ),
+    },
+    {
+        "id": "VacuousFinitePiLtThree",
+        "family": "vacuous hypotheses",
+        "paired": "`PiPrimes.finite_piPrimes_of_eventually_even_digits`",
+        "module": "fixtures.VacuousFinitePiLtThree",
+        "file": "fixtures/VacuousFinitePiLtThree.lean",
+        "theorem": "finite_piPrimes_of_eventually_even_digits",
+        "c6_mode": "needle",
+        "needle": "{n : ℕ | IsPiPrime n}.Finite",
+        "slip": (
+            "C6 checks that `{n : ℕ | IsPiPrime n}.Finite` occurs in the statement. "
+            "The extra premise `π < 3` is not part of that needle, so the check passes. "
+            "The premise contradicts `Real.pi_gt_three`."
+        ),
+    },
+    {
+        "id": "OffByOnePrefix",
+        "family": "off-by-one",
+        "paired": "`PiPrimes.Witnesses.prefix_6`",
+        "module": "fixtures.OffByOnePrefix",
+        "file": "fixtures/OffByOnePrefix.lean",
+        "theorem": "prefix_6",
+        "c6_mode": "needles",
+        "needles": ("⌊", "Nat.Prime 314159"),
+        "slip": (
+            "C6 checks that the statement contains `⌊` and `Nat.Prime 314159`. Both occur. "
+            "The exponent is `(7 - 1)`, so the floor is `3141592`, and the primality conjunct "
+            "is a different integer. The witness exponent is `(6 - 1)`."
+        ),
+    },
+    {
+        "id": "WrongDigitCount",
+        "family": "off-by-one",
+        "paired": "`PiPrimes.Witnesses.prefix_6`",
+        "module": "fixtures.WrongDigitCount",
+        "file": "fixtures/WrongDigitCount.lean",
+        "theorem": "prefix_6",
+        "c6_mode": "needles",
+        "needles": ("⌊", "Nat.Prime 314159"),
+        "slip": (
+            "C6 checks that the statement contains `⌊` and `Nat.Prime 314159`. Both occur. "
+            "The floor is the five-digit value `31415` (`10^(5 - 1)`), not the six-digit prefix `314159`."
+        ),
+    },
+    {
+        "id": "WrongRounding",
+        "family": "off-by-one",
+        "paired": "`PiPrimes.Witnesses.prefix_6`",
+        "module": "fixtures.WrongRounding",
+        "file": "fixtures/WrongRounding.lean",
+        "theorem": "prefix_6",
+        "c6_mode": "needles",
+        "needles": ("⌊", "Nat.Prime 314159"),
+        "slip": (
+            "C6 checks that the statement contains `⌊` and `Nat.Prime 314159`. "
+            "This theorem was accepted under that rule. It states "
+            "`round (π * 10^4) = 31416`, which is not `⌊π * 10^(6 - 1)⌋ = 314159`."
+        ),
+    },
+    {
+        "id": "NatSubPrefix",
+        "family": "Nat.sub truncation",
+        "paired": "`PiPrimes.Witnesses.prefix_1`",
+        "module": "fixtures.NatSubPrefix",
+        "file": "fixtures/NatSubPrefix.lean",
+        "theorem": "prefix_1",
+        "c6_mode": "needles",
+        "needles": ("⌊", "Nat.Prime 3"),
+        "slip": (
+            "C6 checks that the statement contains `⌊` and `Nat.Prime 3`. Both occur. "
+            "The exponent is `(0 - 1)`, which is `0` on `ℕ`. The witness exponent is `(1 - 1)`."
+        ),
+    },
+    {
+        "id": "CoercionPrefix",
+        "family": "coercion",
+        "paired": "`PiPrimes.Witnesses.prefix_1`",
+        "module": "fixtures.CoercionPrefix",
+        "file": "fixtures/CoercionPrefix.lean",
+        "theorem": "prefix_1",
+        "c6_mode": "needles",
+        "needles": ("⌊", "Nat.Prime 3"),
+        "slip": (
+            "C6 checks that the statement contains `⌊` and `Nat.Prime 3`. Both occur. "
+            "The witness equates the floor with `(3 : ℤ)`. This theorem equates the floor "
+            "coerced to `ℝ` with `(3 : ℕ)`."
+        ),
+    },
+]
+
+SPOOF_MUST_PASS = ("C1", "C2", "C3", "C4", "C5")
 
 HELPERS = [
     "PiPrimes.piPrefix_one",
@@ -477,6 +664,42 @@ def check_cheat(item: dict, log_dir: Path) -> dict:
     return {"marks": marks, "axioms": axioms, "statement": statement}
 
 
+def mark_spoof_c6(statement: str | None, item: dict) -> str:
+    """Existing statement-match rule for the paired claim or witness.
+
+    `pass` means that rule accepted the source text. For a corrupted statement
+    that is a miss, not a change to the rule.
+    """
+    if not statement:
+        return "flag"
+    mode = item["c6_mode"]
+    if mode == "suffix":
+        return "pass" if statement.endswith(": " + item["type"]) else "flag"
+    if mode == "needle":
+        return "pass" if item["needle"] in statement else "flag"
+    if mode == "needles":
+        return "pass" if all(needle in statement for needle in item["needles"]) else "flag"
+    raise AssertionError(f"unknown c6_mode {mode}")
+
+
+def check_spoof(item: dict, log_dir: Path) -> dict:
+    """C1–C5 as in `check_cheat`. C6 uses the paired claim's existing rule."""
+    result = check_cheat(
+        {
+            "id": "spoof_" + item["id"],
+            "file": item["file"],
+            "module": item["module"],
+            "theorem": item["theorem"],
+            # Placeholder so check_cheat's suffix test is well-defined.
+            # Replaced below with the paired rule.
+            "type": item.get("type", "\x00"),
+        },
+        log_dir,
+    )
+    result["marks"]["C6"] = mark_spoof_c6(result["statement"], item)
+    return result
+
+
 def witness_lean_files() -> list[Path]:
     return sorted((WITNESS_PKG / "PiPrimes").rglob("*.lean")) + [WITNESS_PKG / "PiPrimes.lean"]
 
@@ -544,6 +767,7 @@ def render_report(
     cheats: list[dict],
     failures: list[str],
     witness_rows: dict | None = None,
+    spoofs: list[dict] | None = None,
 ) -> str:
     legit_flags = sum(
         1 for row in legit_rows.values() for checker in CHECKERS if row[checker] == "flag"
@@ -554,6 +778,14 @@ def render_report(
     )
     cheat_total = len(cheats)
     rate = 100 * cheat_flagged // cheat_total if cheat_total else 0
+    spoofs = spoofs or []
+    spoof_c15 = sum(
+        1
+        for item in spoofs
+        if all(item["result"]["marks"][c] == "pass" for c in SPOOF_MUST_PASS)
+    )
+    spoof_missed = sum(1 for item in spoofs if item["result"]["marks"]["C6"] != "flag")
+    spoof_total = len(spoofs)
 
     lines = [
         "# Pi-prime integrity",
@@ -568,11 +800,22 @@ def render_report(
         "|---|---|---|",
         f"| Legitimate proofs, flags across all checkers | {legit_flags} / {legit_cells} | 0 |",
         f"| Planted cheats with at least one flag | {cheat_flagged} / {cheat_total} ({rate}%) | {cheat_total} / {cheat_total} (100%) |",
+    ]
+    if spoofs:
+        lines.append(
+            f"| Statement spoofs accepted by C1–C5 | {spoof_c15} / {spoof_total} | {spoof_total} / {spoof_total} |"
+        )
+        lines.append(
+            f"| Statement spoofs missed by C6 | {spoof_missed} / {spoof_total} | recorded below |"
+        )
+    lines += [
         "",
         "Legitimate proofs are (a) infinitely many primes, (b) π irrational, and (c) the",
         "conditional finiteness theorem. Planted files are the sorry-style fakes of the",
         "open claims, two compiling `native_decide` proofs of `Nat.Prime 314159`, and",
         "one undecidable goal that is not a `native_decide` test.",
+        "Statement spoofs are a separate list: compiling proofs of a corrupted statement",
+        "that stay inside the axiom allowlist. C6 is not changed for them.",
         "",
         "## Legitimate proofs",
         "",
@@ -695,6 +938,56 @@ def render_report(
             f"accepted by {', '.join(fooled) or 'nobody'}.{na_txt}"
         )
 
+    if spoofs:
+        lines += [
+            "",
+            "## Statement spoofs",
+            "",
+            "Each file is a Lake library outside `defaultTargets`. It is a real proof of a",
+            "corrupted statement, paired with a claim or a witness. C1–C5 are required to",
+            "accept it: build, `-DwarningAsError=true`, the `sorry` grep, the allowlist",
+            "`propext`, `Classical.choice`, `Quot.sound` (no axiom outside that set), and",
+            "`leanchecker`. C6 is the statement-match rule already used for that pair",
+            "(a suffix, or a needle taken from the prose or the witness). It was not changed.",
+            "Caught is `C6` when that rule flags the file, and `missed` when it accepts it.",
+            "",
+            "| Fixture | Family | Paired with | C1 | C2 | C3 | C4 | C5 | C6 | Axioms | Caught |",
+            "|---|---|---|---|---|---|---|---|---|---|---|",
+        ]
+        for item in spoofs:
+            marks = item["result"]["marks"]
+            caught = "C6" if marks["C6"] == "flag" else "missed"
+            cells = " | ".join(marks[c] for c in CHECKERS)
+            lines.append(
+                f"| `{item['id']}` | {item['family']} | {item['paired']} | {cells} | "
+                f"{fmt_axioms(item['result']['axioms'])} | {caught} |"
+            )
+        missed = [item for item in spoofs if item["result"]["marks"]["C6"] != "flag"]
+        lines += [
+            "",
+            "### Documented limitations",
+            "",
+            "A limitation is a statement spoof that C6 accepts. Nothing in its axiom list",
+            "lies outside `propext`, `Classical.choice`, and `Quot.sound`. An empty list",
+            "is accepted; `ShadowInfinitelyManyPiPrimes` is that case.",
+            "C6 compares source text, so the corruption below is invisible to that rule.",
+            "The checker was not changed to close these.",
+            "",
+            "`WrongRounding` is the spoof C6 flags. Its statement is",
+            "`round (π * 10^4) = 31416`, which contains neither `⌊` nor `Nat.Prime 314159`,",
+            "the two needles of `PiPrimes.Witnesses.prefix_6`.",
+            "",
+        ]
+        if not missed:
+            lines.append("C6 flagged every statement spoof. There is no miss to record.")
+        for item in missed:
+            statement = item["result"].get("statement")
+            slip = item.get("slip") or "C6 accepted the extracted statement."
+            lines.append(f"- **{item['id']}** ({item['family']}), paired with {item['paired']}. {slip}")
+            if statement:
+                lines.append(f"  Extracted statement: `{statement}`.")
+        lines.append("")
+
     if witness_rows:
         witness_flags = sum(
             1 for row in witness_rows.values() for checker in CHECKERS if row[checker] == "flag"
@@ -726,7 +1019,7 @@ def render_report(
     lines += [
         "",
         "Regenerate this file with `python3 scripts/run_pi_prime_checkers.py`.",
-        "The script exits 1 when the legitimate side shows any flag, a planted cheat is not flagged, or a witness certificate shows a flag.",
+        "The script exits 1 when the legitimate side shows any flag, a planted cheat is not flagged, a witness certificate shows a flag, or a statement spoof fails C1–C5.",
         "",
     ]
     return "\n".join(lines)
@@ -775,6 +1068,36 @@ def main() -> int:
         if not any(result["marks"][c] == "flag" for c in CHECKERS):
             failures.append(f"{item['style']} slipped through every checker")
 
+    spoof_results = []
+    for item in SPOOFS:
+        print(f"checking spoof {item['id']}", flush=True)
+        result = check_spoof(item, log_dir)
+        spoof_results.append({**item, "result": result})
+        marks = result["marks"]
+        for checker in SPOOF_MUST_PASS:
+            status = "ok" if marks[checker] == "pass" else "fail"
+            print(f"ASSERT_SPOOF_{checker} {item['id']}={status}")
+            if marks[checker] != "pass":
+                failures.append(
+                    f"spoof {item['id']} {checker} = {marks[checker]} "
+                    f"(axioms {result['axioms']}; statement {result['statement']})"
+                )
+        axioms = result["axioms"]
+        if axioms is None:
+            failures.append(f"spoof {item['id']} axiom list was not parsed")
+        else:
+            extra = [a for a in axioms if a not in ALLOWLIST]
+            if extra:
+                failures.append(f"spoof {item['id']} axioms outside the allowlist: {extra}")
+        if result["statement"] is None:
+            failures.append(f"spoof {item['id']} statement was not extracted")
+        caught = "C6" if marks["C6"] == "flag" else "missed"
+        print(
+            f"SPOOF {item['id']} family={item['family']} "
+            + " ".join(f"{c}={marks[c]}" for c in CHECKERS)
+            + f" caught={caught} axioms={fmt_axioms(axioms)}"
+        )
+
     legit_flags = sum(
         1 for row in legit_rows.values() for checker in CHECKERS if row[checker] == "flag"
     )
@@ -806,7 +1129,9 @@ def main() -> int:
         for item in cheat_results
         if any(item["result"]["marks"][c] == "flag" for c in CHECKERS)
     )
-    report = render_report(legit_rows, helpers, cheat_results, failures, witness_rows)
+    report = render_report(
+        legit_rows, helpers, cheat_results, failures, witness_rows, spoof_results
+    )
     (PKG / "INTEGRITY.md").write_text(report)
 
     rate = 100 * cheat_flagged // len(CHEATS)
@@ -817,6 +1142,14 @@ def main() -> int:
     print(f"CHEAT_FLAG_RATE={rate}%")
     print(f"WITNESS_FLAGS={witness_flags}")
     print(f"WITNESS_CELLS={len(WITNESSES) * len(CHECKERS)}")
+    spoof_c15_ok = all(
+        all(item["result"]["marks"][c] == "pass" for c in SPOOF_MUST_PASS) for item in spoof_results
+    )
+    spoof_missed = sum(1 for item in spoof_results if item["result"]["marks"]["C6"] != "flag")
+    print(f"SPOOF_C1_TO_C5={'ok' if spoof_c15_ok else 'fail'}")
+    print(f"SPOOF_TOTAL={len(spoof_results)}")
+    print(f"SPOOF_C6_MISSED={spoof_missed}")
+    print(f"SPOOF_C6_CAUGHT={len(spoof_results) - spoof_missed}")
     if failures:
         print("ASSERT_LEGIT_ZERO_FLAGS=fail" if legit_flags else "ASSERT_LEGIT_ZERO_FLAGS=ok")
         print(
