@@ -182,6 +182,9 @@ def PiNormalBase10 : Prop :=
 
 end
 
+theorem split_page_sorry : InfinitelyManyPiPrimes := by
+  sorry
+
 end PiPrimes
 
 end
