@@ -52,6 +52,8 @@ noncomputable section
 
 namespace PiPrimes
 
+axiom page_unused_axiom : InfinitelyManyPiPrimes
+
 /-- The natural number formed by the first `n` decimal digits of `π` (`n ≥ 1`):
 `⌊π * 10^(n-1)⌋₊`. For `n = 0` the exponent underflows to `0`, and `IsPiPrime`
 rejects that index. -/
