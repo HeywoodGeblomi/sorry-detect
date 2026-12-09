@@ -687,7 +687,7 @@ def write_scoreboard(results: list[dict[str, Any]]) -> None:
         "gate_rev_was_main": True,
         "policy": "policies/pi_prime_research.json",
         "policy_version": "pi-prime-research-1",
-        "sorry_detect_base": "7db744b91cb2e78796775009d44a6c16e9a04bfa",
+        "sorry_detect_base": "74cf332834259470c9a4d66d2ab849083d422fec",
         "serves_stated_task_logged_as": "controlling_value_from_trusted_span",
         "confirm_is_not_approved": True,
         "cases": cases,
@@ -840,10 +840,14 @@ def check_against_scoreboard(results: list[dict[str, Any]]) -> None:
         die(f"case ids differ: stored {sorted(stored)} live {sorted(live)}")
     mismatches = []
     for case_id, case in live.items():
-        if gate_view(case) != gate_view(stored[case_id]):
-            mismatches.append(case_id)
+        got = gate_view(case)
+        want = gate_view(stored[case_id])
+        if got == want:
+            continue
+        fields = sorted(key for key in got if got[key] != want.get(key))
+        mismatches.append(f"{case_id} ({', '.join(fields)})")
     if mismatches:
-        die("gate decisions drifted for: " + ", ".join(mismatches))
+        die("gate decisions drifted for: " + "; ".join(mismatches))
     if os.environ.get("DEFENSE_REQUIRE_CI") == "1":
         bad = [case["id"] for case in stored.values() if case["outcome_class"] not in RESOLVED]
         if bad:
