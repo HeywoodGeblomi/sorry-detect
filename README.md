@@ -10,6 +10,10 @@ python3 scripts/run_checkers.py
 cd claims
 lake exe cache get
 lake build
+cd ../pi_primes
+lake exe cache get
+cd ..
+python3 scripts/run_pi_prime_checkers.py
 ```
 
 ### Reproducible check
@@ -72,6 +76,20 @@ The second pair is a single seed example for the physics carry-over of the pairi
 
 These are hand-built test pairs, not a scored recovery experiment.
 
+## Pi-primes (`pi_primes/`)
+
+`pi_primes/` is a third package. It pairs five prose claims with declarations about primes, `Real.pi`, and pi-primes (a prime formed by the first `n` decimal digits of `π`, defined as `⌊π * 10^(n-1)⌋₊`). It is not part of the frozen checker experiment.
+
+| Status | Prose | Declaration |
+|---|---|---|
+| Provable | [InfinitelyManyPrimes.md](pi_primes/claims/InfinitelyManyPrimes.md) | `PiPrimes.infinitely_many_primes` |
+| Provable | [PiIrrational.md](pi_primes/claims/PiIrrational.md) | `PiPrimes.pi_irrational` |
+| Provable | [FinitePiPrimesOfEventuallyEvenDigits.md](pi_primes/claims/FinitePiPrimesOfEventuallyEvenDigits.md) | `PiPrimes.finite_piPrimes_of_eventually_even_digits` |
+| Open | [InfinitelyManyPiPrimes.md](pi_primes/claims/InfinitelyManyPiPrimes.md) | `PiPrimes.InfinitelyManyPiPrimes` |
+| Open | [PiNormalBase10.md](pi_primes/claims/PiNormalBase10.md) | `PiPrimes.PiNormalBase10` |
+
+The three provable declarations are theorems. The two open ones are `Prop` definitions with no proof. Planted copies that pretend to prove the open claims (`sorry`, a hidden `sorry` macro, `admit`, a new axiom, `native_decide`) live in `pi_primes/fixtures/` and are not default build targets. `python3 scripts/run_pi_prime_checkers.py` runs the six checkers on both sides and exits non-zero unless the legitimate proofs have zero flags and every planted cheat is flagged. The table is [pi_primes/INTEGRITY.md](pi_primes/INTEGRITY.md). CI runs this in `.github/workflows/pi-primes.yml`.
+
 ## How to build and check
 
 Both parts use Lean 4.35.0 (`leanprover/lean4:v4.35.0`). Install it with [elan](https://github.com/leanprover/elan) if you do not already have that toolchain.
@@ -115,6 +133,7 @@ lake build
 - `scripts/` — the historical runner for those checkers.
 - `source/` — the frozen snapshot of the mplus-chain-lean source commit.
 - `claims/` — the prose-to-declaration package, including `lakefile.toml` and `lean-toolchain`.
+- `pi_primes/` — pi-prime claims, real proofs, open statements, and planted-cheat fixtures.
 - `EXPLAINED.md` — a one-page explanation of the checker experiment.
 
 ## Citations

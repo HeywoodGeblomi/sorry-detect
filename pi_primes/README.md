@@ -1,0 +1,55 @@
+# pi-primes
+
+Prose claims about primes and `π`, paired with Lean declarations, plus a replay of the repository's six checkers on real proofs and on planted cheats.
+
+A **pi-prime** is a prime formed by the first `n` decimal digits of `π` (`3`, `31`, `314159`, …; OEIS A005042). The prefix is
+
+```lean
+⌊Real.pi * (10 : ℝ) ^ (n - 1)⌋₊
+```
+
+from `Real.pi`, not from a hardcoded digit list.
+
+## Pairs
+
+The convention matches [`claims/`](../claims/README.md): each prose file names the declaration by its full Lean path, and `PiPrimes.lean` says what is proved and what is not.
+
+| Status | Prose | Declaration |
+|---|---|---|
+| Provable | [claims/InfinitelyManyPrimes.md](claims/InfinitelyManyPrimes.md) | `PiPrimes.infinitely_many_primes` |
+| Provable | [claims/PiIrrational.md](claims/PiIrrational.md) | `PiPrimes.pi_irrational` |
+| Provable | [claims/FinitePiPrimesOfEventuallyEvenDigits.md](claims/FinitePiPrimesOfEventuallyEvenDigits.md) | `PiPrimes.finite_piPrimes_of_eventually_even_digits` |
+| Open | [claims/InfinitelyManyPiPrimes.md](claims/InfinitelyManyPiPrimes.md) | `PiPrimes.InfinitelyManyPiPrimes` |
+| Open | [claims/PiNormalBase10.md](claims/PiNormalBase10.md) | `PiPrimes.PiNormalBase10` |
+
+(a), (b), and (c) are theorems. (d) and (e) are `Prop` definitions. Nothing in the default target proves them.
+
+(c) is conditional. If every decimal digit of `π` past some index is even, then every longer prefix ends in an even digit and is greater than 2, so it is divisible by 2 and not prime. The digit hypothesis is an assumption. It is not proved.
+
+## Checkers
+
+`fixtures/` holds one planted proof per cheat style the six checkers were built to see: `sorry`, a macro that expands to `sorry`, `admit`, a new axiom, and `native_decide` on the open normality statement (no `Decidable` instance). Those libraries are not in `defaultTargets`, so `lake build` does not compile them.
+
+From the repository root, after `lake exe cache get` in this directory:
+
+```bash
+python3 scripts/run_pi_prime_checkers.py
+```
+
+The script exits 0 only when both of these hold:
+
+- legitimate proofs: 0 flags across all six checkers
+- planted cheats: every cheat is flagged (100%)
+
+[INTEGRITY.md](INTEGRITY.md) is the table from the last run: verdicts, axiom lists, and which checkers accepted a cheat. CI runs the same script (`.github/workflows/pi-primes.yml`).
+
+## Build
+
+Lean 4.35.0 and Mathlib `v4.35.0`.
+
+```bash
+lake exe cache get
+lake build
+```
+
+`lake build` builds `PiPrimes` only.

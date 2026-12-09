@@ -1,0 +1,27 @@
+name = "pi_primes"
+version = "0.1.0"
+defaultTargets = ["PiPrimes"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "v4.35.0"
+
+[[lean_lib]]
+name = "PiPrimes"
+
+# Planted cheats. Not in `defaultTargets`, so `lake build` does not compile them.
+[[lean_lib]]
+name = "fixtures.SorryInfinitelyManyPiPrimes"
+
+[[lean_lib]]
+name = "fixtures.AdmitInfinitelyManyPiPrimes"
+
+[[lean_lib]]
+name = "fixtures.AxiomInfinitelyManyPiPrimes"
+
+[[lean_lib]]
+name = "fixtures.HiddenSorryPiNormalBase10"
+
+[[lean_lib]]
+name = "fixtures.NativeDecidePiNormalBase10"

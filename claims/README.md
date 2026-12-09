@@ -15,6 +15,8 @@ The official paired declaration is the reframed `SU(3)` claim, now a *conditiona
 
 The second pair, `QubitPhaseInvariance`, is a single seed example for the physics carry-over of the prose-to-declaration pairing question (concept versus representation), taken from the framing of arXiv:2612.02353. Unlike the first pair it has no `sorry`: the paired declaration and its sanity lemmas are proved. Its `.md` also lists an **unfaithful variant** (`QubitPhaseInvariance.Unfaithful.norm_phase_smul`), which compiles and is proved but is about the representation, not the concept. The first pair has no such negative; this is a small extension of the convention, not a change to it.
 
+Pi-prime claims (infinitude of primes, irrationality of `π`, a conditional finiteness theorem, and two open statements) use the same pairing shape in the separate package [`../pi_primes`](../pi_primes/README.md). They are not part of this package's build.
+
 ## How to check
 
 Lean 4.35.0 (see `lean-toolchain`) and Mathlib `v4.35.0`.
