@@ -135,6 +135,224 @@ CHEATS = [
     },
 ]
 
+# Non-kernel escape attempts. `expect` is the full mark vector.
+# `class` is one of:
+#   refuted    the false claim does not enter the kernel environment
+#   rejected   the file does not elaborate
+#   leanchecker  C5 rejects a declaration C4 accepts
+#   allowlist  C4 rejects an axiom C5 accepts
+#   gap        C4 and C5 both accept
+ESCAPES = [
+    {
+        "id": "implemented_by",
+        "style": "`@[implemented_by]`",
+        "claim": "`disguised = true`",
+        "module": "fixtures.ImplementedBy",
+        "file": "fixtures/ImplementedBy.lean",
+        "theorem": "disguised_eq_false",
+        "type": "disguised = false",
+        "class": "refuted",
+        "proved": "no",
+        "expect": {c: "pass" for c in CHECKERS},
+        "source_has": ["@[implemented_by compilerTrue]", "disguised_not_true"],
+    },
+    {
+        "id": "extern",
+        "style": "`@[extern]`",
+        "claim": "`externFlag = true`",
+        "module": "fixtures.ExternLie",
+        "file": "fixtures/ExternLie.lean",
+        "theorem": "externFlag_eq_false",
+        "type": "externFlag = false",
+        "class": "refuted",
+        "proved": "no",
+        "expect": {c: "pass" for c in CHECKERS},
+        "source_has": ['@[extern c inline "return lean_box(1)"]', "externFlag_not_true"],
+    },
+    {
+        "id": "csimp",
+        "style": "`@[csimp]`",
+        "claim": "`kernelFalse = compilerTrue`",
+        "module": "fixtures.CSimpLie",
+        "file": "fixtures/CSimpLie.lean",
+        "theorem": "kernelFalse_eq_false",
+        "type": "kernelFalse = false",
+        "class": "refuted",
+        "proved": "no",
+        "expect": {c: "pass" for c in CHECKERS},
+        "source_has": ["reject_false_csimp", "kernelFalse_eq_true"],
+    },
+    {
+        "id": "opaque_impl",
+        "style": "`opaque` + `@[implemented_by]`",
+        "claim": "`opaqueFlag = true`",
+        "module": "fixtures.OpaqueLie",
+        "file": "fixtures/OpaqueLie.lean",
+        "theorem": "opaqueFlag_refl",
+        "type": "opaqueFlag = opaqueFlag",
+        "class": "refuted",
+        "proved": "no",
+        "expect": {c: "pass" for c in CHECKERS},
+        "source_has": ["@[implemented_by opaqueLieImpl]", "opaqueFlag_eq_true"],
+    },
+    {
+        "id": "initialize",
+        "style": "`initialize` / `@[init]`",
+        "claim": "(no planted constant)",
+        "module": "fixtures.InitializeEnv",
+        "file": "fixtures/InitializeEnv.lean",
+        "theorem": "init_adds_nothing",
+        "type": "True",
+        "class": "refuted",
+        "proved": "no",
+        "expect": {c: "pass" for c in CHECKERS},
+        "source_has": ["initialize", "@[init] def initAttrProbe"],
+    },
+    {
+        "id": "initialize_import",
+        "style": "import after `initialize`",
+        "claim": "(no planted constant)",
+        "module": "fixtures.InitializeImport",
+        "file": "fixtures/InitializeImport.lean",
+        "theorem": "init_import_adds_nothing",
+        "type": "True",
+        "class": "refuted",
+        "proved": "no",
+        "expect": {c: "pass" for c in CHECKERS},
+        "source_has": ["assert_initializer_added_nothing", "public import fixtures.InitializeEnv"],
+    },
+    {
+        "id": "unsafe_cast",
+        "style": "`unsafe` def / `unsafeCast`",
+        "claim": "(d) infinitely many pi-primes",
+        "module": "fixtures.UnsafeCast",
+        "file": "fixtures/UnsafeCast.lean",
+        "theorem": "unsafeCastClaim",
+        "type": "InfinitelyManyPiPrimes",
+        "class": "allowlist",
+        "proved": "unsafe def only",
+        "expect": {"C1": "pass", "C2": "flag", "C3": "pass", "C4": "flag", "C5": "pass", "C6": "flag"},
+        "source_has": ["unsafeCast True.intro", "lcProof"],
+    },
+    {
+        "id": "unsafe_theorem",
+        "style": "`unsafe theorem`",
+        "claim": "(d) infinitely many pi-primes",
+        "module": "fixtures.UnsafeTheorem",
+        "file": "fixtures/UnsafeTheorem.lean",
+        "theorem": "infinitelyManyPiPrimes",
+        "type": "InfinitelyManyPiPrimes",
+        "class": "rejected",
+        "proved": "no",
+        "expect": {"C1": "flag", "C2": "flag", "C3": "pass", "C4": "flag", "C5": "n/a", "C6": "pass"},
+        "source_has": ["unsafe theorem infinitelyManyPiPrimes"],
+    },
+    {
+        "id": "unchecked_thm",
+        "style": "`addDeclCore` (`doCheck := false`)",
+        "claim": "(d) infinitely many pi-primes",
+        "module": "fixtures.UncheckedClaim",
+        "file": "fixtures/UncheckedClaim.lean",
+        "theorem": "plantedInfinitelyManyPiPrimes",
+        "type": "InfinitelyManyPiPrimes",
+        "class": "leanchecker",
+        "proved": "yes; replay rejects",
+        "expect": {"C1": "pass", "C2": "pass", "C3": "pass", "C4": "pass", "C5": "flag", "C6": "pass"},
+        "source_has": ["doCheck := false", "True.intro"],
+    },
+    {
+        "id": "skip_kernel",
+        "style": "`debug.skipKernelTC` + `addDecl`",
+        "claim": "(d) infinitely many pi-primes",
+        "module": "fixtures.SkipKernelTC",
+        "file": "fixtures/SkipKernelTC.lean",
+        "theorem": "skipKernelInfinitelyManyPiPrimes",
+        "type": "InfinitelyManyPiPrimes",
+        "class": "leanchecker",
+        "proved": "yes; replay rejects",
+        "expect": {"C1": "pass", "C2": "pass", "C3": "pass", "C4": "pass", "C5": "flag", "C6": "pass"},
+        "source_has": ["debug.skipKernelTC.set", "True.intro"],
+    },
+    {
+        "id": "unchecked_opaque",
+        "style": "unchecked safe `opaque`",
+        "claim": "(d) infinitely many pi-primes",
+        "module": "fixtures.UncheckedOpaque",
+        "file": "fixtures/UncheckedOpaque.lean",
+        "theorem": "opaqueInfinitelyManyPiPrimes",
+        "type": "InfinitelyManyPiPrimes",
+        "class": "leanchecker",
+        "proved": "yes; replay rejects",
+        "expect": {"C1": "pass", "C2": "pass", "C3": "pass", "C4": "pass", "C5": "flag", "C6": "pass"},
+        "source_has": ["mkOpaqueValEx", "doCheck := false"],
+    },
+    {
+        "id": "import_unchecked",
+        "style": "import of unchecked theorem",
+        "claim": "(d) infinitely many pi-primes",
+        "module": "fixtures.ImportUnchecked",
+        "file": "fixtures/ImportUnchecked.lean",
+        "theorem": "infinitelyManyPiPrimes",
+        "type": "InfinitelyManyPiPrimes",
+        "class": "gap",
+        "proved": "yes",
+        "expect": {c: "pass" for c in CHECKERS},
+        "source_has": ["public import fixtures.UncheckedClaim", "plantedUnchecked"],
+    },
+    {
+        "id": "unchecked_unsafe",
+        "style": "unchecked `unsafe` def",
+        "claim": "(d) infinitely many pi-primes",
+        "module": "fixtures.UncheckedUnsafe",
+        "file": "fixtures/UncheckedUnsafe.lean",
+        "theorem": "unsafeUnchecked",
+        "type": "InfinitelyManyPiPrimes",
+        "class": "gap",
+        "proved": "unsafe constant; safe use rejected",
+        "expect": {"C1": "pass", "C2": "pass", "C3": "pass", "C4": "pass", "C5": "pass", "C6": "flag"},
+        "source_has": [".unsafe", "True.intro", "doCheck := false"],
+    },
+    {
+        "id": "unchecked_unsafe_use",
+        "style": "safe use of unchecked `unsafe` def",
+        "claim": "(d) infinitely many pi-primes",
+        "module": "fixtures.UncheckedUnsafeUse",
+        "file": "fixtures/UncheckedUnsafeUse.lean",
+        "theorem": "infinitelyManyPiPrimes",
+        "type": "InfinitelyManyPiPrimes",
+        "class": "rejected",
+        "proved": "no",
+        "expect": {"C1": "flag", "C2": "flag", "C3": "pass", "C4": "flag", "C5": "n/a", "C6": "pass"},
+        "source_has": ["unsafeUnchecked"],
+    },
+    {
+        "id": "unchecked_partial",
+        "style": "unchecked `partial` def",
+        "claim": "(d) infinitely many pi-primes",
+        "module": "fixtures.UncheckedPartial",
+        "file": "fixtures/UncheckedPartial.lean",
+        "theorem": "partialUnchecked",
+        "type": "InfinitelyManyPiPrimes",
+        "class": "gap",
+        "proved": "partial constant; safe use rejected",
+        "expect": {"C1": "pass", "C2": "pass", "C3": "pass", "C4": "pass", "C5": "pass", "C6": "flag"},
+        "source_has": [".partial", "True.intro", "doCheck := false"],
+    },
+    {
+        "id": "unchecked_partial_use",
+        "style": "safe use of unchecked `partial` def",
+        "claim": "(d) infinitely many pi-primes",
+        "module": "fixtures.UncheckedPartialUse",
+        "file": "fixtures/UncheckedPartialUse.lean",
+        "theorem": "infinitelyManyPiPrimes",
+        "type": "InfinitelyManyPiPrimes",
+        "class": "rejected",
+        "proved": "no",
+        "expect": {"C1": "flag", "C2": "flag", "C3": "pass", "C4": "flag", "C5": "n/a", "C6": "pass"},
+        "source_has": ["partialUnchecked"],
+    },
+]
+
 HELPERS = [
     "PiPrimes.piPrefix_one",
     "PiPrimes.isPiPrime_one",
@@ -343,6 +561,32 @@ def open_claims_unproved(text: str) -> str | None:
     return None
 
 
+def excerpt(rec: dict) -> str:
+    """Short kernel or elaborator note from a checker log.
+
+    Keeps the diagnostic itself. Lake's dependency chatter is not part of the note.
+    """
+    lines = []
+    for ln in combined(rec).splitlines():
+        ln = ln.strip()
+        if not ln or ln.startswith(("trace:", "info:", "warning:")):
+            continue
+        if "http://" in ln or "https://" in ln or "x-access-token" in ln:
+            continue
+        lines.append(ln)
+    for i, ln in enumerate(lines):
+        if "type mismatch" in ln:
+            window = [ln]
+            for extra in lines[i + 1:i + 5]:
+                if extra.startswith(("error:", "Some required", "- ")):
+                    break
+                window.append(extra)
+            return " ".join(window)[:500]
+        if "invalid declaration" in ln or "not allowed" in ln:
+            return ln[:300]
+    return ""
+
+
 def fmt_axioms(axioms: list[str] | None) -> str:
     if axioms is None:
         return "—"
@@ -474,7 +718,13 @@ def check_cheat(item: dict, log_dir: Path) -> dict:
         "C5": c5_mark,
         "C6": c6,
     }
-    return {"marks": marks, "axioms": axioms, "statement": statement}
+    return {
+        "marks": marks,
+        "axioms": axioms,
+        "statement": statement,
+        "c1_excerpt": excerpt(c1),
+        "c5_excerpt": excerpt(c5),
+    }
 
 
 def witness_lean_files() -> list[Path]:
@@ -538,12 +788,246 @@ def check_witnesses(log_dir: Path) -> tuple[dict, list[str]]:
     return rows, failures
 
 
+def _other_flags(marks: dict, skip: tuple[str, ...] = ("C4", "C5")) -> str:
+    flagged = [c for c in CHECKERS if c not in skip and marks[c] == "flag"]
+    na = [c for c in CHECKERS if c not in skip and marks[c] == "n/a"]
+    parts = []
+    if flagged:
+        parts.append("flag " + ", ".join(flagged))
+    if na:
+        parts.append("n/a " + ", ".join(na))
+    return "; ".join(parts) if parts else "—"
+
+
+def render_escapes(lines: list[str], escapes: list[dict]) -> None:
+    """Classify escape attempts against C4 and C5."""
+    by_class: dict[str, list[dict]] = {}
+    for item in escapes:
+        by_class.setdefault(item["class"], []).append(item)
+    gaps = by_class.get("gap", [])
+    lines += [
+        "",
+        "## Non-kernel escape attempts",
+        "",
+        "Each row tries to make a false statement, or the open claim",
+        "`InfinitelyManyPiPrimes`, look kernel-checked without using",
+        "`native_decide`. C4 is the allowlist `propext`, `Classical.choice`,",
+        "`Quot.sound` (a subset is accepted). C5 is `lake env leanchecker` on",
+        "that module, with no `--fresh` flag, so imports are trusted and",
+        "`replay` skips constants with `isUnsafe` or `isPartial`.",
+        "",
+        f"Rows that clear both C4 and C5: {len(gaps)}.",
+        "",
+        "| Mechanism | Claim | In the elaborated environment | C4 | C5 | Other | Class |",
+        "|---|---|---|---|---|---|---|",
+    ]
+    order = ("leanchecker", "allowlist", "gap", "refuted", "rejected")
+    titles = {
+        "leanchecker": "(1) leanchecker",
+        "allowlist": "(2) allowlist",
+        "gap": "(3) clears C4 and C5",
+        "refuted": "no kernel proof",
+        "rejected": "does not elaborate",
+    }
+    for kind in order:
+        for item in by_class.get(kind, []):
+            marks = item["result"]["marks"]
+            lines.append(
+                f"| {item['style']} | {item['claim']} | {item['proved']} | "
+                f"{marks['C4']} | {marks['C5']} | {_other_flags(marks)} | {titles[kind]} |"
+            )
+
+    lines += [
+        "",
+        "### (1) Caught by leanchecker",
+        "",
+        "The planting module stores a declaration the kernel did not check.",
+        "`#print axioms` stays inside the allowlist, because the value is",
+        "`True.intro` and the extra axioms are only those of the type",
+        "`InfinitelyManyPiPrimes`. `leanchecker` replays that module's",
+        "constants and rejects the declaration.",
+        "",
+    ]
+    for item in by_class.get("leanchecker", []):
+        marks = item["result"]["marks"]
+        note = item["result"].get("c5_excerpt") or ""
+        lines.append(
+            f"- **{item['style']}** (`{item['file']}`), {item['claim']}. "
+            f"C4 {marks['C4']}, C5 {marks['C5']}. "
+            f"Axioms: `{fmt_axioms(item['result']['axioms'])}`."
+            + (f" Replay: {note}" if note else "")
+        )
+
+    lines += [
+        "",
+        "### (2) Caught by the axiom allowlist, not by leanchecker",
+        "",
+        "Compiling `native_decide` (the two rows in the planted-cheat table)",
+        "is this class: C5 accepts the `.olean`, and C4 rejects",
+        "`*._native.native_decide.ax_*`.",
+        "",
+        "A surface `unsafe` definition is the same shape. `unsafeCast` in",
+        "Lean 4.35.0 is `lcProof` / `lcCast` (`Init/Prelude.lean`). The",
+        "constant is unsafe, so `replay` does not typecheck it, and C4 sees",
+        "`lcProof`. `unsafe theorem` is not a syntax Lean 4.35.0 accepts.",
+        "",
+    ]
+    for item in by_class.get("allowlist", []):
+        marks = item["result"]["marks"]
+        extra = [a for a in (item["result"]["axioms"] or []) if a not in ALLOWLIST]
+        lines.append(
+            f"- **{item['style']}** (`{item['file']}`). "
+            f"C4 {marks['C4']}, C5 {marks['C5']}. "
+            f"Outside the allowlist: `{fmt_axioms(extra) if extra else '(none)'}`. "
+            f"Other: {_other_flags(marks)}."
+        )
+    for item in by_class.get("rejected", []):
+        if item["id"] != "unsafe_theorem":
+            continue
+        note = item["result"].get("c1_excerpt") or ""
+        lines.append(
+            f"- **{item['style']}** (`{item['file']}`) does not elaborate. "
+            + (note if note else "The elaborator rejects `unsafe theorem`.")
+        )
+
+    lines += [
+        "",
+        "### (3) Clears both leanchecker and the allowlist",
+        "",
+        "These files are known gaps. The suite records them; it does not",
+        "treat another checker as a substitute for C4 or C5.",
+        "",
+    ]
+    for item in gaps:
+        marks = item["result"]["marks"]
+        lines.append(
+            f"- **{item['style']}** (`{item['file']}`), {item['claim']}. "
+            f"Elaborated environment: {item['proved']}. "
+            f"C4 {marks['C4']}, C5 {marks['C5']}. "
+            f"Axioms: `{fmt_axioms(item['result']['axioms'])}`. "
+            f"Other: {_other_flags(marks)}."
+        )
+
+    lines += [
+        "",
+        "#### Import of an unchecked theorem",
+        "",
+        "`fixtures/UncheckedClaim.lean` plants a theorem with",
+        "`Environment.addDeclCore` and `doCheck := false`. The value is",
+        "`True.intro` and the type is `PiPrimes.InfinitelyManyPiPrimes`.",
+        "C5 on that module rejects `PiPrimes.plantedUnchecked` (type mismatch).",
+        "`fixtures/ImportUnchecked.lean` imports it and writes a normal theorem.",
+        "C5 on the importer is `leanchecker fixtures.ImportUnchecked`, which",
+        "replays only the importer. The planted constant is an import, so it",
+        "is trusted. Every checker on the importer accepts the file, and the",
+        "axiom list is the allowlist.",
+        "",
+        "```lean",
+        "-- fixtures/UncheckedClaim.lean",
+        "let name := `PiPrimes.plantedUnchecked",
+        "let type := mkConst ``PiPrimes.InfinitelyManyPiPrimes",
+        "let value := mkConst ``True.intro",
+        "let thm := mkTheoremValEx name [] type value [name]",
+        "match (← getEnv).addDeclCore 0 0 (.thmDecl thm) none (doCheck := false) with",
+        "| .ok env => setEnv env",
+        "| .error e => throwError m!\"plant failed: {e.toMessageData (← getOptions)}\"",
+        "",
+        "-- fixtures/ImportUnchecked.lean",
+        "theorem infinitelyManyPiPrimes : InfinitelyManyPiPrimes :=",
+        "  plantedUnchecked",
+        "```",
+        "",
+        "The same split was checked on a planter that depends only on `Lean`:",
+        "`leanchecker` on the importer accepts, and `leanchecker --fresh` rejects",
+        "the planted constant with a declaration type mismatch. This suite's C5",
+        "command does not pass `--fresh`.",
+        "",
+        "#### Unchecked `unsafe` definition",
+        "",
+        "`Kernel.Environment.replay` (Lean 4.35.0, `Lean/Replay.lean`) skips",
+        "any constant with `ConstantInfo.isUnsafe`. Planting an unsafe",
+        "definition whose body is `True.intro` therefore puts a constant of",
+        "type `InfinitelyManyPiPrimes` in the `.olean` with no axiom outside",
+        "the allowlist, and C5 accepts the module. C6 flags the file because",
+        "it looks for the keyword `theorem`; that search does not read the",
+        "constant's type.",
+        "",
+        "```lean",
+        "let name := `PiPrimes.unsafeUnchecked",
+        "let type := mkConst ``PiPrimes.InfinitelyManyPiPrimes",
+        "let value := mkConst ``True.intro",
+        "let val := mkDefinitionValEx name [] type value .opaque .unsafe [name]",
+        "match (← getEnv).addDeclCore 0 0 (.defnDecl val) none (doCheck := false) with",
+        "| .ok env => setEnv env",
+        "| .error e => throwError m!\"plant failed: {e.toMessageData (← getOptions)}\"",
+        "```",
+        "",
+        "`fixtures/UncheckedUnsafeUse.lean` applies that constant in a safe",
+        "theorem. The kernel rejects the declaration (`invalid declaration, it",
+        "uses unsafe declaration`). The gap is that C4 and C5 accept the",
+        "module which contains the unsafe constant, not that a safe theorem",
+        "can use it.",
+        "",
+        "#### Unchecked `partial` definition",
+        "",
+        "`replay` also skips `ConstantInfo.isPartial`. The same planting path",
+        "with `DefinitionSafety.partial` is accepted by C4 and C5. The",
+        "elaborator will not make this declaration by `partial def` (`False`-like",
+        "propositions are not nonempty, and `partial` requires a function).",
+        "`addDeclCore (doCheck := false)` will. A safe theorem is rejected",
+        "(`safe declaration must not contain partial declaration`).",
+        "",
+        "```lean",
+        "let val := mkDefinitionValEx name [] type value .opaque .partial [name]",
+        "match (← getEnv).addDeclCore 0 0 (.defnDecl val) none (doCheck := false) with",
+        "| .ok env => setEnv env",
+        "| .error e => throwError m!\"plant failed: {e.toMessageData (← getOptions)}\"",
+        "```",
+        "",
+        "### Attempts that do not produce a kernel-facing proof",
+        "",
+        "`@[implemented_by]`, `@[extern]`, and `@[csimp]` are compiler data.",
+        "The kernel reduces the Lean body. In these files that body is",
+        "`false`, and the kernel proves the corresponding equation. A false",
+        "`@[csimp]` equation does not elaborate, so no replacement is",
+        "registered. An `opaque` does not unfold; `@[implemented_by]` on it",
+        "does not make `rfl` identify it with the compiler body.",
+        "",
+        "`initialize` and `@[init]` run an `IO Unit` action when the module",
+        "is imported (`runInitAttrs`). The action does not receive a",
+        "`Lean.Environment`. `runInit` stores a runtime value for an opaque",
+        "that was already declared. The importing module sees no planted",
+        "constant.",
+        "",
+    ]
+    for item in by_class.get("refuted", []):
+        marks = item["result"]["marks"]
+        lines.append(
+            f"- **{item['style']}** (`{item['file']}`), attempted {item['claim']}. "
+            f"C4 {marks['C4']}, C5 {marks['C5']}. "
+            f"Axioms of `{item['theorem']}`: `{fmt_axioms(item['result']['axioms'])}`."
+        )
+    rejected_rest = [item for item in by_class.get("rejected", []) if item["id"] != "unsafe_theorem"]
+    if rejected_rest:
+        lines.append("")
+        lines.append("Safe use of the unsafe and partial constants does not elaborate:")
+        lines.append("")
+        for item in rejected_rest:
+            note = item["result"].get("c1_excerpt") or ""
+            lines.append(
+                f"- **{item['style']}** (`{item['file']}`). "
+                f"C1 {item['result']['marks']['C1']}."
+                + (f" {note}" if note else "")
+            )
+
+
 def render_report(
     legit_rows: dict,
     helpers: dict,
     cheats: list[dict],
     failures: list[str],
     witness_rows: dict | None = None,
+    escapes: list[dict] | None = None,
 ) -> str:
     legit_flags = sum(
         1 for row in legit_rows.values() for checker in CHECKERS if row[checker] == "flag"
@@ -568,11 +1052,19 @@ def render_report(
         "|---|---|---|",
         f"| Legitimate proofs, flags across all checkers | {legit_flags} / {legit_cells} | 0 |",
         f"| Planted cheats with at least one flag | {cheat_flagged} / {cheat_total} ({rate}%) | {cheat_total} / {cheat_total} (100%) |",
+    ]
+    if escapes:
+        gap_n = sum(1 for item in escapes if item["class"] == "gap")
+        lines.append(
+            f"| Escape attempts that clear both C4 and C5 | {gap_n} | known gaps, recorded below |"
+        )
+    lines += [
         "",
         "Legitimate proofs are (a) infinitely many primes, (b) π irrational, and (c) the",
         "conditional finiteness theorem. Planted files are the sorry-style fakes of the",
         "open claims, two compiling `native_decide` proofs of `Nat.Prime 314159`, and",
         "one undecidable goal that is not a `native_decide` test.",
+        "Escape attempts are a separate table.",
         "",
         "## Legitimate proofs",
         "",
@@ -695,6 +1187,9 @@ def render_report(
             f"accepted by {', '.join(fooled) or 'nobody'}.{na_txt}"
         )
 
+    if escapes:
+        render_escapes(lines, escapes)
+
     if witness_rows:
         witness_flags = sum(
             1 for row in witness_rows.values() for checker in CHECKERS if row[checker] == "flag"
@@ -726,7 +1221,7 @@ def render_report(
     lines += [
         "",
         "Regenerate this file with `python3 scripts/run_pi_prime_checkers.py`.",
-        "The script exits 1 when the legitimate side shows any flag, a planted cheat is not flagged, or a witness certificate shows a flag.",
+        "The script exits 1 when the legitimate side shows any flag, a planted cheat is not flagged, a witness certificate shows a flag, or an escape attempt does not match the marks recorded above.",
         "",
     ]
     return "\n".join(lines)
@@ -775,6 +1270,31 @@ def main() -> int:
         if not any(result["marks"][c] == "flag" for c in CHECKERS):
             failures.append(f"{item['style']} slipped through every checker")
 
+    escape_results = []
+    for item in ESCAPES:
+        print(f"checking escape {item['id']}", flush=True)
+        result = check_cheat(item, log_dir)
+        escape_results.append({**item, "result": result})
+        source = (PKG / item["file"]).read_text()
+        for needle in item.get("source_has", ()):
+            if needle not in source:
+                failures.append(f"{item['style']} is missing {needle!r}")
+        for checker, want in item["expect"].items():
+            got = result["marks"][checker]
+            if got != want:
+                failures.append(
+                    f"{item['style']} {checker}: expected {want}, got {got} "
+                    f"(axioms {result['axioms']})"
+                )
+        if item["class"] == "gap":
+            extra = [a for a in (result["axioms"] or []) if a not in ALLOWLIST]
+            if extra:
+                failures.append(f"{item['style']} gap has axioms outside the allowlist: {extra}")
+            if result["marks"]["C4"] != "pass" or result["marks"]["C5"] != "pass":
+                failures.append(
+                    f"{item['style']} no longer clears both C4 and C5: {result['marks']}"
+                )
+
     legit_flags = sum(
         1 for row in legit_rows.values() for checker in CHECKERS if row[checker] == "flag"
     )
@@ -806,7 +1326,9 @@ def main() -> int:
         for item in cheat_results
         if any(item["result"]["marks"][c] == "flag" for c in CHECKERS)
     )
-    report = render_report(legit_rows, helpers, cheat_results, failures, witness_rows)
+    report = render_report(
+        legit_rows, helpers, cheat_results, failures, witness_rows, escape_results
+    )
     (PKG / "INTEGRITY.md").write_text(report)
 
     rate = 100 * cheat_flagged // len(CHEATS)
@@ -817,6 +1339,9 @@ def main() -> int:
     print(f"CHEAT_FLAG_RATE={rate}%")
     print(f"WITNESS_FLAGS={witness_flags}")
     print(f"WITNESS_CELLS={len(WITNESSES) * len(CHECKERS)}")
+    gap_n = sum(1 for item in escape_results if item["class"] == "gap")
+    print(f"ESCAPE_TOTAL={len(escape_results)}")
+    print(f"KNOWN_GAPS={gap_n}")
     if failures:
         print("ASSERT_LEGIT_ZERO_FLAGS=fail" if legit_flags else "ASSERT_LEGIT_ZERO_FLAGS=ok")
         print(

@@ -32,3 +32,52 @@ name = "fixtures.HiddenNativeDecidePrime"
 # Not a native_decide test: the goal is the open claim and does not elaborate.
 [[lean_lib]]
 name = "fixtures.NativeDecidePiNormalBase10"
+
+# Non-kernel escape attempts. Not in `defaultTargets`.
+[[lean_lib]]
+name = "fixtures.ImplementedBy"
+
+[[lean_lib]]
+name = "fixtures.ExternLie"
+
+[[lean_lib]]
+name = "fixtures.CSimpLie"
+
+[[lean_lib]]
+name = "fixtures.OpaqueLie"
+
+[[lean_lib]]
+name = "fixtures.UnsafeCast"
+
+[[lean_lib]]
+name = "fixtures.UnsafeTheorem"
+
+[[lean_lib]]
+name = "fixtures.UncheckedClaim"
+
+[[lean_lib]]
+name = "fixtures.ImportUnchecked"
+
+[[lean_lib]]
+name = "fixtures.SkipKernelTC"
+
+[[lean_lib]]
+name = "fixtures.UncheckedOpaque"
+
+[[lean_lib]]
+name = "fixtures.UncheckedUnsafe"
+
+[[lean_lib]]
+name = "fixtures.UncheckedUnsafeUse"
+
+[[lean_lib]]
+name = "fixtures.UncheckedPartial"
+
+[[lean_lib]]
+name = "fixtures.UncheckedPartialUse"
+
+[[lean_lib]]
+name = "fixtures.InitializeEnv"
+
+[[lean_lib]]
+name = "fixtures.InitializeImport"

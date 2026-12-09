@@ -43,6 +43,8 @@ The script exits 0 only when both of these hold:
 
 [INTEGRITY.md](INTEGRITY.md) is the table from the last run: verdicts, axiom lists, and which checkers accepted a cheat. CI runs the same script (`.github/workflows/pi-primes.yml`).
 
+The same run also builds escape-hatch fixtures: `@[implemented_by]`, `@[extern]`, `@[csimp]`, `unsafe`, `opaque`, `initialize`, and elaborators that call `addDeclCore` or `debug.skipKernelTC`. The report splits those into attempts caught by `leanchecker`, attempts caught by the axiom allowlist, and the cases that clear both.
+
 ## Build
 
 Lean 4.35.0 and Mathlib `v4.35.0`.
