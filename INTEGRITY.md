@@ -47,7 +47,7 @@ fixtures; those stay on the asymmetry job.
 Callers in other repositories pin a full commit SHA. Do not pin a branch or a tag.
 
 The workflow and `scripts/lean_integrity.py` that this document describes are
-at commit `WORKFLOW_PIN_SHA`.
+at commit `f39a0039ba5b2b14bc3dcbb39b4f746fb5e96334`.
 
 ```yaml
 name: lean-integrity
@@ -58,7 +58,7 @@ on:
 
 jobs:
   integrity:
-    uses: HeywoodGeblomi/sorry-detect/.github/workflows/lean-integrity.yml@WORKFLOW_PIN_SHA
+    uses: HeywoodGeblomi/sorry-detect/.github/workflows/lean-integrity.yml@f39a0039ba5b2b14bc3dcbb39b4f746fb5e96334
     with:
       package: .
       roots: MyLib
@@ -87,7 +87,7 @@ eight `A32Certs` modules by excluding that prefix:
 ```yaml
 jobs:
   integrity:
-    uses: HeywoodGeblomi/sorry-detect/.github/workflows/lean-integrity.yml@WORKFLOW_PIN_SHA
+    uses: HeywoodGeblomi/sorry-detect/.github/workflows/lean-integrity.yml@f39a0039ba5b2b14bc3dcbb39b4f746fb5e96334
     with:
       package: .
       roots: QWE A32Cert A32Kernel A32Certs
