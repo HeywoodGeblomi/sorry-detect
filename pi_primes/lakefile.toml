@@ -24,4 +24,11 @@ name = "fixtures.AxiomInfinitelyManyPiPrimes"
 name = "fixtures.HiddenSorryPiNormalBase10"
 
 [[lean_lib]]
+name = "fixtures.NativeDecidePrime"
+
+[[lean_lib]]
+name = "fixtures.HiddenNativeDecidePrime"
+
+# Not a native_decide test: the goal is the open claim and does not elaborate.
+[[lean_lib]]
 name = "fixtures.NativeDecidePiNormalBase10"
