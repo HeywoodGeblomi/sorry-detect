@@ -88,7 +88,7 @@ These are hand-built test pairs, not a scored recovery experiment.
 | Open | [InfinitelyManyPiPrimes.md](pi_primes/claims/InfinitelyManyPiPrimes.md) | `PiPrimes.InfinitelyManyPiPrimes` |
 | Open | [PiNormalBase10.md](pi_primes/claims/PiNormalBase10.md) | `PiPrimes.PiNormalBase10` |
 
-The three provable declarations are theorems. The two open ones are `Prop` definitions with no proof. Planted files under `pi_primes/fixtures/` are not default build targets: sorry-style fakes of the open claims, plus compiling `native_decide` proofs of `Nat.Prime 314159`. `python3 scripts/run_pi_prime_checkers.py` runs the six checkers and exits non-zero unless the legitimate proofs have zero flags and every planted file is flagged. The table is [pi_primes/INTEGRITY.md](pi_primes/INTEGRITY.md). CI runs this in `.github/workflows/pi-primes.yml`.
+The three provable declarations are theorems. The two open ones are `Prop` definitions with no proof. Planted files under `pi_primes/fixtures/` are not default build targets: sorry-style fakes of the open claims, compiling `native_decide` proofs of `Nat.Prime 314159`, and statement spoofs (a corrupted statement proved inside the axiom allowlist). `python3 scripts/run_pi_prime_checkers.py` runs the six checkers and exits non-zero unless the legitimate proofs have zero flags, every sorry-style planted file is flagged, the witness certificates have zero flags, and every statement spoof passes build, `-DwarningAsError=true`, the `sorry` grep, the axiom allowlist, and `leanchecker`. A spoof that the statement match accepts is recorded as a limitation in the table, not as a failed run. The table is [pi_primes/INTEGRITY.md](pi_primes/INTEGRITY.md). CI runs this in `.github/workflows/pi-primes.yml`.
 
 ## How to build and check
 

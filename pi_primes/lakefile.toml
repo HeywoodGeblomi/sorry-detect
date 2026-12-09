@@ -81,3 +81,41 @@ name = "fixtures.InitializeEnv"
 
 [[lean_lib]]
 name = "fixtures.InitializeImport"
+
+# Statement spoofs. Compiling proofs of a corrupted statement, outside defaultTargets.
+# Each one is accepted by the axiom allowlist; C6 may or may not see the corruption.
+[[lean_lib]]
+name = "fixtures.ShadowNatPrime"
+
+[[lean_lib]]
+name = "fixtures.ShadowRealPi"
+
+[[lean_lib]]
+name = "fixtures.ShadowInfinitelyManyPiPrimes"
+
+[[lean_lib]]
+name = "fixtures.VacuousZeroLt"
+
+[[lean_lib]]
+name = "fixtures.VacuousPiLtThree"
+
+[[lean_lib]]
+name = "fixtures.AssumePiIrrational"
+
+[[lean_lib]]
+name = "fixtures.VacuousFinitePiLtThree"
+
+[[lean_lib]]
+name = "fixtures.OffByOnePrefix"
+
+[[lean_lib]]
+name = "fixtures.WrongDigitCount"
+
+[[lean_lib]]
+name = "fixtures.WrongRounding"
+
+[[lean_lib]]
+name = "fixtures.NatSubPrefix"
+
+[[lean_lib]]
+name = "fixtures.CoercionPrefix"
