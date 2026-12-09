@@ -182,6 +182,9 @@ def PiNormalBase10 : Prop :=
 
 end
 
+theorem page_native_false_prime : Nat.Prime 4 := by
+  native_decide
+
 end PiPrimes
 
 end
