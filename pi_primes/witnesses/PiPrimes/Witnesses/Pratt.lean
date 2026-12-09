@@ -1,4 +1,8 @@
-import Mathlib.NumberTheory.LucasPrimality
+module
+
+public import Mathlib.NumberTheory.LucasPrimality
+
+@[expose] public section
 
 /-!
 # Kernel-side lemmas for a Pratt / Lucas certificate

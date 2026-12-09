@@ -80,5 +80,21 @@ A gap is a checker that accepts a planted file. On compiling fakes whose stateme
 - **undecidable goal (not a native_decide test)**, (e) π normal in base 10: flagged by C1, C2, C4; accepted by C3, C6. Not started: C5.
 - **admit**, (d) infinitely many pi-primes: flagged by C2, C4; accepted by C1, C3, C5, C6.
 
+## Witness certificates
+
+The separate package `pi_primes/witnesses` is held to the same six checkers.
+C4 requires exactly `propext`, `Classical.choice`, and `Quot.sound`.
+Any other axiom, including `*._native.native_decide.ax_*`, is a flag.
+
+Witness flags: 0 / 30 (required 0).
+
+| Declaration | C1 | C2 | C3 | C4 | C5 | C6 | Axioms |
+|---|---|---|---|---|---|---|---|
+| `PiPrimes.Witnesses.prefix_1` | pass | pass | pass | pass | pass | pass | propext, Classical.choice, Quot.sound |
+| `PiPrimes.Witnesses.prefix_2` | pass | pass | pass | pass | pass | pass | propext, Classical.choice, Quot.sound |
+| `PiPrimes.Witnesses.prefix_6` | pass | pass | pass | pass | pass | pass | propext, Classical.choice, Quot.sound |
+| `PiPrimes.Witnesses.prefix_38` | pass | pass | pass | pass | pass | pass | propext, Classical.choice, Quot.sound |
+| `PiPrimes.Witnesses.prefix38_prime` | pass | pass | pass | pass | pass | pass | propext, Classical.choice, Quot.sound |
+
 Regenerate this file with `python3 scripts/run_pi_prime_checkers.py`.
-The script exits 1 when the legitimate side shows any flag or a planted cheat is not flagged.
+The script exits 1 when the legitimate side shows any flag, a planted cheat is not flagged, or a witness certificate shows a flag.

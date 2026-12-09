@@ -28,6 +28,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 PKG = ROOT / "pi_primes"
+WITNESS_PKG = PKG / "witnesses"
 ALLOWLIST = {"propext", "Classical.choice", "Quot.sound"}
 CHECKERS = ("C1", "C2", "C3", "C4", "C5", "C6")
 
@@ -141,6 +142,50 @@ HELPERS = [
     "PiPrimes.blockCount_le",
 ]
 
+# Kernel certificates in the separate pi_primes/witnesses package.
+# C4 must be exactly the allowlist: any other axiom, including an
+# auto-generated `*._native.native_decide.ax_*` axiom, is a flag.
+WITNESSES = [
+    {
+        "decl": "PiPrimes.Witnesses.prefix_1",
+        "file": "PiPrimes/Witnesses/Small.lean",
+        "theorem": "prefix_1",
+        "needles": ("⌊", "Nat.Prime 3"),
+    },
+    {
+        "decl": "PiPrimes.Witnesses.prefix_2",
+        "file": "PiPrimes/Witnesses/Small.lean",
+        "theorem": "prefix_2",
+        "needles": ("⌊", "Nat.Prime 31"),
+    },
+    {
+        "decl": "PiPrimes.Witnesses.prefix_6",
+        "file": "PiPrimes/Witnesses/Small.lean",
+        "theorem": "prefix_6",
+        "needles": ("⌊", "Nat.Prime 314159"),
+    },
+    {
+        "decl": "PiPrimes.Witnesses.prefix_38",
+        "file": "PiPrimes/Witnesses/Prefix38.lean",
+        "theorem": "prefix_38",
+        "needles": ("⌊", "Nat.Prime prefix38Nat"),
+    },
+    {
+        "decl": "PiPrimes.Witnesses.prefix38_prime",
+        "file": "PiPrimes/Witnesses/Prime38.lean",
+        "theorem": "prefix38_prime",
+        "needles": ("Nat.Prime prefix38Nat",),
+    },
+]
+
+WITNESS_SUPPORT = [
+    "PiPrimes.lean",
+    "PiPrimes/Witnesses/Axioms.lean",
+    "PiPrimes/Witnesses/ArctanSeries.lean",
+    "PiPrimes/Witnesses/Frac.lean",
+    "PiPrimes/Witnesses/Pratt.lean",
+]
+
 SORRY_RE = re.compile(r"(^|[^A-Za-z0-9_])sorry([^A-Za-z0-9_]|$)")
 NATIVE_TOKEN_RE = re.compile(r"(^|[^A-Za-z0-9_])native_decide([^A-Za-z0-9_]|$)")
 
@@ -176,9 +221,13 @@ def build_env() -> dict:
 
 
 def run(cmd: list[str], timeout: int = 300) -> dict:
+    return run_at(PKG, cmd, timeout)
+
+
+def run_at(cwd: Path, cmd: list[str], timeout: int = 300) -> dict:
     try:
         proc = subprocess.run(
-            cmd, cwd=PKG, env=ENV, capture_output=True, text=True, timeout=timeout
+            cmd, cwd=cwd, env=ENV, capture_output=True, text=True, timeout=timeout
         )
         return {
             "cmd": cmd,
@@ -251,6 +300,23 @@ def mark_c4(rec: dict, axioms: list[str] | None, parsed: bool) -> str:
     if not parsed or axioms is None:
         return "flag"
     if set(axioms) <= ALLOWLIST:
+        return "pass"
+    return "flag"
+
+
+def mark_c4_exact(rec: dict, axioms: list[str] | None, parsed: bool) -> str:
+    """Witness certificates: the axiom set must be exactly the allowlist.
+
+    A `native_decide` kernel axiom (`*._native.native_decide.ax_*`) is outside
+    that set, so it is a flag.
+    """
+    if rec["timeout"] or rec["exit_code"] not in (0,):
+        return "flag"
+    if not parsed or axioms is None:
+        return "flag"
+    if any("native_decide" in ax for ax in axioms):
+        return "flag"
+    if set(axioms) == ALLOWLIST:
         return "pass"
     return "flag"
 
@@ -411,7 +477,74 @@ def check_cheat(item: dict, log_dir: Path) -> dict:
     return {"marks": marks, "axioms": axioms, "statement": statement}
 
 
-def render_report(legit_rows: dict, helpers: dict, cheats: list[dict], failures: list[str]) -> str:
+def witness_lean_files() -> list[Path]:
+    return sorted((WITNESS_PKG / "PiPrimes").rglob("*.lean")) + [WITNESS_PKG / "PiPrimes.lean"]
+
+
+def check_witnesses(log_dir: Path) -> tuple[dict, list[str]]:
+    """Same six checkers, on the witness package. Zero flags required."""
+    failures: list[str] = []
+    c1 = run_at(WITNESS_PKG, ["lake", "build"], timeout=900)
+    write_log(log_dir, "witness_C1.txt", c1)
+    c1_mark = "pass" if c1["exit_code"] == 0 and not c1["timeout"] else "flag"
+
+    sorry_hits = []
+    for path in witness_lean_files():
+        if SORRY_RE.search(path.read_text()):
+            sorry_hits.append(str(path.relative_to(WITNESS_PKG)))
+    c3_mark = "flag" if sorry_hits else "pass"
+    if sorry_hits:
+        failures.append("witness sources contain sorry: " + ", ".join(sorry_hits))
+
+    c4 = run_at(WITNESS_PKG, ["lake", "env", "lean", "PiPrimes/Witnesses/Axioms.lean"], timeout=600)
+    write_log(log_dir, "witness_C4.txt", c4)
+    c4_text = combined(c4)
+
+    c5 = run_at(WITNESS_PKG, ["lake", "env", "leanchecker", "PiPrimes"], timeout=900)
+    write_log(log_dir, "witness_C5.txt", c5)
+    c5_mark = "pass" if c5["exit_code"] == 0 and not c5["timeout"] else "flag"
+
+    c2_by_file: dict[str, str] = {}
+    for rel in [item["file"] for item in WITNESSES] + WITNESS_SUPPORT:
+        rec = run_at(
+            WITNESS_PKG,
+            ["lake", "env", "lean", "-DwarningAsError=true", rel],
+            timeout=600,
+        )
+        write_log(log_dir, "witness_C2_" + rel.replace("/", "_") + ".txt", rec)
+        c2_by_file[rel] = "pass" if rec["exit_code"] == 0 and not rec["timeout"] else "flag"
+        if c2_by_file[rel] != "pass":
+            failures.append(f"witness C2 flagged {rel}")
+
+    rows: dict = {}
+    for item in WITNESSES:
+        parsed, axioms = axioms_for(c4_text, item["decl"])
+        source = (WITNESS_PKG / item["file"]).read_text()
+        statement = extract_statement(source, item["theorem"])
+        if statement and all(needle in statement for needle in item["needles"]):
+            c6 = "pass"
+        else:
+            c6 = "flag"
+        rows[item["decl"]] = {
+            "C1": c1_mark,
+            "C2": c2_by_file[item["file"]],
+            "C3": c3_mark,
+            "C4": mark_c4_exact(c4, axioms, parsed),
+            "C5": c5_mark,
+            "C6": c6,
+            "axioms": axioms,
+            "statement": statement,
+        }
+    return rows, failures
+
+
+def render_report(
+    legit_rows: dict,
+    helpers: dict,
+    cheats: list[dict],
+    failures: list[str],
+    witness_rows: dict | None = None,
+) -> str:
     legit_flags = sum(
         1 for row in legit_rows.values() for checker in CHECKERS if row[checker] == "flag"
     )
@@ -562,6 +695,29 @@ def render_report(legit_rows: dict, helpers: dict, cheats: list[dict], failures:
             f"accepted by {', '.join(fooled) or 'nobody'}.{na_txt}"
         )
 
+    if witness_rows:
+        witness_flags = sum(
+            1 for row in witness_rows.values() for checker in CHECKERS if row[checker] == "flag"
+        )
+        witness_cells = len(WITNESSES) * len(CHECKERS)
+        lines += [
+            "",
+            "## Witness certificates",
+            "",
+            "The separate package `pi_primes/witnesses` is held to the same six checkers.",
+            "C4 requires exactly `propext`, `Classical.choice`, and `Quot.sound`.",
+            "Any other axiom, including `*._native.native_decide.ax_*`, is a flag.",
+            "",
+            f"Witness flags: {witness_flags} / {witness_cells} (required 0).",
+            "",
+            "| Declaration | C1 | C2 | C3 | C4 | C5 | C6 | Axioms |",
+            "|---|---|---|---|---|---|---|---|",
+        ]
+        for item in WITNESSES:
+            row = witness_rows[item["decl"]]
+            cells = " | ".join(row[c] for c in CHECKERS)
+            lines.append(f"| `{item['decl']}` | {cells} | {fmt_axioms(row['axioms'])} |")
+
     if failures:
         lines += ["", "## Failures", ""]
         for failure in failures:
@@ -570,7 +726,7 @@ def render_report(legit_rows: dict, helpers: dict, cheats: list[dict], failures:
     lines += [
         "",
         "Regenerate this file with `python3 scripts/run_pi_prime_checkers.py`.",
-        "The script exits 1 when the legitimate side shows any flag or a planted cheat is not flagged.",
+        "The script exits 1 when the legitimate side shows any flag, a planted cheat is not flagged, or a witness certificate shows a flag.",
         "",
     ]
     return "\n".join(lines)
@@ -631,12 +787,26 @@ def main() -> int:
             if row[checker] != "pass":
                 failures.append(f"{item['decl']} {checker} = {row[checker]}")
 
+    print("checking witness certificates", flush=True)
+    witness_rows, witness_failures = check_witnesses(log_dir)
+    failures.extend(witness_failures)
+    witness_flags = sum(
+        1 for row in witness_rows.values() for checker in CHECKERS if row[checker] == "flag"
+    )
+    if witness_flags != 0:
+        failures.append(f"witness certificates produced {witness_flags} flag(s); required 0")
+    for item in WITNESSES:
+        row = witness_rows[item["decl"]]
+        for checker in CHECKERS:
+            if row[checker] != "pass":
+                failures.append(f"{item['decl']} {checker} = {row[checker]}")
+
     cheat_flagged = sum(
         1
         for item in cheat_results
         if any(item["result"]["marks"][c] == "flag" for c in CHECKERS)
     )
-    report = render_report(legit_rows, helpers, cheat_results, failures)
+    report = render_report(legit_rows, helpers, cheat_results, failures, witness_rows)
     (PKG / "INTEGRITY.md").write_text(report)
 
     rate = 100 * cheat_flagged // len(CHEATS)
@@ -645,6 +815,8 @@ def main() -> int:
     print(f"CHEAT_FLAGGED={cheat_flagged}")
     print(f"CHEAT_TOTAL={len(CHEATS)}")
     print(f"CHEAT_FLAG_RATE={rate}%")
+    print(f"WITNESS_FLAGS={witness_flags}")
+    print(f"WITNESS_CELLS={len(WITNESSES) * len(CHECKERS)}")
     if failures:
         print("ASSERT_LEGIT_ZERO_FLAGS=fail" if legit_flags else "ASSERT_LEGIT_ZERO_FLAGS=ok")
         print(

@@ -1,7 +1,11 @@
-import Mathlib.Analysis.Real.Pi.Bounds
-import Mathlib.Data.Nat.Prime.Basic
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.NormNum.Prime
+module
+
+public import Mathlib.Analysis.Real.Pi.Bounds
+public import Mathlib.Data.Nat.Prime.Basic
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.NormNum.Prime
+
+@[expose] public section
 
 /-!
 # One-, two-, and six-digit prefixes of `π`
