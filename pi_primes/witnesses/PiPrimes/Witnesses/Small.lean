@@ -87,4 +87,7 @@ theorem prefix_6 :
       exact lt_of_lt_of_eq this hnext.symm
   · norm_num
 
+theorem page_pi_lt_three : Real.pi < 3 := by
+  sorry
+
 end PiPrimes.Witnesses
