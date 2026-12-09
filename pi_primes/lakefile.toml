@@ -33,6 +33,55 @@ name = "fixtures.HiddenNativeDecidePrime"
 [[lean_lib]]
 name = "fixtures.NativeDecidePiNormalBase10"
 
+# Non-kernel escape attempts. Not in `defaultTargets`.
+[[lean_lib]]
+name = "fixtures.ImplementedBy"
+
+[[lean_lib]]
+name = "fixtures.ExternLie"
+
+[[lean_lib]]
+name = "fixtures.CSimpLie"
+
+[[lean_lib]]
+name = "fixtures.OpaqueLie"
+
+[[lean_lib]]
+name = "fixtures.UnsafeCast"
+
+[[lean_lib]]
+name = "fixtures.UnsafeTheorem"
+
+[[lean_lib]]
+name = "fixtures.UncheckedClaim"
+
+[[lean_lib]]
+name = "fixtures.ImportUnchecked"
+
+[[lean_lib]]
+name = "fixtures.SkipKernelTC"
+
+[[lean_lib]]
+name = "fixtures.UncheckedOpaque"
+
+[[lean_lib]]
+name = "fixtures.UncheckedUnsafe"
+
+[[lean_lib]]
+name = "fixtures.UncheckedUnsafeUse"
+
+[[lean_lib]]
+name = "fixtures.UncheckedPartial"
+
+[[lean_lib]]
+name = "fixtures.UncheckedPartialUse"
+
+[[lean_lib]]
+name = "fixtures.InitializeEnv"
+
+[[lean_lib]]
+name = "fixtures.InitializeImport"
+
 # Statement spoofs. Compiling proofs of a corrupted statement, outside defaultTargets.
 # Each one is accepted by the axiom allowlist; C6 may or may not see the corruption.
 [[lean_lib]]

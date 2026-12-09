@@ -42,10 +42,13 @@ The script exits 0 only when all of these hold:
 - planted cheats: every cheat is flagged (100%)
 - witness certificates: 0 flags
 - statement spoofs: each one passes C1–C5
+- escape attempts: each one matches the marks recorded in INTEGRITY.md
 
-A spoof that C6 accepts is not a failure. The script writes it under documented limitations.
+A spoof that C6 accepts is not a failure. The script writes it under documented limitations. An escape that clears both the axiom allowlist and `leanchecker` is a known gap, also recorded there.
 
 [INTEGRITY.md](INTEGRITY.md) is the table from the last run: verdicts, axiom lists, and which checkers accepted a cheat. CI runs the same script (`.github/workflows/pi-primes.yml`).
+
+The same run also builds escape-hatch fixtures: `@[implemented_by]`, `@[extern]`, `@[csimp]`, `unsafe`, `opaque`, `initialize`, and elaborators that call `addDeclCore` or `debug.skipKernelTC`. The report splits those into attempts caught by `leanchecker`, attempts caught by the axiom allowlist, and the cases that clear both.
 
 ## Build
 
