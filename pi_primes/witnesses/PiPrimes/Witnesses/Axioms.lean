@@ -1,0 +1,18 @@
+import PiPrimes.Witnesses.Prefix38
+import PiPrimes.Witnesses.Small
+
+/-!
+`#print axioms` for the four prefix theorems. Run with
+
+`lake env lean PiPrimes/Witnesses/Axioms.lean`
+
+so the kernel's axiom list is printed. `lake build` checks the file and
+does not keep this text.
+-/
+
+#print axioms PiPrimes.Witnesses.prefix_1
+#print axioms PiPrimes.Witnesses.prefix_2
+#print axioms PiPrimes.Witnesses.prefix_6
+#print axioms PiPrimes.Witnesses.prefix_38
+#print axioms PiPrimes.Witnesses.prefix38_prime
+#print axioms PiPrimes.Witnesses.prefix38_floor
