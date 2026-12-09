@@ -6,14 +6,28 @@ on:
 
 jobs:
   integrity:
+    uses: ./.github/workflows/lean-integrity.yml
+    with:
+      package: pi_primes
+      roots: PiPrimes
+      artifact-name: pi-primes
+
+  witnesses:
+    uses: ./.github/workflows/lean-integrity.yml
+    with:
+      package: pi_primes/witnesses
+      roots: PiPrimes
+      artifact-name: pi-primes-witnesses
+
+  asymmetry:
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install Lean 4.35.0
+      - name: Install elan
         run: |
-          curl -sSf https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.35.0
+          curl -sSf https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
 
       - name: Fetch Mathlib cache

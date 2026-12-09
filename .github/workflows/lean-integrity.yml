@@ -1,0 +1,173 @@
+name: lean-integrity
+
+on:
+  workflow_call:
+    inputs:
+      package:
+        description: >-
+          Lake package directory, relative to the caller repository root.
+          The directory's lean-toolchain and lakefile select the compiler
+          and the Mathlib pin. This workflow does not override them.
+        required: false
+        type: string
+        default: "."
+      roots:
+        description: >-
+          Space-separated module prefixes to build and scan. A prefix P
+          selects P.lean and every module under P. Empty uses the package
+          default targets (the same set as `lake build` with no arguments).
+        required: false
+        type: string
+        default: ""
+      declarations:
+        description: >-
+          Space-separated declaration names. When set, C4 checks this list
+          instead of every declaration in the selected modules.
+        required: false
+        type: string
+        default: ""
+      namespaces:
+        description: >-
+          Space-separated namespaces. When set, and declarations is empty,
+          C4 keeps declarations in these namespaces.
+        required: false
+        type: string
+        default: ""
+      exclude-modules:
+        description: >-
+          Space-separated module prefixes to leave out of every checker.
+          Use this to isolate a native_decide library instead of adding its
+          axiom to the allowlist. A32Cert does not match A32Certs.
+        required: false
+        type: string
+        default: ""
+      include-modules:
+        description: >-
+          Space-separated module prefixes. When set, only these modules are
+          checked, still limited to roots.
+        required: false
+        type: string
+        default: ""
+      extra-axioms:
+        description: >-
+          Comma-separated axiom names allowed in addition to propext,
+          Classical.choice, and Quot.sound. The default is empty, so any
+          other axiom, including a native_decide axiom, flags the job.
+        required: false
+        type: string
+        default: ""
+      fetch-cache:
+        description: >-
+          Run `lake exe cache get` before building. A package with no cache
+          executable skips the step.
+        required: false
+        type: boolean
+        default: true
+      build-jobs:
+        description: >-
+          How many selected modules to build at once. 1 keeps a kernel
+          certificate to one Lean process.
+        required: false
+        type: string
+        default: "1"
+      timeout-minutes:
+        description: Job timeout in minutes.
+        required: false
+        type: string
+        default: "360"
+      artifact-name:
+        description: >-
+          Name of the uploaded report artifact. Must be unique among jobs
+          in the caller workflow.
+        required: false
+        type: string
+        default: lean-integrity
+
+permissions:
+  contents: read
+
+jobs:
+  integrity:
+    runs-on: ubuntu-latest
+    timeout-minutes: ${{ fromJSON(inputs['timeout-minutes']) }}
+    steps:
+      - name: Checkout caller
+        uses: actions/checkout@v4
+
+      - name: Checkout integrity checker
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          path: .sorry-detect-integrity
+
+      - name: Install elan
+        run: |
+          curl -sSf https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Run integrity checks
+        shell: bash
+        env:
+          INTEGRITY_PACKAGE: ${{ inputs.package }}
+          INTEGRITY_ROOTS: ${{ inputs.roots }}
+          INTEGRITY_DECLARATIONS: ${{ inputs.declarations }}
+          INTEGRITY_NAMESPACES: ${{ inputs.namespaces }}
+          INTEGRITY_EXCLUDE_MODULES: ${{ inputs['exclude-modules'] }}
+          INTEGRITY_INCLUDE_MODULES: ${{ inputs['include-modules'] }}
+          INTEGRITY_EXTRA_AXIOMS: ${{ inputs['extra-axioms'] }}
+          INTEGRITY_FETCH_CACHE: ${{ inputs['fetch-cache'] }}
+          INTEGRITY_BUILD_JOBS: ${{ inputs['build-jobs'] }}
+        run: |
+          set -euo pipefail
+          script="$GITHUB_WORKSPACE/.sorry-detect-integrity/scripts/lean_integrity.py"
+          test -f "$script"
+          out="$RUNNER_TEMP/integrity-report"
+          mkdir -p "$out"
+          args=(
+            --package "$GITHUB_WORKSPACE/$INTEGRITY_PACKAGE"
+            --report-dir "$out"
+            --jobs "$INTEGRITY_BUILD_JOBS"
+          )
+          if [[ "$INTEGRITY_FETCH_CACHE" == "true" ]]; then
+            args+=(--fetch-cache)
+          fi
+          if [[ -n "$INTEGRITY_ROOTS" ]]; then
+            read -r -a roots <<< "$INTEGRITY_ROOTS"
+            args+=(--roots "${roots[@]}")
+          fi
+          if [[ -n "$INTEGRITY_DECLARATIONS" ]]; then
+            read -r -a declarations <<< "$INTEGRITY_DECLARATIONS"
+            args+=(--declarations "${declarations[@]}")
+          fi
+          if [[ -n "$INTEGRITY_NAMESPACES" ]]; then
+            read -r -a namespaces <<< "$INTEGRITY_NAMESPACES"
+            args+=(--namespaces "${namespaces[@]}")
+          fi
+          if [[ -n "$INTEGRITY_EXCLUDE_MODULES" ]]; then
+            read -r -a excluded <<< "$INTEGRITY_EXCLUDE_MODULES"
+            args+=(--exclude-modules "${excluded[@]}")
+          fi
+          if [[ -n "$INTEGRITY_INCLUDE_MODULES" ]]; then
+            read -r -a included <<< "$INTEGRITY_INCLUDE_MODULES"
+            args+=(--include-modules "${included[@]}")
+          fi
+          if [[ -n "$INTEGRITY_EXTRA_AXIOMS" ]]; then
+            args+=(--extra-axioms "$INTEGRITY_EXTRA_AXIOMS")
+          fi
+          set +e
+          python3 "$script" "${args[@]}"
+          rc=$?
+          set -e
+          if [[ -f "$out/report.md" ]]; then
+            cat "$out/report.md" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          exit "$rc"
+
+      - name: Upload integrity report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs['artifact-name'] }}
+          path: ${{ runner.temp }}/integrity-report
+          if-no-files-found: ignore
