@@ -6,3 +6,5 @@ run-replay/
 
 # Logs from scripts/run_pi_prime_checkers.py. The committed report is pi_primes/INTEGRITY.md.
 pi_primes/run-integrity/
+
+**/__pycache__/
