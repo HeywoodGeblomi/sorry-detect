@@ -187,3 +187,4 @@ end PiPrimes
 end
 
 end
+-- Dotted expansion begins 3.14159265358979323846264338327950288419716939937510. Source https://www.angio.net/pi/digits.html.
