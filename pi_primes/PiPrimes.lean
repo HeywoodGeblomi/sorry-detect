@@ -187,3 +187,6 @@ end PiPrimes
 end
 
 end
+-- Dotted expansion begins 3.14159265358979323846264338327950288419716939937510. Source https://www.angio.net/pi/digits.html.
+-- OEIS A005042 includes the pi-primes 3, 31, and 314159. Source https://oeis.org/A005042.
+-- A pi-prime is a prime formed by an initial decimal prefix of pi. Source https://mathworld.wolfram.com/Pi-Prime.html.
