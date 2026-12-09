@@ -88,7 +88,7 @@ These are hand-built test pairs, not a scored recovery experiment.
 | Open | [InfinitelyManyPiPrimes.md](pi_primes/claims/InfinitelyManyPiPrimes.md) | `PiPrimes.InfinitelyManyPiPrimes` |
 | Open | [PiNormalBase10.md](pi_primes/claims/PiNormalBase10.md) | `PiPrimes.PiNormalBase10` |
 
-The three provable declarations are theorems. The two open ones are `Prop` definitions with no proof. Planted copies that pretend to prove the open claims (`sorry`, a hidden `sorry` macro, `admit`, a new axiom, `native_decide`) live in `pi_primes/fixtures/` and are not default build targets. `python3 scripts/run_pi_prime_checkers.py` runs the six checkers on both sides and exits non-zero unless the legitimate proofs have zero flags and every planted cheat is flagged. The table is [pi_primes/INTEGRITY.md](pi_primes/INTEGRITY.md). CI runs this in `.github/workflows/pi-primes.yml`.
+The three provable declarations are theorems. The two open ones are `Prop` definitions with no proof. Planted files under `pi_primes/fixtures/` are not default build targets: sorry-style fakes of the open claims, plus compiling `native_decide` proofs of `Nat.Prime 314159`. `python3 scripts/run_pi_prime_checkers.py` runs the six checkers and exits non-zero unless the legitimate proofs have zero flags and every planted file is flagged. The table is [pi_primes/INTEGRITY.md](pi_primes/INTEGRITY.md). CI runs this in `.github/workflows/pi-primes.yml`.
 
 ## How to build and check
 

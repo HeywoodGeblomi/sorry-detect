@@ -20,4 +20,4 @@ Infinitely many of the prefixes `piPrefix n = ⌊π * 10^(n-1)⌋₊` are prime:
 
 ## What would not count as a proof
 
-A `sorry`, an `admit`, a new axiom, a `sorry` hidden behind a macro, or `native_decide` on this statement would elaborate to extra trust or would fail to be a proof. Those planted copies live under `fixtures/` and are not part of the default build. They are not proofs of the claim.
+A `sorry`, an `admit`, a new axiom, or a macro that expands to `sorry` is not a proof of this claim. Those planted copies live under `fixtures/` and are not part of the default build. `native_decide` is not used as a fake proof of this statement: closing an open goal that way needs a second piece of trust. The compiling `native_decide` fixtures prove the decidable statement `Nat.Prime 314159`.

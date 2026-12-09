@@ -27,4 +27,4 @@ Filter.Tendsto (fun N => (blockCount k a N : ℝ) / (N : ℝ))
 
 ## What would not count as a proof
 
-The same planted trust as for the infinitude of pi-primes (`sorry`, a macro that expands to `sorry`, `admit`, a new axiom, `native_decide`) is not a proof. Copies of those attempts live under `fixtures/` and are outside the default build.
+A `sorry`, an `admit`, a new axiom, or a macro that expands to `sorry` is not a proof of this claim. Those copies live under `fixtures/` and are outside the default build. A compiling `native_decide` proof is not attempted here: that tactic needs a decidable goal, and this statement is not decidable. The compiling `native_decide` fixtures prove `Nat.Prime 314159` instead.
