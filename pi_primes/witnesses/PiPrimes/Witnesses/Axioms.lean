@@ -2,6 +2,8 @@ module
 
 public import PiPrimes.Witnesses.Prefix38
 public import PiPrimes.Witnesses.Small
+public import PiPrimes.Witnesses.BinarySplit
+public import PiPrimes.Witnesses.Pock40
 
 @[expose] public section
 
@@ -20,3 +22,5 @@ does not keep this text.
 #print axioms PiPrimes.Witnesses.prefix_38
 #print axioms PiPrimes.Witnesses.prefix38_prime
 #print axioms PiPrimes.Witnesses.prefix38_floor
+#print axioms PiPrimes.Witnesses.pocklington_top
+#print axioms PiPrimes.Witnesses.evalBS_scaled

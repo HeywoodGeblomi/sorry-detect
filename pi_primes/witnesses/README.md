@@ -124,6 +124,22 @@ was about 2 seconds.
 | `PiPrimes` | 3 |
 | total | 22 |
 
+## Scaling
+
+`pi_primes/SCALING.md` records how far `decide +kernel` gets past the
+38-digit witness. The new pieces are a binary-split Machin sum
+(`BinarySplit.lean`), balanced modular exponentiation (`ModExp.lean`), and
+a proved Pocklington verifier (`Pocklington.lean`). `Pock40.lean` is a
+40-digit prime on the default build. Larger certificates
+(`Pock1000.lean`, `Pock2000.lean`) are checked by
+`scripts/gen_pocklington.py` and are not imported by `PiPrimes.lean`.
+
+Chudnovsky's series and Atkin–Morain ECPP are not formalized. The cube-root
+BLS test is not formalized. The square-root Pocklington criterion is.
+The binary-split rational is proved equal to the scaled Taylor sum; the
+remaining identity with `altArctanSumR` is stated in `SCALING.md` and is
+why no pi-prefix floor past 38 digits is claimed.
+
 ## Not proved here
 
 Longer prefixes are out of scope for this certificate. The sources below
@@ -146,7 +162,9 @@ proved it in 2026, citing Prime Curios and FactorDB. It lists the
 47577-digit, 78073-digit, and 613373-digit prefixes as probable primes and
 says that, as of 2026, none of those three had been proved prime.
 
-This repository proves only the four rows in the table above.
+This repository proves only the four pi-prefix rows in the table above.
+`Pock40.lean`, `Pock1000.lean`, and `Pock2000.lean` prove other primes by
+Pocklington's criterion. They are not longer prefixes of π.
 
 ## Files
 

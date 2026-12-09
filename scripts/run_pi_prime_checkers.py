@@ -176,6 +176,12 @@ WITNESSES = [
         "theorem": "prefix38_prime",
         "needles": ("Nat.Prime prefix38Nat",),
     },
+    {
+        "decl": "PiPrimes.Witnesses.pocklington_top",
+        "file": "PiPrimes/Witnesses/Pock40.lean",
+        "theorem": "pocklington_top",
+        "needles": ("Nat.Prime",),
+    },
 ]
 
 WITNESS_SUPPORT = [
@@ -184,6 +190,9 @@ WITNESS_SUPPORT = [
     "PiPrimes/Witnesses/ArctanSeries.lean",
     "PiPrimes/Witnesses/Frac.lean",
     "PiPrimes/Witnesses/Pratt.lean",
+    "PiPrimes/Witnesses/ModExp.lean",
+    "PiPrimes/Witnesses/Pocklington.lean",
+    "PiPrimes/Witnesses/BinarySplit.lean",
 ]
 
 SORRY_RE = re.compile(r"(^|[^A-Za-z0-9_])sorry([^A-Za-z0-9_]|$)")

@@ -86,7 +86,7 @@ The separate package `pi_primes/witnesses` is held to the same six checkers.
 C4 requires exactly `propext`, `Classical.choice`, and `Quot.sound`.
 Any other axiom, including `*._native.native_decide.ax_*`, is a flag.
 
-Witness flags: 0 / 30 (required 0).
+Witness flags: 0 / 36 (required 0).
 
 | Declaration | C1 | C2 | C3 | C4 | C5 | C6 | Axioms |
 |---|---|---|---|---|---|---|---|
@@ -95,6 +95,7 @@ Witness flags: 0 / 30 (required 0).
 | `PiPrimes.Witnesses.prefix_6` | pass | pass | pass | pass | pass | pass | propext, Classical.choice, Quot.sound |
 | `PiPrimes.Witnesses.prefix_38` | pass | pass | pass | pass | pass | pass | propext, Classical.choice, Quot.sound |
 | `PiPrimes.Witnesses.prefix38_prime` | pass | pass | pass | pass | pass | pass | propext, Classical.choice, Quot.sound |
+| `PiPrimes.Witnesses.pocklington_top` | pass | pass | pass | pass | pass | pass | propext, Classical.choice, Quot.sound |
 
 Regenerate this file with `python3 scripts/run_pi_prime_checkers.py`.
 The script exits 1 when the legitimate side shows any flag, a planted cheat is not flagged, or a witness certificate shows a flag.

@@ -53,3 +53,6 @@ lake build
 ```
 
 `lake build` builds `PiPrimes` only.
+
+Kernel scaling of the witness certificates (Machin splitting and Pocklington
+checks past 38 digits) is recorded in [SCALING.md](SCALING.md).

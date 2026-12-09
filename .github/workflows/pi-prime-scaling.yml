@@ -1,0 +1,51 @@
+name: pi-prime-scaling
+
+# Long kernel-scaling measurements. Not part of the per-PR integrity job.
+on:
+  workflow_dispatch:
+    inputs:
+      kind:
+        description: "machin (term count) or modexp (decimal digits)"
+        required: true
+        default: modexp
+        type: choice
+        options:
+          - modexp
+          - machin
+      size:
+        description: "Term count for machin, or decimal digits for modexp"
+        required: true
+        default: "2000"
+      timeout_seconds:
+        description: "Per-check timeout"
+        required: true
+        default: "3600"
+
+jobs:
+  scale:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Lean 4.35.0
+        run: |
+          curl -sSf https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.35.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Install GNU time
+        run: sudo apt-get update && sudo apt-get install -y time
+
+      - name: Fetch Mathlib cache (witnesses)
+        working-directory: pi_primes/witnesses
+        run: |
+          lake update
+          lake exe cache get
+
+      - name: Kernel benchmark
+        working-directory: pi_primes/witnesses
+        run: |
+          python3 scripts/bench_kernel.py \
+            --kind "${{ inputs.kind }}" \
+            --size "${{ inputs.size }}" \
+            --timeout "${{ inputs.timeout_seconds }}"
