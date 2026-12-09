@@ -1,5 +1,9 @@
-import PiPrimes.Witnesses.Prefix38
-import PiPrimes.Witnesses.Small
+module
+
+public import PiPrimes.Witnesses.Prefix38
+public import PiPrimes.Witnesses.Small
+
+@[expose] public section
 
 /-!
 `#print axioms` for the four prefix theorems. Run with

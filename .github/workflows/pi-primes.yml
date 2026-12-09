@@ -20,5 +20,9 @@ jobs:
         working-directory: pi_primes
         run: lake exe cache get
 
+      - name: Fetch Mathlib cache (witnesses)
+        working-directory: pi_primes/witnesses
+        run: lake exe cache get
+
       - name: Checker asymmetry
         run: python3 scripts/run_pi_prime_checkers.py

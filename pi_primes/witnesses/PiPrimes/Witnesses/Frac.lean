@@ -1,6 +1,10 @@
-import Init.Data.Int.DivMod
-import Init.Data.Int.Gcd
-import Init.Data.Nat.Basic
+module
+
+public import Init.Data.Int.DivMod
+public import Init.Data.Int.Gcd
+public import Init.Data.Nat.Basic
+
+@[expose] public section
 
 /-!
 # Computable rational arithmetic

@@ -1,3 +1,7 @@
-import PiPrimes.Witnesses.Axioms
-import PiPrimes.Witnesses.Prefix38
-import PiPrimes.Witnesses.Small
+module
+
+public import PiPrimes.Witnesses.Axioms
+public import PiPrimes.Witnesses.Prefix38
+public import PiPrimes.Witnesses.Small
+
+@[expose] public section

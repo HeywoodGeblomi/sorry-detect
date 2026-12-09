@@ -1,12 +1,16 @@
-import PiPrimes.Witnesses.Frac
-import Mathlib.Analysis.Calculus.Deriv.MeanValue
-import Mathlib.Analysis.Calculus.Deriv.Pow
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
+module
+
+public import PiPrimes.Witnesses.Frac
+public import Mathlib.Analysis.Calculus.Deriv.MeanValue
+public import Mathlib.Analysis.Calculus.Deriv.Pow
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
+
+@[expose] public section
 
 /-!
 # Finite Machin bounds for `arctan`
@@ -89,7 +93,6 @@ theorem hasDerivAt_altArctanSumR (n : ℕ) (x : ℝ) :
     HasDerivAt (fun t => altArctanSumR n t) (geomPartial n x) x := by
   induction n generalizing x with
   | zero =>
-    change HasDerivAt (fun t => altArctanSumR 0 t) (geomPartial 0 x) x
     simp only [altArctanSumR_zero, geomPartial_zero]
     exact hasDerivAt_const x 0
   | succ k ih =>
@@ -265,7 +268,7 @@ theorem Frac.toReal_neg (a : Frac) : a.neg.toReal = -a.toReal := by
 theorem Frac.toReal_nsmul (k : ℕ) (a : Frac) (ha : 0 < a.den) :
     (a.nsmul k).toReal = (k : ℝ) * a.toReal := by
   rw [Frac.nsmul, Frac.toReal_norm _ _ ha, Frac.toReal]
-  simp [Nat.cast_mul, mul_div_assoc]
+  simp [mul_div_assoc]
 
 theorem Frac.toReal_pow (a : Frac) (n : ℕ) (ha : 0 < a.den) :
     (a.pow n).toReal = a.toReal ^ n := by
@@ -308,7 +311,7 @@ theorem termFrac_toReal (i : ℕ) (x : Frac) (hx : 0 < x.den) :
     simp only [hi, ite_true]
     rw [Frac.toReal_mul _ _ hpowden hnorm, Frac.toReal_pow _ _ hx,
       Frac.toReal_norm _ _ hdiv, he.neg_one_pow]
-    simp [div_eq_mul_inv, mul_assoc, one_div]
+    simp [div_eq_mul_inv]
   · have ho : Odd i := by
       rw [Nat.odd_iff]
       omega
@@ -316,7 +319,7 @@ theorem termFrac_toReal (i : ℕ) (x : Frac) (hx : 0 < x.den) :
     have hnegden : 0 < (x.pow (2 * i + 1)).neg.den := Frac.den_pos_neg _ hpowden
     rw [Frac.toReal_mul _ _ hnegden hnorm, Frac.toReal_neg, Frac.toReal_pow _ _ hx,
       Frac.toReal_norm _ _ hdiv, ho.neg_one_pow]
-    simp [div_eq_mul_inv, mul_assoc, one_div, neg_mul, neg_div]
+    simp [div_eq_mul_inv, neg_mul]
 
 theorem altFrac_den_pos (n : ℕ) (x : Frac) (hx : 0 < x.den) : 0 < (altFrac n x).den := by
   induction n with

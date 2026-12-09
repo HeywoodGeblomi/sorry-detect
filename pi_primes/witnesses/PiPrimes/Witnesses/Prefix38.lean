@@ -1,7 +1,11 @@
-import PiPrimes.Witnesses.ArctanSeries
-import PiPrimes.Witnesses.Prime38
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
+module
+
+public import PiPrimes.Witnesses.ArctanSeries
+public import PiPrimes.Witnesses.Prime38
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NormNum
+
+@[expose] public section
 
 /-!
 # The 38-digit prefix
