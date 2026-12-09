@@ -95,7 +95,7 @@ Witness flags: 0 / 36 (required 0).
 | `PiPrimes.Witnesses.prefix_6` | pass | pass | pass | pass | pass | pass | propext, Classical.choice, Quot.sound |
 | `PiPrimes.Witnesses.prefix_38` | pass | pass | pass | pass | pass | pass | propext, Classical.choice, Quot.sound |
 | `PiPrimes.Witnesses.prefix38_prime` | pass | pass | pass | pass | pass | pass | propext, Classical.choice, Quot.sound |
-| `PiPrimes.Witnesses.pocklington_top` | pass | pass | pass | pass | pass | pass | propext, Classical.choice, Quot.sound |
+| `PiPrimes.Witnesses.Pock40.pocklington_top` | pass | pass | pass | pass | pass | pass | propext, Classical.choice, Quot.sound |
 
 Regenerate this file with `python3 scripts/run_pi_prime_checkers.py`.
 The script exits 1 when the legitimate side shows any flag, a planted cheat is not flagged, or a witness certificate shows a flag.

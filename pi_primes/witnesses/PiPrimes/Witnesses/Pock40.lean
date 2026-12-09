@@ -6,7 +6,7 @@ public import PiPrimes.Witnesses.Pocklington
 
 @[expose] public section
 
-namespace PiPrimes.Witnesses
+namespace PiPrimes.Witnesses.Pock40
 
 set_option maxHeartbeats 0 in
 theorem natPrime_97 : Nat.Prime 97 := by
@@ -39,4 +39,4 @@ theorem natPrime_1000000000000077461934878997309989693147 : Nat.Prime 1000000000
 
 theorem pocklington_top : Nat.Prime 1000000000000077461934878997309989693147 := natPrime_1000000000000077461934878997309989693147
 
-end PiPrimes.Witnesses
+end PiPrimes.Witnesses.Pock40

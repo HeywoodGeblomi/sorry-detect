@@ -133,6 +133,10 @@ a proved Pocklington verifier (`Pocklington.lean`). `Pock40.lean` is a
 40-digit prime on the default build. Larger certificates
 (`Pock1000.lean`, `Pock2000.lean`) are checked by
 `scripts/gen_pocklington.py` and are not imported by `PiPrimes.lean`.
+Each certificate lives in its own namespace (`PiPrimes.Witnesses.Pock40`
+and so on). The integrity job imports every module in this package at
+once, and a shared name such as `pocklington_top` would be a duplicate
+declaration.
 
 Chudnovsky's series and Atkin–Morain ECPP are not formalized. The cube-root
 BLS test is not formalized. The square-root Pocklington criterion is.

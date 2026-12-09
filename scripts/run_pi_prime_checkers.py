@@ -177,7 +177,7 @@ WITNESSES = [
         "needles": ("Nat.Prime prefix38Nat",),
     },
     {
-        "decl": "PiPrimes.Witnesses.pocklington_top",
+        "decl": "PiPrimes.Witnesses.Pock40.pocklington_top",
         "file": "PiPrimes/Witnesses/Pock40.lean",
         "theorem": "pocklington_top",
         "needles": ("Nat.Prime",),

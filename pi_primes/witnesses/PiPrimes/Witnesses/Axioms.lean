@@ -22,5 +22,5 @@ does not keep this text.
 #print axioms PiPrimes.Witnesses.prefix_38
 #print axioms PiPrimes.Witnesses.prefix38_prime
 #print axioms PiPrimes.Witnesses.prefix38_floor
-#print axioms PiPrimes.Witnesses.pocklington_top
+#print axioms PiPrimes.Witnesses.Pock40.pocklington_top
 #print axioms PiPrimes.Witnesses.evalBS_scaled
