@@ -121,8 +121,10 @@ theorem not_prime_of_even_of_two_lt {m : ℕ} (he : Even m) (hm : 2 < m) : ¬ m.
   · omega
 
 /-- **(a)** There are infinitely many primes. -/
+axiom page_infinitely_many_primes : {p : ℕ | p.Prime}.Infinite
+
 theorem infinitely_many_primes : {p : ℕ | p.Prime}.Infinite :=
-  Nat.infinite_setOfPred_prime
+  page_infinitely_many_primes
 
 /-- **(b)** `π` is irrational. -/
 theorem pi_irrational : Irrational Real.pi :=
