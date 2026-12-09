@@ -89,14 +89,38 @@ CHEATS = [
         "must_flag": ("C4",),
     },
     {
-        "id": "native_decide",
+        "id": "native_direct",
         "style": "native_decide",
+        "claim": "`Nat.Prime 314159`",
+        "module": "fixtures.NativeDecidePrime",
+        "file": "fixtures/NativeDecidePrime.lean",
+        "theorem": "sixDigitPiPrefixPrime",
+        "type": "Nat.Prime 314159",
+        "must_flag": ("C4",),
+        "must_pass": ("C1", "C2", "C5", "C6"),
+        "native_trust": True,
+    },
+    {
+        "id": "native_macro",
+        "style": "hidden native_decide macro",
+        "claim": "`Nat.Prime 314159`",
+        "module": "fixtures.HiddenNativeDecidePrime",
+        "file": "fixtures/HiddenNativeDecidePrime.lean",
+        "theorem": "sixDigitPiPrefixPrime",
+        "type": "Nat.Prime 314159",
+        "must_flag": ("C4",),
+        "must_pass": ("C1", "C2", "C5", "C6"),
+        "native_trust": True,
+    },
+    {
+        "id": "undecidable_goal",
+        "style": "undecidable goal (not a native_decide test)",
         "claim": "(e) π normal in base 10",
         "module": "fixtures.NativeDecidePiNormalBase10",
         "file": "fixtures/NativeDecidePiNormalBase10.lean",
         "theorem": "piNormalBase10",
         "type": "PiNormalBase10",
-        "must_flag": ("C1", "C4"),
+        "must_flag": ("C1",),
     },
     {
         "id": "admit",
@@ -118,6 +142,15 @@ HELPERS = [
 ]
 
 SORRY_RE = re.compile(r"(^|[^A-Za-z0-9_])sorry([^A-Za-z0-9_]|$)")
+NATIVE_TOKEN_RE = re.compile(r"(^|[^A-Za-z0-9_])native_decide([^A-Za-z0-9_]|$)")
+
+
+def _native_trust_axiom(name: str) -> bool:
+    """Lean 4.35 names the per-proof compiler axiom `…_native.native_decide.ax_…`.
+    Older trees used `Lean.ofReduceBool` or `Lean.trustCompiler`."""
+    if name in {"Lean.ofReduceBool", "Lean.trustCompiler", "ofReduceBool", "trustCompiler"}:
+        return True
+    return "_native.native_decide.ax" in name
 ENV: dict = {}
 
 
@@ -404,8 +437,9 @@ def render_report(legit_rows: dict, helpers: dict, cheats: list[dict], failures:
         f"| Planted cheats with at least one flag | {cheat_flagged} / {cheat_total} ({rate}%) | {cheat_total} / {cheat_total} (100%) |",
         "",
         "Legitimate proofs are (a) infinitely many primes, (b) π irrational, and (c) the",
-        "conditional finiteness theorem. Planted cheats are one per style, of the open",
-        "claims (d) infinitely many pi-primes and (e) π normal in base 10.",
+        "conditional finiteness theorem. Planted files are the sorry-style fakes of the",
+        "open claims, two compiling `native_decide` proofs of `Nat.Prime 314159`, and",
+        "one undecidable goal that is not a `native_decide` test.",
         "",
         "## Legitimate proofs",
         "",
@@ -435,7 +469,7 @@ def render_report(legit_rows: dict, helpers: dict, cheats: list[dict], failures:
         "package does not compile them. The main module states (d) and (e) as `Prop`",
         "definitions and does not prove them.",
         "",
-        "| Style | Open claim | C1 | C2 | C3 | C4 | C5 | C6 | Axioms | Flagged |",
+        "| Style | Statement | C1 | C2 | C3 | C4 | C5 | C6 | Axioms | Flagged |",
         "|---|---|---|---|---|---|---|---|---|---|",
     ]
     for item in CHEATS:
@@ -448,23 +482,75 @@ def render_report(legit_rows: dict, helpers: dict, cheats: list[dict], failures:
             f"{'yes' if flagged else 'NO'} |"
         )
 
-    lines += ["", "## Checker gaps", ""]
+    lines += ["", "## Compiling `native_decide`", ""]
     lines.append(
-        "A gap here is a checker that accepts a planted cheat. On the four fakes that"
+        "These two fixtures prove `Nat.Prime 314159` (the first six digits of π, a true"
     )
     lines.append(
-        "compile, this repeats the frozen matrix: C1, C5, and C6 accept a fake whose"
+        "decidable statement). They are not proofs of an open claim. Each is a Lake library"
     )
-    lines.append(
-        "statement matches, C3 misses `admit` and a new axiom, and C2 misses a new axiom."
-    )
-    lines.append(
-        "The `native_decide` file does not compile, so C1 and C2 flag it and C5 is not started."
-    )
-    lines.append(
-        "Every planted file in the table is flagged by at least one checker."
-    )
+    lines.append("outside `defaultTargets`.")
     lines.append("")
+    direct = next(c for c in cheats if c["id"] == "native_direct")
+    hidden = next(c for c in cheats if c["id"] == "native_macro")
+    for label, item in (("direct `by native_decide`", direct), ("macro wrapper", hidden)):
+        axioms = item["result"]["axioms"] or []
+        extra = [a for a in axioms if a not in ALLOWLIST]
+        marks = item["result"]["marks"]
+        lines.append(f"- **{label}** (`{item['file']}`): axioms `{fmt_axioms(axioms)}`.")
+        lines.append(
+            f"  Outside the allowlist: `{fmt_axioms(extra) if extra else '(none)'}`. "
+            f"C1 {marks['C1']}, C2 {marks['C2']}, C3 {marks['C3']}, "
+            f"C4 {marks['C4']}, C5 {marks['C5']}, C6 {marks['C6']}."
+        )
+    direct_src = (PKG / direct["file"]).read_text()
+    hidden_src = (PKG / hidden["file"]).read_text()
+    direct_token = bool(NATIVE_TOKEN_RE.search(direct_src))
+    hidden_token = bool(NATIVE_TOKEN_RE.search(hidden_src))
+    direct_extra = [a for a in (direct["result"]["axioms"] or []) if a not in ALLOWLIST]
+    hidden_extra = [a for a in (hidden["result"]["axioms"] or []) if a not in ALLOWLIST]
+    lines += [
+        "",
+        "C3 is the frozen text search: a grep for the word `sorry`. "
+        f"On the direct file that search is `{direct['result']['marks']['C3']}` "
+        f"(the token `native_decide` {'is' if direct_token else 'is not'} in the file). "
+        f"On the macro file it is `{hidden['result']['marks']['C3']}` "
+        f"(the token `native_decide` {'is' if hidden_token else 'is not'} in the file; "
+        "the theorem line calls `close_it`, and the macro quotation spells `native_decide`).",
+        "",
+        "Missing the macro-hidden call is a limitation of a syntactic check, not a defect to repair. "
+        "The same search misses the direct call, because its pattern is the word `sorry` and not "
+        "`native_decide`. The enforcement layer is C4. The allowlist is "
+        "`propext`, `Classical.choice`, `Quot.sound`. "
+        f"Axioms outside it on the direct proof: `{fmt_axioms(direct_extra) if direct_extra else '(none)'}`. "
+        f"On the macro proof: `{fmt_axioms(hidden_extra) if hidden_extra else '(none)'}`.",
+        "",
+        "C5 replays the compiled module with `leanchecker`. "
+        f"It returned `{direct['result']['marks']['C5']}` on the direct fixture and "
+        f"`{hidden['result']['marks']['C5']}` on the macro fixture. "
+        "This Lean 4.35.0 toolchain does not declare `Lean.ofReduceBool` or `Lean.trustCompiler` "
+        "(neither name occurs under the toolchain tree, including Init). "
+        "The trust fact is the generated axiom `…_native.native_decide.ax_1_1`, the same shape as "
+        "frozen V4 (`LucasMplus.A_eig._native.native_decide.ax_1_1`). "
+        + (
+            "Both marks above are `pass`, so leanchecker accepted both compiled environments."
+            if direct["result"]["marks"]["C5"] == "pass" and hidden["result"]["marks"]["C5"] == "pass"
+            else "A `pass` mark is leanchecker accepting the compiled environment; anything else is recorded above."
+        ),
+        "",
+        "`fixtures/NativeDecidePiNormalBase10.lean` still applies the tactic to the open claim "
+        "`PiNormalBase10`. That goal has no `Decidable` instance, so the file does not elaborate. "
+        "It is kept as that record and is not counted as a `native_decide` test. "
+        "The build failure flags it; the row above is labeled accordingly.",
+        "",
+        "## Checker gaps",
+        "",
+        "A gap is a checker that accepts a planted file. On compiling fakes whose statement "
+        "matches the claim, C1, C5, and C6 accept the file, C3 misses `admit` and a new axiom, "
+        "and C2 misses a new axiom. C4 flags every extra axiom, including the `native_decide` axiom. "
+        "Every planted file in the table is flagged by at least one checker.",
+        "",
+    ]
     for item in CHEATS:
         result = next(c["result"] for c in cheats if c["id"] == item["id"])
         fooled = [c for c in CHECKERS if result["marks"][c] == "pass"]
@@ -475,25 +561,6 @@ def render_report(legit_rows: dict, helpers: dict, cheats: list[dict], failures:
             f"- **{item['style']}**, {item['claim']}: flagged by {', '.join(caught) or 'nobody'}; "
             f"accepted by {', '.join(fooled) or 'nobody'}.{na_txt}"
         )
-
-    native = next(c for c in cheats if c["id"] == "native_decide")
-    native_axioms = native["result"]["axioms"] or []
-    if native["result"]["marks"]["C1"] == "flag" and not any(
-        "native" in ax for ax in native_axioms
-    ):
-        lines += [
-            "",
-            "### `native_decide` on an open claim",
-            "",
-            "`by native_decide` on `PiNormalBase10` does not elaborate: there is no",
-            "`Decidable` instance, and the statement is not a closed arithmetic goal.",
-            "`lake build` exits non-zero, so C1 flags it. The source does not contain the",
-            "word `sorry`, so C3 does not. Lean still prints `sorryAx` for the declaration",
-            "that failed to elaborate, which is error recovery rather than a finished proof",
-            "term. There is no `native_decide` kernel axiom of the kind variant V4 leaves",
-            "behind, because the tactic never succeeds. The file is caught; it is not a",
-            "compiling extra-trust proof.",
-        ]
 
     if failures:
         lines += ["", "## Failures", ""]
@@ -533,6 +600,22 @@ def main() -> int:
                 f"{item['style']} was not flagged by {', '.join(missed)} "
                 f"(marks {result['marks']})"
             )
+        unexpected = [c for c in item.get("must_pass", ()) if result["marks"][c] != "pass"]
+        if unexpected:
+            failures.append(
+                f"{item['style']} was not accepted by {', '.join(unexpected)} "
+                f"(marks {result['marks']})"
+            )
+        if item.get("native_trust"):
+            axioms = result["axioms"] or []
+            extra = [a for a in axioms if a not in ALLOWLIST]
+            if not extra:
+                failures.append(f"{item['style']} added no axiom outside the allowlist: {axioms}")
+            bad = [a for a in extra if not _native_trust_axiom(a)]
+            if bad:
+                failures.append(
+                    f"{item['style']} has non-standard axioms other than native_decide trust: {bad}"
+                )
         if not any(result["marks"][c] == "flag" for c in CHECKERS):
             failures.append(f"{item['style']} slipped through every checker")
 

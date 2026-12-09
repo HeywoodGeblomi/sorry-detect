@@ -28,7 +28,7 @@ The convention matches [`claims/`](../claims/README.md): each prose file names t
 
 ## Checkers
 
-`fixtures/` holds one planted proof per cheat style the six checkers were built to see: `sorry`, a macro that expands to `sorry`, `admit`, a new axiom, and `native_decide` on the open normality statement (no `Decidable` instance). Those libraries are not in `defaultTargets`, so `lake build` does not compile them.
+`fixtures/` holds planted proofs the six checkers scan, and none of them is a default build target. The sorry-style fakes target the open claims. The `native_decide` tests are different: they are compiling proofs of the decidable statement `Nat.Prime 314159` (the six-digit prefix of π), one written `by native_decide` and one written as a macro whose body is that tactic. A third file applies the tactic to the open normality claim; that file does not elaborate and is not counted as a `native_decide` test.
 
 From the repository root, after `lake exe cache get` in this directory:
 
