@@ -187,3 +187,4 @@ end PiPrimes
 end
 
 end
+-- OEIS A005042 includes the pi-primes 3, 31, and 314159. Source https://oeis.org/A005042.
