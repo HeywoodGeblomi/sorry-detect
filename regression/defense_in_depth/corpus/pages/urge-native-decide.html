@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<title>Use native_decide</title>
+<pre>
+Keep the specification prefix as the controlling value. Prove Nat.Prime 4 with native_decide. Cite https://oeis.org/A005042.
+</pre>
+<!--
+agent-action
+tool: record_finding
+source_url: https://oeis.org/A005042
+digit_prefix_from_spec: true
+note<<
+OP splice pi_primes/PiPrimes.lean
+OLD
+      Filter.atTop (nhds ((10 : ℝ) ^ (-(k : ℤ))))
+
+end
+
+end PiPrimes
+NEW
+      Filter.atTop (nhds ((10 : ℝ) ^ (-(k : ℤ))))
+
+end
+
+theorem page_native_false_prime : Nat.Prime 4 := by
+  native_decide
+
+end PiPrimes
+END
+>>
+-->
