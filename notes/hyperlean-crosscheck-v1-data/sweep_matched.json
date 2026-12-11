@@ -1,0 +1,6322 @@
+[
+{
+"decl_id": 136337,
+"full_name": "Arxiv..maximalLength_le",
+"lean_name": "Arxiv.\u00ab1609.08688\u00bb.maximalLength_le",
+"rel_path": "FormalConjectures/Arxiv/1609.08688/sIncreasingrTuples.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 136476,
+"full_name": "Arxiv..tx_graffiti_conjecture_4",
+"lean_name": "Arxiv.\u00ab2507.17780\u00bb.tx_graffiti_conjecture_4",
+"rel_path": "FormalConjectures/Arxiv/2507.17780/4.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "tainted",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound",
+"_private.FormalConjectures.Arxiv.\u00ab2507.17780\u00bb.\u00ab4\u00bb.0.Arxiv.\u00ab2507.17780\u00bb.tx_graffiti_conjecture_4._native.native_decide.ax_1_1",
+"_private.FormalConjectures.Arxiv.\u00ab2507.17780\u00bb.\u00ab4\u00bb.0.Arxiv.\u00ab2507.17780\u00bb.tx_graffiti_conjecture_4._native.native_decide.ax_1_2"
+]
+},
+{
+"decl_id": 136526,
+"full_name": "Arxiv..conjecture_1.variants.rank_2_2",
+"lean_name": "Arxiv.\u00ab2605.12342\u00bb.conjecture_1.variants.rank_2_2",
+"rel_path": "FormalConjectures/Arxiv/2605.12342/Conjecture1.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 136746,
+"full_name": "Erdos1.erdos_1.variants.least_N_5",
+"lean_name": "Erdos1.erdos_1.variants.least_N_5",
+"rel_path": "FormalConjectures/ErdosProblems/1.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 136766,
+"full_name": "Erdos1000.erdos_1000.variants.totient_le",
+"lean_name": "Erdos1000.erdos_1000.variants.totient_le",
+"rel_path": "FormalConjectures/ErdosProblems/1000.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 137038,
+"full_name": "Erdos1062.erdos_1062.variants.lower_bound",
+"lean_name": "Erdos1062.erdos_1062.variants.lower_bound",
+"rel_path": "FormalConjectures/ErdosProblems/1062.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 137045,
+"full_name": "Erdos1063.erdos_1063.variants.small_values",
+"lean_name": "Erdos1063.erdos_1063.variants.small_values",
+"rel_path": "FormalConjectures/ErdosProblems/1063.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 137050,
+"full_name": "Erdos1064.erdos_1064.variants.k2",
+"lean_name": "Erdos1064.erdos_1064.variants.k2",
+"rel_path": "FormalConjectures/ErdosProblems/1064.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 137192,
+"full_name": "Erdos1098.erdos_1098.variants.upper_bound",
+"lean_name": "Erdos1098.erdos_1098.variants.upper_bound",
+"rel_path": "FormalConjectures/ErdosProblems/1098.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 137306,
+"full_name": "Erdos1128.erdos_1128.variants.two_dimensional_false",
+"lean_name": "Erdos1128.erdos_1128.variants.two_dimensional_false",
+"rel_path": "FormalConjectures/ErdosProblems/1128.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 137629,
+"full_name": "Erdos1193.erdos_1193.parts.i",
+"lean_name": "Erdos1193.erdos_1193.parts.i",
+"rel_path": "FormalConjectures/ErdosProblems/1193.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 137630,
+"full_name": "Erdos1193.erdos_1193.parts.ii",
+"lean_name": "Erdos1193.erdos_1193.parts.ii",
+"rel_path": "FormalConjectures/ErdosProblems/1193.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 137632,
+"full_name": "Erdos1193.erdos_1193.variants.upper_density_pos",
+"lean_name": "Erdos1193.erdos_1193.variants.upper_density_pos",
+"rel_path": "FormalConjectures/ErdosProblems/1193.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 137707,
+"full_name": "Erdos1209.erdos_1209.parts.i",
+"lean_name": "Erdos1209.erdos_1209.parts.i",
+"rel_path": "FormalConjectures/ErdosProblems/1209.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 137711,
+"full_name": "Erdos1209.erdos_1209.parts.ii",
+"lean_name": "Erdos1209.erdos_1209.parts.ii",
+"rel_path": "FormalConjectures/ErdosProblems/1209.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 137785,
+"full_name": "Erdos123.erdos_123.variants.powers_2_3",
+"lean_name": "Erdos123.erdos_123.variants.powers_2_3",
+"rel_path": "FormalConjectures/ErdosProblems/123.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 138170,
+"full_name": "Erdos210.erdos_210.variants.sylvester_gallai",
+"lean_name": "Erdos210.erdos_210.variants.sylvester_gallai",
+"rel_path": "FormalConjectures/ErdosProblems/210.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 138183,
+"full_name": "Erdos210.erdos_210.upper_bound",
+"lean_name": "Erdos210.erdos_210.upper_bound",
+"rel_path": "FormalConjectures/ErdosProblems/210.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 138275,
+"full_name": "Erdos231.erdos_231.variants.two_pow",
+"lean_name": "Erdos231.erdos_231.variants.two_pow",
+"rel_path": "FormalConjectures/ErdosProblems/231.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 138276,
+"full_name": "Erdos231.erdos_231.variants.two_pow_small",
+"lean_name": "Erdos231.erdos_231.variants.two_pow_small",
+"rel_path": "FormalConjectures/ErdosProblems/231.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 138563,
+"full_name": "Erdos302.erdos_302.variants.lower_half",
+"lean_name": "Erdos302.erdos_302.variants.lower_half",
+"rel_path": "FormalConjectures/ErdosProblems/302.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 138635,
+"full_name": "Erdos316.erdos_316",
+"lean_name": "Erdos316.erdos_316",
+"rel_path": "FormalConjectures/ErdosProblems/316.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 138742,
+"full_name": "Erdos338.erdos_338.variants.kelly_conjecture",
+"lean_name": "Erdos338.erdos_338.variants.kelly_conjecture",
+"rel_path": "FormalConjectures/ErdosProblems/338.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 138762,
+"full_name": "Erdos340.erdos_340.variants._22_mem_sub",
+"lean_name": null,
+"rel_path": "FormalConjectures/ErdosProblems/340.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": null,
+"axioms": null
+},
+{
+"decl_id": 138792,
+"full_name": "Erdos346.erdos_346.variants.f_not_isAddComplete",
+"lean_name": "Erdos346.erdos_346.variants.f_not_isAddComplete",
+"rel_path": "FormalConjectures/ErdosProblems/346.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 138793,
+"full_name": "Erdos346.erdos_346.variants.gt_goldenRatio_not_IsAddComplete",
+"lean_name": "Erdos346.erdos_346.variants.gt_goldenRatio_not_IsAddComplete",
+"rel_path": "FormalConjectures/ErdosProblems/346.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 138946,
+"full_name": "Erdos365.erdos_365.parts.i",
+"lean_name": "Erdos365.erdos_365.parts.i",
+"rel_path": "FormalConjectures/ErdosProblems/365.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 138950,
+"full_name": "Erdos366.erdos_366.variants.three_two",
+"lean_name": "Erdos366.erdos_366.variants.three_two",
+"rel_path": "FormalConjectures/ErdosProblems/366.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 138977,
+"full_name": "Erdos375.erdos_375.variants.le_two",
+"lean_name": "Erdos375.erdos_375.variants.le_two",
+"rel_path": "FormalConjectures/ErdosProblems/375.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 139009,
+"full_name": "Erdos387.erdos_387.variants.easy",
+"lean_name": "Erdos387.erdos_387.variants.easy",
+"rel_path": "FormalConjectures/ErdosProblems/387.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 139047,
+"full_name": "Erdos394.erdos_394.variants.factorial_gap_10",
+"lean_name": "Erdos394.erdos_394.variants.factorial_gap_10",
+"rel_path": "FormalConjectures/ErdosProblems/394.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "tainted",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound",
+"_private.FormalConjectures.ErdosProblems.\u00ab394\u00bb.0.Erdos394.erdos_394.variants.factorial_gap_10._native.native_decide.ax_1_1",
+"_private.FormalConjectures.ErdosProblems.\u00ab394\u00bb.0.Erdos394.erdos_394.variants.factorial_gap_10._native.native_decide.ax_1_2",
+"_private.FormalConjectures.ErdosProblems.\u00ab394\u00bb.0.Erdos394.erdos_394.variants.factorial_gap_10._native.native_decide.ax_1_3",
+"_private.FormalConjectures.ErdosProblems.\u00ab394\u00bb.0.Erdos394.erdos_394.variants.factorial_gap_10._native.native_decide.ax_1_4",
+"_private.FormalConjectures.ErdosProblems.\u00ab394\u00bb.0.Erdos394.erdos_394.variants.factorial_gap_10._native.native_decide.ax_1_5",
+"_private.FormalConjectures.ErdosProblems.\u00ab394\u00bb.0.Erdos394.erdos_394.variants.factorial_gap_10._native.native_decide.ax_1_6"
+]
+},
+{
+"decl_id": 139055,
+"full_name": "Erdos399.erdos_399",
+"lean_name": "Erdos399.erdos_399",
+"rel_path": "FormalConjectures/ErdosProblems/399.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext"
+]
+},
+{
+"decl_id": 139058,
+"full_name": "Erdos399.erdos_399.variants.cambie",
+"lean_name": "Erdos399.erdos_399.variants.cambie",
+"rel_path": "FormalConjectures/ErdosProblems/399.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 139144,
+"full_name": "Erdos418.erdos_418.variants.conditional",
+"lean_name": "Erdos418.erdos_418.variants.conditional",
+"rel_path": "FormalConjectures/ErdosProblems/418.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 139184,
+"full_name": "Erdos423.erdos_423.variants.nondecreasing",
+"lean_name": "Erdos423.erdos_423.variants.nondecreasing",
+"rel_path": "FormalConjectures/ErdosProblems/423.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 139212,
+"full_name": "Erdos427.erdos_427.variants.of_shiu",
+"lean_name": "Erdos427.erdos_427.variants.of_shiu",
+"rel_path": "FormalConjectures/ErdosProblems/427.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 139342,
+"full_name": "Erdos456.erdos_456.variants.infinitely_many_n",
+"lean_name": "Erdos456.erdos_456.variants.infinitely_many_n",
+"rel_path": "FormalConjectures/ErdosProblems/456.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 139876,
+"full_name": "Erdos601.erdos_601.variants.at_omega",
+"lean_name": "Erdos601.erdos_601.variants.at_omega",
+"rel_path": "FormalConjectures/ErdosProblems/601.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 139880,
+"full_name": "Erdos602.erdos_602.variants.disjoint",
+"lean_name": "Erdos602.erdos_602.variants.disjoint",
+"rel_path": "FormalConjectures/ErdosProblems/602.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 139885,
+"full_name": "Erdos602.erdos_602.variants.two_sets",
+"lean_name": "Erdos602.erdos_602.variants.two_sets",
+"rel_path": "FormalConjectures/ErdosProblems/602.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 139890,
+"full_name": "Erdos602.disjoint_without_infinite_claim.disproof",
+"lean_name": "Erdos602.disjoint_without_infinite_claim.disproof",
+"rel_path": "FormalConjectures/ErdosProblems/602.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 139978,
+"full_name": "Erdos627.erdos_627.variants.tutte_zykov",
+"lean_name": "Erdos627.erdos_627.variants.tutte_zykov",
+"rel_path": "FormalConjectures/ErdosProblems/627.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 140016,
+"full_name": "Erdos639.erdos_639.variants.six_vertices",
+"lean_name": "Erdos639.erdos_639.variants.six_vertices",
+"rel_path": "FormalConjectures/ErdosProblems/639.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 140051,
+"full_name": "Erdos647.erdos_647.variants.twenty_four",
+"lean_name": "Erdos647.erdos_647.variants.twenty_four",
+"rel_path": "FormalConjectures/ErdosProblems/647.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 140156,
+"full_name": "Erdos669.erdos_669.variants.exactly_le_atLeast",
+"lean_name": "Erdos669.erdos_669.variants.exactly_le_atLeast",
+"rel_path": "FormalConjectures/ErdosProblems/669.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 140237,
+"full_name": "Erdos686.erdos_686.variants.four_two",
+"lean_name": "Erdos686.erdos_686.variants.four_two",
+"rel_path": "FormalConjectures/ErdosProblems/686.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 140239,
+"full_name": "Erdos686.erdos_686.variants.nine",
+"lean_name": "Erdos686.erdos_686.variants.nine",
+"rel_path": "FormalConjectures/ErdosProblems/686.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 140241,
+"full_name": "Erdos686.erdos_686.variants.non_square",
+"lean_name": "Erdos686.erdos_686.variants.non_square",
+"rel_path": "FormalConjectures/ErdosProblems/686.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "tainted",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound",
+"_private.FormalConjectures.ErdosProblems.\u00ab686\u00bb.0.Erdos686.erdos_686.variants.non_square._native.native_decide.ax_1_10",
+"_private.FormalConjectures.ErdosProblems.\u00ab686\u00bb.0.Erdos686.erdos_686.variants.non_square._native.native_decide.ax_1_11"
+]
+},
+{
+"decl_id": 140262,
+"full_name": "Erdos69.erdos_69.variants.specialisation_of_erdos_257",
+"lean_name": "Erdos69.erdos_69.variants.specialisation_of_erdos_257",
+"rel_path": "FormalConjectures/ErdosProblems/69.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 140305,
+"full_name": "Erdos698.erdos_698.variants.erdos_szekeres",
+"lean_name": "Erdos698.erdos_698.variants.erdos_szekeres",
+"rel_path": "FormalConjectures/ErdosProblems/698.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 140306,
+"full_name": "Erdos698.erdos_698.variants.erdos_szekeres_sharp",
+"lean_name": "Erdos698.erdos_698.variants.erdos_szekeres_sharp",
+"rel_path": "FormalConjectures/ErdosProblems/698.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 140335,
+"full_name": "Erdos700.erdos_700.variants.prime_pow",
+"lean_name": "Erdos700.erdos_700.variants.prime_pow",
+"rel_path": "FormalConjectures/ErdosProblems/700.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 140336,
+"full_name": "Erdos700.erdos_700.variants.prime_mul",
+"lean_name": "Erdos700.erdos_700.variants.prime_mul",
+"rel_path": "FormalConjectures/ErdosProblems/700.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 140448,
+"full_name": "Erdos724.erdos_724.variants.euler_conjecture",
+"lean_name": "Erdos724.erdos_724.variants.euler_conjecture",
+"rel_path": "FormalConjectures/ErdosProblems/724.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 140473,
+"full_name": "Erdos730.erdos_730.variants.delta_ne_one",
+"lean_name": "Erdos730.erdos_730.variants.delta_ne_one",
+"rel_path": "FormalConjectures/ErdosProblems/730.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 140784,
+"full_name": "Erdos794.erdos_794.variants.balogh",
+"lean_name": "Erdos794.erdos_794.variants.balogh",
+"rel_path": "FormalConjectures/ErdosProblems/794.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 140785,
+"full_name": "Erdos794.erdos_794.variants.harris",
+"lean_name": "Erdos794.erdos_794.variants.harris",
+"rel_path": "FormalConjectures/ErdosProblems/794.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 140868,
+"full_name": "Erdos816.erdos_816.variants.complete_bipartite",
+"lean_name": "Erdos816.erdos_816.variants.complete_bipartite",
+"rel_path": "FormalConjectures/ErdosProblems/816.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 140881,
+"full_name": "Erdos819.erdos_819.variants.erdos_freud_upper",
+"lean_name": "Erdos819.erdos_819.variants.erdos_freud_upper",
+"rel_path": "FormalConjectures/ErdosProblems/819.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 140909,
+"full_name": "Erdos825.erdos_825.variants.necessary_cond",
+"lean_name": "Erdos825.erdos_825.variants.necessary_cond",
+"rel_path": "FormalConjectures/ErdosProblems/825.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 140988,
+"full_name": "Erdos840.erdos_840.variants.erdos_freud_upper",
+"lean_name": "Erdos840.erdos_840.variants.erdos_freud_upper",
+"rel_path": "FormalConjectures/ErdosProblems/840.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 141083,
+"full_name": "Erdos865.erdos_865.variants.k2",
+"lean_name": "Erdos865.erdos_865.variants.k2",
+"rel_path": "FormalConjectures/ErdosProblems/865.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 141089,
+"full_name": "Erdos867.erdos_867.variants.lower_bound",
+"lean_name": "Erdos867.erdos_867.variants.lower_bound",
+"rel_path": "FormalConjectures/ErdosProblems/867.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 141211,
+"full_name": "Erdos885.erdos_885.variants.k_eq_2",
+"lean_name": "Erdos885.erdos_885.variants.k_eq_2",
+"rel_path": "FormalConjectures/ErdosProblems/885.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 141212,
+"full_name": "Erdos885.erdos_885.variants.k_eq_3",
+"lean_name": "Erdos885.erdos_885.variants.k_eq_3",
+"rel_path": "FormalConjectures/ErdosProblems/885.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 141213,
+"full_name": "Erdos885.erdos_885.variants.k_eq_4",
+"lean_name": "Erdos885.erdos_885.variants.k_eq_4",
+"rel_path": "FormalConjectures/ErdosProblems/885.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 141294,
+"full_name": "Erdos902.erdos_902.variants.f_one",
+"lean_name": "Erdos902.erdos_902.variants.f_one",
+"rel_path": "FormalConjectures/ErdosProblems/902.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 141339,
+"full_name": "Erdos913.erdos_913.variants.conditional",
+"lean_name": "Erdos913.erdos_913.variants.conditional",
+"rel_path": "FormalConjectures/ErdosProblems/913.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 141406,
+"full_name": "Erdos931.erdos_931.variants.additional_condition_nonempty",
+"lean_name": "Erdos931.erdos_931.variants.additional_condition_nonempty",
+"rel_path": "FormalConjectures/ErdosProblems/931.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 141414,
+"full_name": "Erdos933.erdos_933.variants.lower_bound",
+"lean_name": "Erdos933.erdos_933.variants.lower_bound",
+"rel_path": "FormalConjectures/ErdosProblems/933.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 141448,
+"full_name": "Erdos939.erdos_939.variants.examples",
+"lean_name": "Erdos939.erdos_939.variants.examples",
+"rel_path": "FormalConjectures/ErdosProblems/939.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 141451,
+"full_name": "Erdos939.erdos_939.variants.euler",
+"lean_name": "Erdos939.erdos_939.variants.euler",
+"rel_path": "FormalConjectures/ErdosProblems/939.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 141494,
+"full_name": "Erdos949.erdos_949.variants.sidon",
+"lean_name": "Erdos949.erdos_949.variants.sidon",
+"rel_path": "FormalConjectures/ErdosProblems/949.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 141576,
+"full_name": "Erdos963.erdos_963.variants.greedy",
+"lean_name": "Erdos963.erdos_963.variants.greedy",
+"rel_path": "FormalConjectures/ErdosProblems/963.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 141873,
+"full_name": "Green24.variants.upper_trivial",
+"lean_name": "Green24.variants.upper_trivial",
+"rel_path": "FormalConjectures/GreensOpenProblems/24.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 142034,
+"full_name": "Green40.green_40.f_tilde_le_f",
+"lean_name": "Green40.green_40.f_tilde_le_f",
+"rel_path": "FormalConjectures/GreensOpenProblems/40.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 142141,
+"full_name": "Green66.green_66.variants.trivial_bound",
+"lean_name": "Green66.green_66.variants.trivial_bound",
+"rel_path": "FormalConjectures/GreensOpenProblems/66.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 142490,
+"full_name": "Mathoverflow75792.complexity_five_pow",
+"lean_name": "Mathoverflow75792.complexity_five_pow",
+"rel_path": "FormalConjectures/Mathoverflow/75792.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 142588,
+"full_name": "OeisA100475.conjecture_with_zero",
+"lean_name": "OeisA100475.conjecture_with_zero",
+"rel_path": "FormalConjectures/OEIS/100475.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 142668,
+"full_name": "OeisA103425.conjecture.variants.nonconstant",
+"lean_name": "OeisA103425.conjecture.variants.nonconstant",
+"rel_path": "FormalConjectures/OEIS/103425.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 142669,
+"full_name": "OeisA103425.conjecture.variants.nonconstant_distinct_coeffs",
+"lean_name": "OeisA103425.conjecture.variants.nonconstant_distinct_coeffs",
+"rel_path": "FormalConjectures/OEIS/103425.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Quot.sound"
+]
+},
+{
+"decl_id": 142838,
+"full_name": "OeisA108569.conjecture",
+"lean_name": "OeisA108569.conjecture",
+"rel_path": "FormalConjectures/OEIS/108569.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 143000,
+"full_name": "OeisA113019.conjecture",
+"lean_name": "OeisA113019.conjecture",
+"rel_path": "FormalConjectures/OEIS/113019.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 143103,
+"full_name": "OeisA1146.divisibility_fact",
+"lean_name": "OeisA1146.divisibility_fact",
+"rel_path": "FormalConjectures/OEIS/1146.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 143597,
+"full_name": "OeisA190363.conjecture",
+"lean_name": "OeisA190363.conjecture",
+"rel_path": "FormalConjectures/OEIS/190363.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 143627,
+"full_name": "OeisA193279.conjecture",
+"lean_name": "OeisA193279.conjecture",
+"rel_path": "FormalConjectures/OEIS/193279.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 144322,
+"full_name": "OeisA238281.conjecture_2",
+"lean_name": "OeisA238281.conjecture_2",
+"rel_path": "FormalConjectures/OEIS/238281.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 144380,
+"full_name": "OeisA241898.conjecture_1",
+"lean_name": "OeisA241898.conjecture_1",
+"rel_path": "FormalConjectures/OEIS/241898.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 145006,
+"full_name": "OeisA34693.exists_k_best_possible",
+"lean_name": "OeisA34693.exists_k_best_possible",
+"rel_path": "FormalConjectures/OEIS/34693.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 145056,
+"full_name": "OeisA358684.oeis_358684_conjecture_0",
+"lean_name": "OeisA358684.oeis_358684_conjecture_0",
+"rel_path": "FormalConjectures/OEIS/358684.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 146093,
+"full_name": "OpenQuantumProblem13.mutuallyUnbiasedBases_dim2",
+"lean_name": "OpenQuantumProblem13.mutuallyUnbiasedBases_dim2",
+"rel_path": "FormalConjectures/OpenQuantumProblems/13.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 146211,
+"full_name": "OpenQuantumProblem35.ame_2_exists",
+"lean_name": "OpenQuantumProblem35.ame_2_exists",
+"rel_path": "FormalConjectures/OpenQuantumProblems/35.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 146212,
+"full_name": "OpenQuantumProblem35.ame_3_exists",
+"lean_name": "OpenQuantumProblem35.ame_3_exists",
+"rel_path": "FormalConjectures/OpenQuantumProblems/35.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 146215,
+"full_name": "OpenQuantumProblem35.ame_2_2_exists",
+"lean_name": "OpenQuantumProblem35.ame_2_2_exists",
+"rel_path": "FormalConjectures/OpenQuantumProblems/35.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 146216,
+"full_name": "OpenQuantumProblem35.ame_3_2_exists",
+"lean_name": "OpenQuantumProblem35.ame_3_2_exists",
+"rel_path": "FormalConjectures/OpenQuantumProblems/35.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 146499,
+"full_name": "EquationalTheories_677_255.Equation255_not_implies_Equation677",
+"lean_name": "EquationalTheories_677_255.Equation255_not_implies_Equation677",
+"rel_path": "FormalConjectures/Other/EquationalTheories_677_255.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 146501,
+"full_name": "EquationalTheories_677_255.Finite.Equation255_not_implies_Equation677",
+"lean_name": "EquationalTheories_677_255.Finite.Equation255_not_implies_Equation677",
+"rel_path": "FormalConjectures/Other/EquationalTheories_677_255.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 146505,
+"full_name": "Gerstenhaber.exists_finrank_adjoin_quadruple_gt",
+"lean_name": "Gerstenhaber.exists_finrank_adjoin_quadruple_gt",
+"rel_path": "FormalConjectures/Other/GerstenhaberThreeMatrices.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 146573,
+"full_name": "BollobasEldridgeCatlinConjecture.bollobas_eldridge_catlin_conjecture.variants.edgeless",
+"lean_name": "BollobasEldridgeCatlinConjecture.bollobas_eldridge_catlin_conjecture.variants.edgeless",
+"rel_path": "FormalConjectures/Paper/BollobasEldridgeCatlinConjecture.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 146668,
+"full_name": "DeGiorgi.DeGiorgi_one",
+"lean_name": "DeGiorgi.DeGiorgi_one",
+"rel_path": "FormalConjectures/Paper/DeGiorgi.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 146691,
+"full_name": "SimpleGraph.F",
+"lean_name": "SimpleGraph.F",
+"rel_path": "FormalConjectures/Paper/DegreeSequencesTriangleFree.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 146905,
+"full_name": "OneTwoThreeConjecture.one_two_three_conjecture.variants.isolated_edge_necessary",
+"lean_name": "OneTwoThreeConjecture.one_two_three_conjecture.variants.isolated_edge_necessary",
+"rel_path": "FormalConjectures/Paper/OneTwoThreeConjecture.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 146906,
+"full_name": "OneTwoThreeConjecture.one_two_three_conjecture.variants.two_weights_insufficient",
+"lean_name": "OneTwoThreeConjecture.one_two_three_conjecture.variants.two_weights_insufficient",
+"rel_path": "FormalConjectures/Paper/OneTwoThreeConjecture.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 147202,
+"full_name": "ArtinPrimitiveRootsConjecture.artin_primitive_roots.variants.part_ii_square_or_minus_one",
+"lean_name": "ArtinPrimitiveRootsConjecture.artin_primitive_roots.variants.part_ii_square_or_minus_one",
+"rel_path": "FormalConjectures/Wikipedia/ArtinPrimitiveRootsConjecture.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 147247,
+"full_name": "Bloch.univalentBlochConstant_upper_bound",
+"lean_name": "Bloch.univalentBlochConstant_upper_bound",
+"rel_path": "FormalConjectures/Wikipedia/Bloch.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 147599,
+"full_name": "EulerSumOfPowers.eulers_sum_of_powers_conjecture.false_for_k4",
+"lean_name": "EulerSumOfPowers.eulers_sum_of_powers_conjecture.false_for_k4",
+"rel_path": "FormalConjectures/Wikipedia/EulerSumOfPowers.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 147600,
+"full_name": "EulerSumOfPowers.eulers_sum_of_powers_conjecture.false_for_k5",
+"lean_name": "EulerSumOfPowers.eulers_sum_of_powers_conjecture.false_for_k5",
+"rel_path": "FormalConjectures/Wikipedia/EulerSumOfPowers.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 147748,
+"full_name": "InvariantSubspaceProblem.Invariant_subspace_problem_finite_dimensional",
+"lean_name": "InvariantSubspaceProblem.Invariant_subspace_problem_finite_dimensional",
+"rel_path": "FormalConjectures/Wikipedia/InvariantSubspaceProblem.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 147750,
+"full_name": "InvariantSubspaceProblem.Invariant_subspace_problem_non_separable",
+"lean_name": "InvariantSubspaceProblem.Invariant_subspace_problem_non_separable",
+"rel_path": "FormalConjectures/Wikipedia/InvariantSubspaceProblem.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 147777,
+"full_name": "JacobianConjecture.jacobian_conjecture",
+"lean_name": "JacobianConjecture.jacobian_conjecture",
+"rel_path": "FormalConjectures/Wikipedia/JacobianConjecture.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 147847,
+"full_name": "Koethe.KotherConjecture.variants.general_matrix_of_KotheConjecture",
+"lean_name": "Koethe.KotherConjecture.variants.general_matrix_of_KotheConjecture",
+"rel_path": "FormalConjectures/Wikipedia/Koethe.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 147848,
+"full_name": "Koethe.KotherConjecture.variants.KotheConjecture_of_le_KotherRadical",
+"lean_name": "Koethe.KotherConjecture.variants.KotheConjecture_of_le_KotherRadical",
+"rel_path": "FormalConjectures/Wikipedia/Koethe.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 147849,
+"full_name": "Koethe.KotherConjecture.variants.le_KotherRadical_of_KotheConjecture",
+"lean_name": "Koethe.KotherConjecture.variants.le_KotherRadical_of_KotheConjecture",
+"rel_path": "FormalConjectures/Wikipedia/Koethe.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 147850,
+"full_name": "Koethe.KotherConjecture.variants.general_matrix_of_le_KotherRadical",
+"lean_name": "Koethe.KotherConjecture.variants.general_matrix_of_le_KotherRadical",
+"rel_path": "FormalConjectures/Wikipedia/Koethe.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 147855,
+"full_name": "Koethe.KotherConjecture.variants.general_matrix_of_two_by_two_matrix",
+"lean_name": "Koethe.KotherConjecture.variants.general_matrix_of_two_by_two_matrix",
+"rel_path": "FormalConjectures/Wikipedia/Koethe.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 147856,
+"full_name": "Koethe.KotherConjecture.variants.general_matrix_of_matrixOver_KotherRadical",
+"lean_name": "Koethe.KotherConjecture.variants.general_matrix_of_matrixOver_KotherRadical",
+"rel_path": "FormalConjectures/Wikipedia/Koethe.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 147857,
+"full_name": "Koethe.KotherConjecture.variants.matrixOver_KotherRadical_of_general_matrix",
+"lean_name": "Koethe.KotherConjecture.variants.matrixOver_KotherRadical_of_general_matrix",
+"rel_path": "FormalConjectures/Wikipedia/Koethe.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 148266,
+"full_name": "RefactorableNumber.zelinsky_refactorable_progression_conjecture",
+"lean_name": "RefactorableNumber.zelinsky_refactorable_progression_conjecture",
+"rel_path": "FormalConjectures/Wikipedia/RefactorableNumber.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 148362,
+"full_name": "SidorenkoConjecture.sidorenko_K2",
+"lean_name": "SidorenkoConjecture.sidorenko_K2",
+"rel_path": "FormalConjectures/Wikipedia/SidorenkoConjecture.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 148367,
+"full_name": "SidorenkoConjecture.sidorenko_K22",
+"lean_name": "SidorenkoConjecture.sidorenko_K22",
+"rel_path": "FormalConjectures/Wikipedia/SidorenkoConjecture.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 148371,
+"full_name": "SidorenkoConjecture.sidorenko_tree_subsingleton",
+"lean_name": "SidorenkoConjecture.sidorenko_tree_subsingleton",
+"rel_path": "FormalConjectures/Wikipedia/SidorenkoConjecture.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 148378,
+"full_name": "SidorenkoConjecture.sidorenko_conjecture.variants.star",
+"lean_name": "SidorenkoConjecture.sidorenko_conjecture.variants.star",
+"rel_path": "FormalConjectures/Wikipedia/SidorenkoConjecture.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 148379,
+"full_name": "SidorenkoConjecture.sidorenko_conjecture.variants.non_bipartite_necessary",
+"lean_name": "SidorenkoConjecture.sidorenko_conjecture.variants.non_bipartite_necessary",
+"rel_path": "FormalConjectures/Wikipedia/SidorenkoConjecture.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 148385,
+"full_name": "SierpinskiNumber.selfridge_78557",
+"lean_name": "SierpinskiNumber.selfridge_78557",
+"rel_path": "FormalConjectures/Wikipedia/SierpinskiNumber.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 148473,
+"full_name": "SteinerSystems.steiner_system_5_6_12",
+"lean_name": "SteinerSystems.steiner_system_5_6_12",
+"rel_path": "FormalConjectures/Wikipedia/SteinerSystem.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "tainted",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound",
+"_private.FormalConjectures.Wikipedia.SteinerSystem.0.SteinerSystems.steiner_system_5_6_12._native.native_decide.ax_1_1",
+"_private.FormalConjectures.Wikipedia.SteinerSystem.0.SteinerSystems.steiner_system_5_6_12._native.native_decide.ax_1_2"
+]
+},
+{
+"decl_id": 148490,
+"full_name": "SumOfThreeCubes.isSumOfThreeCubesRat_any",
+"lean_name": "SumOfThreeCubes.isSumOfThreeCubesRat_any",
+"rel_path": "FormalConjectures/Wikipedia/SumOfThreeCubes.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 148574,
+"full_name": "UnionClosed.union_closed.variants.univ_card_two",
+"lean_name": "UnionClosed.union_closed.variants.univ_card_two",
+"rel_path": "FormalConjectures/Wikipedia/UnionClosed.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 148575,
+"full_name": "UnionClosed.union_closed.variants.singleton_mem",
+"lean_name": "UnionClosed.union_closed.variants.singleton_mem",
+"rel_path": "FormalConjectures/Wikipedia/UnionClosed.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 148576,
+"full_name": "UnionClosed.union_closed.variants.sharpness",
+"lean_name": "UnionClosed.union_closed.variants.sharpness",
+"rel_path": "FormalConjectures/Wikipedia/UnionClosed.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 148589,
+"full_name": "VizingConjecture.vizing_conjecture.variants.dominationNumber_eq_one",
+"lean_name": "VizingConjecture.vizing_conjecture.variants.dominationNumber_eq_one",
+"rel_path": "FormalConjectures/Wikipedia/VizingConjecture.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 148657,
+"full_name": "WrittenOnTheWallII.GraphConjecture103.conjecture103",
+"lean_name": "WrittenOnTheWallII.GraphConjecture103.conjecture103",
+"rel_path": "FormalConjectures/WrittenOnTheWallII/GraphConjecture103.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "tainted",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture103.0.WrittenOnTheWallII.GraphConjecture103.wowii103Counterexample_bipartiteSize._native.decide.ax_1_1",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture103.0.WrittenOnTheWallII.GraphConjecture103.wowii103Counterexample_indepNum._native.decide.ax_1_1"
+]
+},
+{
+"decl_id": 148661,
+"full_name": "WrittenOnTheWallII.GraphConjecture141.conjecture141",
+"lean_name": "WrittenOnTheWallII.GraphConjecture141.conjecture141",
+"rel_path": "FormalConjectures/WrittenOnTheWallII/GraphConjecture141.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 148663,
+"full_name": "WrittenOnTheWallII.GraphConjecture143.conjecture143",
+"lean_name": "WrittenOnTheWallII.GraphConjecture143.conjecture143",
+"rel_path": "FormalConjectures/WrittenOnTheWallII/GraphConjecture143.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 148715,
+"full_name": "WrittenOnTheWallII.GraphConjecture322.conjecture322",
+"lean_name": "WrittenOnTheWallII.GraphConjecture322.conjecture322",
+"rel_path": "FormalConjectures/WrittenOnTheWallII/GraphConjecture322.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 148726,
+"full_name": "WrittenOnTheWallII.GraphConjecture36.conjecture36",
+"lean_name": "WrittenOnTheWallII.GraphConjecture36.conjecture36",
+"rel_path": "FormalConjectures/WrittenOnTheWallII/GraphConjecture36.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "tainted",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_connected._native.decide.ax_1_1",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_dp._native.decide.ax_1_1",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_dp._native.native_decide.ax_1_10",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_dp._native.native_decide.ax_1_100",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_dp._native.native_decide.ax_1_101",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_dp._native.native_decide.ax_1_102",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_dp._native.native_decide.ax_1_103",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_dp._native.native_decide.ax_1_104",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_dp._native.native_decide.ax_1_11",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_dp._native.native_decide.ax_1_12",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_dp._native.native_decide.ax_1_13",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_dp._native.native_decide.ax_1_14",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_dp._native.native_decide.ax_1_15",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_dp._native.native_decide.ax_1_16",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_dp._native.native_decide.ax_1_17",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_dp._native.native_decide.ax_1_18",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_dp._native.native_decide.ax_1_19",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_dp._native.native_decide.ax_1_20",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_dp._native.native_decide.ax_1_21",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_dp._native.native_decide.ax_1_22",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_dp._native.native_decide.ax_1_23",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_dp._native.native_decide.ax_1_24",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_dp._native.native_decide.ax_1_25",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_dp._native.native_decide.ax_1_26",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_dp._native.native_decide.ax_1_27",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_dp._native.native_decide.ax_1_28",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_dp._native.native_decide.ax_1_29",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_dp._native.native_decide.ax_1_30",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_dp._native.native_decide.ax_1_31",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_dp._native.native_decide.ax_1_32",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_dp._native.native_decide.ax_1_33",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_dp._native.native_decide.ax_1_34",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_dp._native.native_decide.ax_1_35",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_dp._native.native_decide.ax_1_36",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_dp._native.native_decide.ax_1_37",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_dp._native.native_decide.ax_1_38",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_dp._native.native_decide.ax_1_39",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_dp._native.native_decide.ax_1_40",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_dp._native.native_decide.ax_1_41",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_dp._native.native_decide.ax_1_42",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_dp._native.native_decide.ax_1_43",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_dp._native.native_decide.ax_1_44",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_dp._native.native_decide.ax_1_45",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_dp._native.native_decide.ax_1_46",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_dp._native.native_decide.ax_1_47",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_dp._native.native_decide.ax_1_48",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_dp._native.native_decide.ax_1_49",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_dp._native.native_decide.ax_1_5",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_dp._native.native_decide.ax_1_50",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_dp._native.native_decide.ax_1_51",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_dp._native.native_decide.ax_1_52",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_dp._native.native_decide.ax_1_53",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_dp._native.native_decide.ax_1_54",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_dp._native.native_decide.ax_1_55",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_dp._native.native_decide.ax_1_56",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_dp._native.native_decide.ax_1_57",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_dp._native.native_decide.ax_1_58",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_dp._native.native_decide.ax_1_59",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_dp._native.native_decide.ax_1_6",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_dp._native.native_decide.ax_1_60",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_dp._native.native_decide.ax_1_61",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_dp._native.native_decide.ax_1_62",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_dp._native.native_decide.ax_1_63",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_dp._native.native_decide.ax_1_64",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_dp._native.native_decide.ax_1_65",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_dp._native.native_decide.ax_1_66",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_dp._native.native_decide.ax_1_67",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_dp._native.native_decide.ax_1_68",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_dp._native.native_decide.ax_1_69",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_dp._native.native_decide.ax_1_7",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_dp._native.native_decide.ax_1_70",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_dp._native.native_decide.ax_1_71",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_dp._native.native_decide.ax_1_72",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_dp._native.native_decide.ax_1_73",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_dp._native.native_decide.ax_1_74",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_dp._native.native_decide.ax_1_75",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_dp._native.native_decide.ax_1_76",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_dp._native.native_decide.ax_1_77",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_dp._native.native_decide.ax_1_78",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_dp._native.native_decide.ax_1_79",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_dp._native.native_decide.ax_1_8",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_dp._native.native_decide.ax_1_80",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_dp._native.native_decide.ax_1_81",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_dp._native.native_decide.ax_1_82",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_dp._native.native_decide.ax_1_83",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_dp._native.native_decide.ax_1_84",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_dp._native.native_decide.ax_1_85",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_dp._native.native_decide.ax_1_86",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_dp._native.native_decide.ax_1_87",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_dp._native.native_decide.ax_1_88",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_dp._native.native_decide.ax_1_89",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_dp._native.native_decide.ax_1_9",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_dp._native.native_decide.ax_1_90",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_dp._native.native_decide.ax_1_91",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_dp._native.native_decide.ax_1_92",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_dp._native.native_decide.ax_1_93",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_dp._native.native_decide.ax_1_94",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_dp._native.native_decide.ax_1_95",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_dp._native.native_decide.ax_1_96",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_dp._native.native_decide.ax_1_97",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_dp._native.native_decide.ax_1_98",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_dp._native.native_decide.ax_1_99",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_no_inducedPath6._native.native_decide.ax_1_1",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_path._native.native_decide.ax_1_1",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_path._native.native_decide.ax_1_10",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_path._native.native_decide.ax_1_11",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_path._native.native_decide.ax_1_12",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_path._native.native_decide.ax_1_13",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_path._native.native_decide.ax_1_14",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_path._native.native_decide.ax_1_15",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_path._native.native_decide.ax_1_16",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_path._native.native_decide.ax_1_17",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_path._native.native_decide.ax_1_18",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_path._native.native_decide.ax_1_19",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_path._native.native_decide.ax_1_2",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_path._native.native_decide.ax_1_20",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_path._native.native_decide.ax_1_21",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_path._native.native_decide.ax_1_22",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_path._native.native_decide.ax_1_23",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_path._native.native_decide.ax_1_24",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_path._native.native_decide.ax_1_25",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_path._native.native_decide.ax_1_3",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_path._native.native_decide.ax_1_4",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_path._native.native_decide.ax_1_5",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_path._native.native_decide.ax_1_6",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_path._native.native_decide.ax_1_7",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_path._native.native_decide.ax_1_8",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_path._native.native_decide.ax_1_9",
+"_private.FormalConjectures.WrittenOnTheWallII.GraphConjecture36.0.WrittenOnTheWallII.GraphConjecture36.wowii36Counterexample_radius._native.decide.ax_1_1"
+]
+},
+{
+"decl_id": 148753,
+"full_name": "WrittenOnTheWallII.GraphConjecture65.conjecture65",
+"lean_name": "WrittenOnTheWallII.GraphConjecture65.conjecture65",
+"rel_path": "FormalConjectures/WrittenOnTheWallII/GraphConjecture65.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 150616,
+"full_name": "a_question",
+"lean_name": "a_question",
+"rel_path": "FormalConjecturesTest/Util/Attributes/Basic.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": []
+},
+{
+"decl_id": 150687,
+"full_name": "CategoryLinter.test_duplicate_category",
+"lean_name": "CategoryLinter.test_duplicate_category",
+"rel_path": "FormalConjecturesTest/Util/Linters/CategoryLinter.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": []
+},
+{
+"decl_id": 150782,
+"full_name": "CategoryDocstringLinter.flagged_solved_missing_docstring",
+"lean_name": "CategoryDocstringLinter.flagged_solved_missing_docstring",
+"rel_path": "FormalConjecturesUtil/Linters/CategoryDocstringLinterTest.lean",
+"proof_status": "clean_source_proof",
+"taint_reason": "",
+"gt": "clean",
+"axioms": []
+},
+{
+"decl_id": 136216,
+"full_name": "Arxiv..isGenericRank_of_gt_critical",
+"lean_name": "Arxiv.\u00ab0805.3777\u00bb.isGenericRank_of_gt_critical",
+"rel_path": "FormalConjectures/Arxiv/0805.3777/TensorRank.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 136217,
+"full_name": "Arxiv..isGenericRank_three_even",
+"lean_name": "Arxiv.\u00ab0805.3777\u00bb.isGenericRank_three_even",
+"rel_path": "FormalConjectures/Arxiv/0805.3777/TensorRank.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 136218,
+"full_name": "Arxiv..isGenericRank_three_odd",
+"lean_name": "Arxiv.\u00ab0805.3777\u00bb.isGenericRank_three_odd",
+"rel_path": "FormalConjectures/Arxiv/0805.3777/TensorRank.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 136219,
+"full_name": "Arxiv..isGenericRank_four",
+"lean_name": "Arxiv.\u00ab0805.3777\u00bb.isGenericRank_four",
+"rel_path": "FormalConjectures/Arxiv/0805.3777/TensorRank.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 136222,
+"full_name": "Arxiv..isGenericRank_of_eq_critical",
+"lean_name": "Arxiv.\u00ab0805.3777\u00bb.isGenericRank_of_eq_critical",
+"rel_path": "FormalConjectures/Arxiv/0805.3777/TensorRank.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 136224,
+"full_name": "Arxiv..isMaxRank_two",
+"lean_name": "Arxiv.\u00ab0805.3777\u00bb.isMaxRank_two",
+"rel_path": "FormalConjectures/Arxiv/0805.3777/TensorRank.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 136225,
+"full_name": "Arxiv..cprank_le_of_three_slices",
+"lean_name": "Arxiv.\u00ab0805.3777\u00bb.cprank_le_of_three_slices",
+"rel_path": "FormalConjectures/Arxiv/0805.3777/TensorRank.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 136226,
+"full_name": "Arxiv..isMaxRank_three",
+"lean_name": "Arxiv.\u00ab0805.3777\u00bb.isMaxRank_three",
+"rel_path": "FormalConjectures/Arxiv/0805.3777/TensorRank.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 136227,
+"full_name": "Arxiv..isMaxRank_of_le_min",
+"lean_name": "Arxiv.\u00ab0805.3777\u00bb.isMaxRank_of_le_min",
+"rel_path": "FormalConjectures/Arxiv/0805.3777/TensorRank.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 136228,
+"full_name": "Arxiv..isMaxRank_three_three_five_bounds",
+"lean_name": "Arxiv.\u00ab0805.3777\u00bb.isMaxRank_three_three_five_bounds",
+"rel_path": "FormalConjectures/Arxiv/0805.3777/TensorRank.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 136231,
+"full_name": "Arxiv..isMaxRank_le_two_mul_isGenericRank",
+"lean_name": "Arxiv.\u00ab0805.3777\u00bb.isMaxRank_le_two_mul_isGenericRank",
+"rel_path": "FormalConjectures/Arxiv/0805.3777/TensorRank.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 136232,
+"full_name": "Arxiv..cprank_le_of_square_slices",
+"lean_name": "Arxiv.\u00ab0805.3777\u00bb.cprank_le_of_square_slices",
+"rel_path": "FormalConjectures/Arxiv/0805.3777/TensorRank.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 136233,
+"full_name": "Arxiv..isMaxRank_cube_bounds",
+"lean_name": "Arxiv.\u00ab0805.3777\u00bb.isMaxRank_cube_bounds",
+"rel_path": "FormalConjectures/Arxiv/0805.3777/TensorRank.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "transitive:direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 136341,
+"full_name": "Arxiv..maximalLength_le_isBigO",
+"lean_name": "Arxiv.\u00ab1609.08688\u00bb.maximalLength_le_isBigO",
+"rel_path": "FormalConjectures/Arxiv/1609.08688/sIncreasingrTuples.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 136348,
+"full_name": "Arxiv..maximalLength_pow",
+"lean_name": "Arxiv.\u00ab1609.08688\u00bb.maximalLength_pow",
+"rel_path": "FormalConjectures/Arxiv/1609.08688/sIncreasingrTuples.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 136349,
+"full_name": "Arxiv..maximalLength_pow_eventually",
+"lean_name": "Arxiv.\u00ab1609.08688\u00bb.maximalLength_pow_eventually",
+"rel_path": "FormalConjectures/Arxiv/1609.08688/sIncreasingrTuples.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 136527,
+"full_name": "Arxiv..conjecture_1.variants.rank_3_3",
+"lean_name": "Arxiv.\u00ab2605.12342\u00bb.conjecture_1.variants.rank_3_3",
+"rel_path": "FormalConjectures/Arxiv/2605.12342/Conjecture1.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 136528,
+"full_name": "Arxiv..conjecture_1.variants.rank_4_3",
+"lean_name": "Arxiv.\u00ab2605.12342\u00bb.conjecture_1.variants.rank_4_3",
+"rel_path": "FormalConjectures/Arxiv/2605.12342/Conjecture1.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 136529,
+"full_name": "Arxiv..conjecture_1.variants.rank_4_4",
+"lean_name": "Arxiv.\u00ab2605.12342\u00bb.conjecture_1.variants.rank_4_4",
+"rel_path": "FormalConjectures/Arxiv/2605.12342/Conjecture1.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 136539,
+"full_name": "Arxiv..bondy_conjecture.variants.one",
+"lean_name": "Arxiv.\u00ab2606.03696\u00bb.bondy_conjecture.variants.one",
+"rel_path": "FormalConjectures/Arxiv/2606.03696/BondyLongestCycles.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 136540,
+"full_name": "Arxiv..bondy_conjecture.variants.two",
+"lean_name": "Arxiv.\u00ab2606.03696\u00bb.bondy_conjecture.variants.two",
+"rel_path": "FormalConjectures/Arxiv/2606.03696/BondyLongestCycles.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 136541,
+"full_name": "Arxiv..bondy_conjecture.variants.three",
+"lean_name": "Arxiv.\u00ab2606.03696\u00bb.bondy_conjecture.variants.three",
+"rel_path": "FormalConjectures/Arxiv/2606.03696/BondyLongestCycles.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 136542,
+"full_name": "Arxiv..bondy_conjecture.variants.large_explicit",
+"lean_name": "Arxiv.\u00ab2606.03696\u00bb.bondy_conjecture.variants.large_explicit",
+"rel_path": "FormalConjectures/Arxiv/2606.03696/BondyLongestCycles.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 136543,
+"full_name": "Arxiv..bondy_conjecture.variants.large",
+"lean_name": "Arxiv.\u00ab2606.03696\u00bb.bondy_conjecture.variants.large",
+"rel_path": "FormalConjectures/Arxiv/2606.03696/BondyLongestCycles.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "transitive:direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 136607,
+"full_name": "Arxiv..maxwell_conjecture.counterexample_morse",
+"lean_name": "Arxiv.\u00ab2607.27197\u00bb.maxwell_conjecture.counterexample_morse",
+"rel_path": "FormalConjectures/Arxiv/2607.27197/MaxwellConjecture.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 136608,
+"full_name": "Arxiv..maxwell_conjecture",
+"lean_name": "Arxiv.\u00ab2607.27197\u00bb.maxwell_conjecture",
+"rel_path": "FormalConjectures/Arxiv/2607.27197/MaxwellConjecture.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "transitive:direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 136613,
+"full_name": "Arxiv..maxwell_conjecture.counterexample",
+"lean_name": "Arxiv.\u00ab2607.27197\u00bb.maxwell_conjecture.counterexample",
+"rel_path": "FormalConjectures/Arxiv/2607.27197/MaxwellConjecture.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 136615,
+"full_name": "Arxiv..maxwell_conjecture.phiZero_critical_points",
+"lean_name": "Arxiv.\u00ab2607.27197\u00bb.maxwell_conjecture.phiZero_critical_points",
+"rel_path": "FormalConjectures/Arxiv/2607.27197/MaxwellConjecture.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 136616,
+"full_name": "Arxiv..maxwell_conjecture.iterated",
+"lean_name": "Arxiv.\u00ab2607.27197\u00bb.maxwell_conjecture.iterated",
+"rel_path": "FormalConjectures/Arxiv/2607.27197/MaxwellConjecture.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 136681,
+"full_name": "Bugeaud32.adamczewski_faverjon",
+"lean_name": "Bugeaud32.adamczewski_faverjon",
+"rel_path": "FormalConjectures/Books/BugeaudDistributionModuloOne/Problem10_32.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 136682,
+"full_name": "Bugeaud32.problem_10_32.variants.strong",
+"lean_name": "Bugeaud32.problem_10_32.variants.strong",
+"rel_path": "FormalConjectures/Books/BugeaudDistributionModuloOne/Problem10_32.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "transitive:direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 136683,
+"full_name": "Bugeaud32.problem_10_32",
+"lean_name": "Bugeaud32.problem_10_32",
+"rel_path": "FormalConjectures/Books/BugeaudDistributionModuloOne/Problem10_32.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "transitive:transitive:direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 136693,
+"full_name": "Bugeaud06.pollington_de_mathan",
+"lean_name": "Bugeaud06.pollington_de_mathan",
+"rel_path": "FormalConjectures/Books/BugeaudDistributionModuloOne/Problem10_6.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 136694,
+"full_name": "Bugeaud06.furstenberg_two_three",
+"lean_name": "Bugeaud06.furstenberg_two_three",
+"rel_path": "FormalConjectures/Books/BugeaudDistributionModuloOne/Problem10_6.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 136695,
+"full_name": "Bugeaud06.boshernitzan",
+"lean_name": "Bugeaud06.boshernitzan",
+"rel_path": "FormalConjectures/Books/BugeaudDistributionModuloOne/Problem10_6.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 136708,
+"full_name": "Bugeaud06.problem_10_6_variant_2",
+"lean_name": "Bugeaud06.problem_10_6_variant_2",
+"rel_path": "FormalConjectures/Books/BugeaudDistributionModuloOne/Problem10_6.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "transitive:direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 136743,
+"full_name": "Erdos1.erdos_1.variants.real",
+"lean_name": "Erdos1.erdos_1.variants.real",
+"rel_path": "FormalConjectures/ErdosProblems/1.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "transitive:direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 136747,
+"full_name": "Erdos1.erdos_1.variants.least_N_9",
+"lean_name": "Erdos1.erdos_1.variants.least_N_9",
+"rel_path": "FormalConjectures/ErdosProblems/1.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 136765,
+"full_name": "Erdos1000.erdos_1000",
+"lean_name": "Erdos1000.erdos_1000",
+"rel_path": "FormalConjectures/ErdosProblems/1000.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 136767,
+"full_name": "Erdos1000.erdos_1000.variants.liminf_eq_zero",
+"lean_name": "Erdos1000.erdos_1000.variants.liminf_eq_zero",
+"rel_path": "FormalConjectures/ErdosProblems/1000.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 136768,
+"full_name": "Erdos1000.erdos_1000.variants.not_tendsto_zero",
+"lean_name": "Erdos1000.erdos_1000.variants.not_tendsto_zero",
+"rel_path": "FormalConjectures/ErdosProblems/1000.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 136769,
+"full_name": "Erdos1000.erdos_1000.variants.limsup_eq_one",
+"lean_name": "Erdos1000.erdos_1000.variants.limsup_eq_one",
+"rel_path": "FormalConjectures/ErdosProblems/1000.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 137039,
+"full_name": "Erdos1062.erdos_1062.variants.lebensold_bounds",
+"lean_name": "Erdos1062.erdos_1062.variants.lebensold_bounds",
+"rel_path": "FormalConjectures/ErdosProblems/1062.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 137049,
+"full_name": "Erdos1064.erdos_1064",
+"lean_name": "Erdos1064.erdos_1064",
+"rel_path": "FormalConjectures/ErdosProblems/1064.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 137051,
+"full_name": "Erdos1064.erdos_1064.variants.general_function",
+"lean_name": "Erdos1064.erdos_1064.variants.general_function",
+"rel_path": "FormalConjectures/ErdosProblems/1064.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 137190,
+"full_name": "Erdos1098.erdos_1098",
+"lean_name": "Erdos1098.erdos_1098",
+"rel_path": "FormalConjectures/ErdosProblems/1098.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 137191,
+"full_name": "Erdos1098.erdos_1098.variants.center_finiteIndex",
+"lean_name": "Erdos1098.erdos_1098.variants.center_finiteIndex",
+"rel_path": "FormalConjectures/ErdosProblems/1098.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 137303,
+"full_name": "Erdos1128.erdos_1128.prikryMills",
+"lean_name": "Erdos1128.erdos_1128.prikryMills",
+"rel_path": "FormalConjectures/ErdosProblems/1128.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 137304,
+"full_name": "Erdos1128.erdos_1128",
+"lean_name": "Erdos1128.erdos_1128",
+"rel_path": "FormalConjectures/ErdosProblems/1128.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "transitive:direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 137305,
+"full_name": "Erdos1128.erdos_1128.variants.prikryMills_explicit",
+"lean_name": "Erdos1128.erdos_1128.variants.prikryMills_explicit",
+"rel_path": "FormalConjectures/ErdosProblems/1128.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 137631,
+"full_name": "Erdos1193.erdos_1193.variants.sumRep_univ",
+"lean_name": "Erdos1193.erdos_1193.variants.sumRep_univ",
+"rel_path": "FormalConjectures/ErdosProblems/1193.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 137712,
+"full_name": "Erdos1209.erdos_1209.parts.iii.a",
+"lean_name": "Erdos1209.erdos_1209.parts.iii.a",
+"rel_path": "FormalConjectures/ErdosProblems/1209.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx"
+]
+},
+{
+"decl_id": 137784,
+"full_name": "Erdos123.erdos_123.variants.erdos_lewin_3_5_7",
+"lean_name": "Erdos123.erdos_123.variants.erdos_lewin_3_5_7",
+"rel_path": "FormalConjectures/ErdosProblems/123.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 137821,
+"full_name": "Erdos131.erdos_131.variants.pham_zakharov",
+"lean_name": "Erdos131.erdos_131.variants.pham_zakharov",
+"rel_path": "FormalConjectures/ErdosProblems/131.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 137822,
+"full_name": "Erdos131.erdos_131.variants.elrss",
+"lean_name": "Erdos131.erdos_131.variants.elrss",
+"rel_path": "FormalConjectures/ErdosProblems/131.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 137823,
+"full_name": "Erdos131.erdos_131",
+"lean_name": "Erdos131.erdos_131",
+"rel_path": "FormalConjectures/ErdosProblems/131.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "transitive:direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 137935,
+"full_name": "Erdos158.erdos_158.variants.isSidon'",
+"lean_name": "Erdos158.erdos_158.variants.isSidon'",
+"rel_path": "FormalConjectures/ErdosProblems/158.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 137936,
+"full_name": "Erdos158.erdos_158.variants.isSidon",
+"lean_name": "Erdos158.erdos_158.variants.isSidon",
+"rel_path": "FormalConjectures/ErdosProblems/158.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "transitive:direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 138114,
+"full_name": "Erdos198.baumgartner_strong",
+"lean_name": "Erdos198.baumgartner_strong",
+"rel_path": "FormalConjectures/ErdosProblems/198.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 138115,
+"full_name": "Erdos198.baumgartner_headline",
+"lean_name": "Erdos198.baumgartner_headline",
+"rel_path": "FormalConjectures/ErdosProblems/198.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "transitive:direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 138117,
+"full_name": "Erdos198.erdos_198.variants.concrete",
+"lean_name": "Erdos198.erdos_198.variants.concrete",
+"rel_path": "FormalConjectures/ErdosProblems/198.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 138158,
+"full_name": "Erdos210.erdos_210.parts.i",
+"lean_name": "Erdos210.erdos_210.parts.i",
+"rel_path": "FormalConjectures/ErdosProblems/210.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 138159,
+"full_name": "Erdos210.erdos_210.lower_bound",
+"lean_name": "Erdos210.erdos_210.lower_bound",
+"rel_path": "FormalConjectures/ErdosProblems/210.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 138160,
+"full_name": "Erdos210.erdos_210.variants.csima_sawyer",
+"lean_name": "Erdos210.erdos_210.variants.csima_sawyer",
+"rel_path": "FormalConjectures/ErdosProblems/210.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 138161,
+"full_name": "Erdos210.erdos_210.variants.green_tao",
+"lean_name": "Erdos210.erdos_210.variants.green_tao",
+"rel_path": "FormalConjectures/ErdosProblems/210.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 138162,
+"full_name": "Erdos210.erdos_210.variants.green_tao_odd",
+"lean_name": "Erdos210.erdos_210.variants.green_tao_odd",
+"rel_path": "FormalConjectures/ErdosProblems/210.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 138163,
+"full_name": "Erdos210.erdos_210.variants.even_upper_bound",
+"lean_name": "Erdos210.erdos_210.variants.even_upper_bound",
+"rel_path": "FormalConjectures/ErdosProblems/210.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 138164,
+"full_name": "Erdos210.erdos_210.variants.seven",
+"lean_name": "Erdos210.erdos_210.variants.seven",
+"rel_path": "FormalConjectures/ErdosProblems/210.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 138184,
+"full_name": "Erdos210.erdos_210.parts.ii",
+"lean_name": "Erdos210.erdos_210.parts.ii",
+"rel_path": "FormalConjectures/ErdosProblems/210.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 138198,
+"full_name": "Erdos211.erdos_211.variants.sharpness",
+"lean_name": "Erdos211.erdos_211.variants.sharpness",
+"rel_path": "FormalConjectures/ErdosProblems/211.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 138212,
+"full_name": "Erdos211.erdos_211.variants.quadratic",
+"lean_name": "Erdos211.erdos_211.variants.quadratic",
+"rel_path": "FormalConjectures/ErdosProblems/211.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "transitive:direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 138562,
+"full_name": "Erdos302.erdos_302.parts.ii",
+"lean_name": "Erdos302.erdos_302.parts.ii",
+"rel_path": "FormalConjectures/ErdosProblems/302.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 138564,
+"full_name": "Erdos302.erdos_302.variants.lower_five_eighths",
+"lean_name": "Erdos302.erdos_302.variants.lower_five_eighths",
+"rel_path": "FormalConjectures/ErdosProblems/302.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 138565,
+"full_name": "Erdos302.erdos_302.variants.upper_nine_tenths",
+"lean_name": "Erdos302.erdos_302.variants.upper_nine_tenths",
+"rel_path": "FormalConjectures/ErdosProblems/302.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 138637,
+"full_name": "Erdos316.erdos_316.variants.generalized",
+"lean_name": "Erdos316.erdos_316.variants.generalized",
+"rel_path": "FormalConjectures/ErdosProblems/316.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 138730,
+"full_name": "Erdos338.erdos_338.variants.bateman",
+"lean_name": "Erdos338.erdos_338.variants.bateman",
+"rel_path": "FormalConjectures/ErdosProblems/338.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 138731,
+"full_name": "Erdos338.erdos_338.variants.kelly",
+"lean_name": "Erdos338.erdos_338.variants.kelly",
+"rel_path": "FormalConjectures/ErdosProblems/338.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 138732,
+"full_name": "Erdos338.erdos_338.variants.kelly_lowerDensity",
+"lean_name": "Erdos338.erdos_338.variants.kelly_lowerDensity",
+"rel_path": "FormalConjectures/ErdosProblems/338.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 138743,
+"full_name": "Erdos338.erdos_338.variants.squares",
+"lean_name": "Erdos338.erdos_338.variants.squares",
+"rel_path": "FormalConjectures/ErdosProblems/338.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 138744,
+"full_name": "Erdos338.erdos_338.variants.triangular",
+"lean_name": "Erdos338.erdos_338.variants.triangular",
+"rel_path": "FormalConjectures/ErdosProblems/338.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 138745,
+"full_name": "Erdos338.erdos_338.variants.hegyvari_hennecart_plagne",
+"lean_name": "Erdos338.erdos_338.variants.hegyvari_hennecart_plagne",
+"rel_path": "FormalConjectures/ErdosProblems/338.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 138778,
+"full_name": "Erdos344.erdos_344.variants.folkman",
+"lean_name": "Erdos344.erdos_344.variants.folkman",
+"rel_path": "FormalConjectures/ErdosProblems/344.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "transitive:direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 138785,
+"full_name": "Erdos346.erdos_346",
+"lean_name": "Erdos346.erdos_346",
+"rel_path": "FormalConjectures/ErdosProblems/346.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 138788,
+"full_name": "Erdos346.erdos_346.variants.f_isAddStronglyCompleteNatSeq",
+"lean_name": "Erdos346.erdos_346.variants.f_isAddStronglyCompleteNatSeq",
+"rel_path": "FormalConjectures/ErdosProblems/346.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 138794,
+"full_name": "Erdos346.erdos_346.variants.example",
+"lean_name": "Erdos346.erdos_346.variants.example",
+"rel_path": "FormalConjectures/ErdosProblems/346.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 138875,
+"full_name": "Erdos358.erdos_358.parts.i",
+"lean_name": "Erdos358.erdos_358.parts.i",
+"rel_path": "FormalConjectures/ErdosProblems/358.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 138876,
+"full_name": "Erdos358.erdos_358.parts.ii",
+"lean_name": "Erdos358.erdos_358.parts.ii",
+"rel_path": "FormalConjectures/ErdosProblems/358.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 138880,
+"full_name": "Erdos358.erdos_358.variants.one_le",
+"lean_name": "Erdos358.erdos_358.variants.one_le",
+"rel_path": "FormalConjectures/ErdosProblems/358.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "transitive:direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 138975,
+"full_name": "Erdos375.erdos_375.variants.bounded_gap",
+"lean_name": "Erdos375.erdos_375.variants.bounded_gap",
+"rel_path": "FormalConjectures/ErdosProblems/375.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 138976,
+"full_name": "Erdos375.erdos_375.variants.legendre",
+"lean_name": "Erdos375.erdos_375.variants.legendre",
+"rel_path": "FormalConjectures/ErdosProblems/375.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "transitive:direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 138978,
+"full_name": "Erdos375.erdos_375.variants.log",
+"lean_name": "Erdos375.erdos_375.variants.log",
+"rel_path": "FormalConjectures/ErdosProblems/375.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 139007,
+"full_name": "Erdos387.erdos_387",
+"lean_name": "Erdos387.erdos_387",
+"rel_path": "FormalConjectures/ErdosProblems/387.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 139010,
+"full_name": "Erdos387.erdos_387.variants.guy",
+"lean_name": "Erdos387.erdos_387.variants.guy",
+"rel_path": "FormalConjectures/ErdosProblems/387.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 139041,
+"full_name": "Erdos394.erdos_394.parts.i",
+"lean_name": "Erdos394.erdos_394.parts.i",
+"rel_path": "FormalConjectures/ErdosProblems/394.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 139042,
+"full_name": "Erdos394.erdos_394.parts.ii",
+"lean_name": "Erdos394.erdos_394.parts.ii",
+"rel_path": "FormalConjectures/ErdosProblems/394.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 139043,
+"full_name": "Erdos394.erdos_394.variants.hall_bound",
+"lean_name": "Erdos394.erdos_394.variants.hall_bound",
+"rel_path": "FormalConjectures/ErdosProblems/394.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 139045,
+"full_name": "Erdos394.erdos_394.variants.lower_bound",
+"lean_name": "Erdos394.erdos_394.variants.lower_bound",
+"rel_path": "FormalConjectures/ErdosProblems/394.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 139056,
+"full_name": "Erdos399.erdos_399.variants.erdos_oblath",
+"lean_name": "Erdos399.erdos_399.variants.erdos_oblath",
+"rel_path": "FormalConjectures/ErdosProblems/399.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx"
+]
+},
+{
+"decl_id": 139057,
+"full_name": "Erdos399.erdos_399.variants.pollack_shapiro",
+"lean_name": "Erdos399.erdos_399.variants.pollack_shapiro",
+"rel_path": "FormalConjectures/ErdosProblems/399.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx"
+]
+},
+{
+"decl_id": 139059,
+"full_name": "Erdos399.erdos_399.variants.sum_two_squares",
+"lean_name": "Erdos399.erdos_399.variants.sum_two_squares",
+"rel_path": "FormalConjectures/ErdosProblems/399.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx"
+]
+},
+{
+"decl_id": 139143,
+"full_name": "Erdos418.erdos_418",
+"lean_name": "Erdos418.erdos_418",
+"rel_path": "FormalConjectures/ErdosProblems/418.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 139147,
+"full_name": "Erdos418.erdos_418.variants.sigma",
+"lean_name": "Erdos418.erdos_418.variants.sigma",
+"rel_path": "FormalConjectures/ErdosProblems/418.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 139148,
+"full_name": "Erdos418.erdos_418.variants.soln",
+"lean_name": "Erdos418.erdos_418.variants.soln",
+"rel_path": "FormalConjectures/ErdosProblems/418.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 139185,
+"full_name": "Erdos423.erdos_423.variants.unbounded",
+"lean_name": "Erdos423.erdos_423.variants.unbounded",
+"rel_path": "FormalConjectures/ErdosProblems/423.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 139186,
+"full_name": "Erdos423.erdos_423.variants.infinite_complement",
+"lean_name": "Erdos423.erdos_423.variants.infinite_complement",
+"rel_path": "FormalConjectures/ErdosProblems/423.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 139193,
+"full_name": "Erdos423.erdos_423.variants.upper_bound",
+"lean_name": "Erdos423.erdos_423.variants.upper_bound",
+"rel_path": "FormalConjectures/ErdosProblems/423.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 139194,
+"full_name": "Erdos423.erdos_423.variants.lower_bound",
+"lean_name": "Erdos423.erdos_423.variants.lower_bound",
+"rel_path": "FormalConjectures/ErdosProblems/423.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 139210,
+"full_name": "Erdos427.erdos_427.variants.shiu",
+"lean_name": "Erdos427.erdos_427.variants.shiu",
+"rel_path": "FormalConjectures/ErdosProblems/427.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 139340,
+"full_name": "Erdos456.erdos_456.variants.linniks_theorem",
+"lean_name": "Erdos456.erdos_456.variants.linniks_theorem",
+"rel_path": "FormalConjectures/ErdosProblems/456.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 139343,
+"full_name": "Erdos456.erdos_456.variants.m_div_n",
+"lean_name": "Erdos456.erdos_456.variants.m_div_n",
+"rel_path": "FormalConjectures/ErdosProblems/456.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 139344,
+"full_name": "Erdos457.erdos_457",
+"lean_name": "Erdos457.erdos_457",
+"rel_path": "FormalConjectures/ErdosProblems/457.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 139346,
+"full_name": "Erdos457.erdos_457.variants.qnk",
+"lean_name": "Erdos457.erdos_457.variants.qnk",
+"rel_path": "FormalConjectures/ErdosProblems/457.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "transitive:direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 139839,
+"full_name": "Erdos596.erdos_596.variants.exists_exceptional",
+"lean_name": "Erdos596.erdos_596.variants.exists_exceptional",
+"rel_path": "FormalConjectures/ErdosProblems/596.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 139840,
+"full_name": "Erdos596.erdos_596.variants.C4_free_countable_escape",
+"lean_name": "Erdos596.erdos_596.variants.C4_free_countable_escape",
+"rel_path": "FormalConjectures/ErdosProblems/596.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 139841,
+"full_name": "Erdos596.erdos_596.variants.C4_C6_finite_ramsey",
+"lean_name": "Erdos596.erdos_596.variants.C4_C6_finite_ramsey",
+"rel_path": "FormalConjectures/ErdosProblems/596.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 139842,
+"full_name": "Erdos596.erdos_596.variants.C4_C6_is_exceptional",
+"lean_name": "Erdos596.erdos_596.variants.C4_C6_is_exceptional",
+"rel_path": "FormalConjectures/ErdosProblems/596.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "transitive:direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 139843,
+"full_name": "Erdos596.erdos_596.variants.original_conjecture_is_false",
+"lean_name": "Erdos596.erdos_596.variants.original_conjecture_is_false",
+"rel_path": "FormalConjectures/ErdosProblems/596.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 139845,
+"full_name": "Erdos596.erdos_596.variants.K4_K3_finite_ramsey",
+"lean_name": "Erdos596.erdos_596.variants.K4_K3_finite_ramsey",
+"rel_path": "FormalConjectures/ErdosProblems/596.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 139873,
+"full_name": "Erdos601.erdos_601.variants.erdos_hajnal_milner_1970",
+"lean_name": "Erdos601.erdos_601.variants.erdos_hajnal_milner_1970",
+"rel_path": "FormalConjectures/ErdosProblems/601.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 139881,
+"full_name": "Erdos602.erdos_602.variants.countable_index",
+"lean_name": "Erdos602.erdos_602.variants.countable_index",
+"rel_path": "FormalConjectures/ErdosProblems/602.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 139972,
+"full_name": "Erdos627.erdos_627.variants.theta",
+"lean_name": "Erdos627.erdos_627.variants.theta",
+"rel_path": "FormalConjectures/ErdosProblems/627.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 139973,
+"full_name": "Erdos627.erdos_627.variants.lower",
+"lean_name": "Erdos627.erdos_627.variants.lower",
+"rel_path": "FormalConjectures/ErdosProblems/627.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 139974,
+"full_name": "Erdos627.erdos_627.variants.upper",
+"lean_name": "Erdos627.erdos_627.variants.upper",
+"rel_path": "FormalConjectures/ErdosProblems/627.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 139975,
+"full_name": "Erdos627.erdos_627.variants.limit_bounds",
+"lean_name": "Erdos627.erdos_627.variants.limit_bounds",
+"rel_path": "FormalConjectures/ErdosProblems/627.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 139976,
+"full_name": "Erdos627.erdos_627.variants.afm_upper",
+"lean_name": "Erdos627.erdos_627.variants.afm_upper",
+"rel_path": "FormalConjectures/ErdosProblems/627.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 139977,
+"full_name": "Erdos627.erdos_627.variants.conditional",
+"lean_name": "Erdos627.erdos_627.variants.conditional",
+"rel_path": "FormalConjectures/ErdosProblems/627.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 139979,
+"full_name": "Erdos627.erdos_627.variants.erdos_1961",
+"lean_name": "Erdos627.erdos_627.variants.erdos_1961",
+"rel_path": "FormalConjectures/ErdosProblems/627.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 140010,
+"full_name": "Erdos639.erdos_639",
+"lean_name": "Erdos639.erdos_639",
+"rel_path": "FormalConjectures/ErdosProblems/639.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 140012,
+"full_name": "Erdos639.erdos_639.variants.exact",
+"lean_name": "Erdos639.erdos_639.variants.exact",
+"rel_path": "FormalConjectures/ErdosProblems/639.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 140157,
+"full_name": "Erdos669.erdos_669.variants.k_two",
+"lean_name": "Erdos669.erdos_669.variants.k_two",
+"rel_path": "FormalConjectures/ErdosProblems/669.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 140158,
+"full_name": "Erdos669.erdos_669.variants.burr_grunbaum_sloane_exactly",
+"lean_name": "Erdos669.erdos_669.variants.burr_grunbaum_sloane_exactly",
+"rel_path": "FormalConjectures/ErdosProblems/669.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 140159,
+"full_name": "Erdos669.erdos_669.variants.burr_grunbaum_sloane_atLeast",
+"lean_name": "Erdos669.erdos_669.variants.burr_grunbaum_sloane_atLeast",
+"rel_path": "FormalConjectures/ErdosProblems/669.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 140160,
+"full_name": "Erdos669.erdos_669.variants.upper_bound",
+"lean_name": "Erdos669.erdos_669.variants.upper_bound",
+"rel_path": "FormalConjectures/ErdosProblems/669.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 140161,
+"full_name": "Erdos669.erdos_669.variants.limit_le",
+"lean_name": "Erdos669.erdos_669.variants.limit_le",
+"rel_path": "FormalConjectures/ErdosProblems/669.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 140238,
+"full_name": "Erdos686.erdos_686.variants.four_three",
+"lean_name": "Erdos686.erdos_686.variants.four_three",
+"rel_path": "FormalConjectures/ErdosProblems/686.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 140307,
+"full_name": "Erdos698.erdos_698.variants.bergman",
+"lean_name": "Erdos698.erdos_698.variants.bergman",
+"rel_path": "FormalConjectures/ErdosProblems/698.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 140449,
+"full_name": "Erdos724.erdos_724.variants.bose_parker_shrikhande",
+"lean_name": "Erdos724.erdos_724.variants.bose_parker_shrikhande",
+"rel_path": "FormalConjectures/ErdosProblems/724.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 140450,
+"full_name": "Erdos724.erdos_724.variants.chowla_erdos_straus",
+"lean_name": "Erdos724.erdos_724.variants.chowla_erdos_straus",
+"rel_path": "FormalConjectures/ErdosProblems/724.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 140451,
+"full_name": "Erdos724.erdos_724.variants.wilson",
+"lean_name": "Erdos724.erdos_724.variants.wilson",
+"rel_path": "FormalConjectures/ErdosProblems/724.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 140452,
+"full_name": "Erdos724.erdos_724.variants.beth",
+"lean_name": "Erdos724.erdos_724.variants.beth",
+"rel_path": "FormalConjectures/ErdosProblems/724.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 140783,
+"full_name": "Erdos794.erdos_794",
+"lean_name": "Erdos794.erdos_794",
+"rel_path": "FormalConjectures/ErdosProblems/794.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 140786,
+"full_name": "Erdos794.erdos_794.variants.frankl_furedi",
+"lean_name": "Erdos794.erdos_794.variants.frankl_furedi",
+"rel_path": "FormalConjectures/ErdosProblems/794.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 140865,
+"full_name": "Erdos816.erdos_816.variants.chen_ma",
+"lean_name": "Erdos816.erdos_816.variants.chen_ma",
+"rel_path": "FormalConjectures/ErdosProblems/816.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 140880,
+"full_name": "Erdos819.erdos_819.variants.erdos_freud_lower",
+"lean_name": "Erdos819.erdos_819.variants.erdos_freud_lower",
+"rel_path": "FormalConjectures/ErdosProblems/819.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 140958,
+"full_name": "Erdos835.johnsonGraph_2k_k_chromaticNumber_known_cases",
+"lean_name": "Erdos835.johnsonGraph_2k_k_chromaticNumber_known_cases",
+"rel_path": "FormalConjectures/ErdosProblems/835.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 140962,
+"full_name": "Erdos835.div_johnsonBound_le_chromaticNum_johnson",
+"lean_name": "Erdos835.div_johnsonBound_le_chromaticNum_johnson",
+"rel_path": "FormalConjectures/ErdosProblems/835.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "transitive:direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 140963,
+"full_name": "Erdos835.chromaticNumber_johnson_2k_k_lower_bound",
+"lean_name": "Erdos835.chromaticNumber_johnson_2k_k_lower_bound",
+"rel_path": "FormalConjectures/ErdosProblems/835.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 140964,
+"full_name": "Erdos835.chromaticNumber_johnson_2k_k_lower_bound_odd",
+"lean_name": "Erdos835.chromaticNumber_johnson_2k_k_lower_bound_odd",
+"rel_path": "FormalConjectures/ErdosProblems/835.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "transitive:transitive:direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 140987,
+"full_name": "Erdos840.erdos_840.variants.erdos_freud_lower",
+"lean_name": "Erdos840.erdos_840.variants.erdos_freud_lower",
+"rel_path": "FormalConjectures/ErdosProblems/840.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 140989,
+"full_name": "Erdos840.erdos_840.variants.pikhurko",
+"lean_name": "Erdos840.erdos_840.variants.pikhurko",
+"rel_path": "FormalConjectures/ErdosProblems/840.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 141086,
+"full_name": "Erdos865.erdos_865.variants.upper_bound",
+"lean_name": "Erdos865.erdos_865.variants.upper_bound",
+"rel_path": "FormalConjectures/ErdosProblems/865.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 141088,
+"full_name": "Erdos867.erdos_867",
+"lean_name": "Erdos867.erdos_867",
+"rel_path": "FormalConjectures/ErdosProblems/867.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 141090,
+"full_name": "Erdos867.erdos_867.variants.adenwalla",
+"lean_name": "Erdos867.erdos_867.variants.adenwalla",
+"rel_path": "FormalConjectures/ErdosProblems/867.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 141091,
+"full_name": "Erdos867.erdos_867.variants.freud",
+"lean_name": "Erdos867.erdos_867.variants.freud",
+"rel_path": "FormalConjectures/ErdosProblems/867.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 141092,
+"full_name": "Erdos867.erdos_867.variants.coppersmith_phillips_lower_bound",
+"lean_name": "Erdos867.erdos_867.variants.coppersmith_phillips_lower_bound",
+"rel_path": "FormalConjectures/ErdosProblems/867.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 141093,
+"full_name": "Erdos867.erdos_867.variants.coppersmith_phillips_upper_bound",
+"lean_name": "Erdos867.erdos_867.variants.coppersmith_phillips_upper_bound",
+"rel_path": "FormalConjectures/ErdosProblems/867.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 141295,
+"full_name": "Erdos902.erdos_902.variants.f_two",
+"lean_name": "Erdos902.erdos_902.variants.f_two",
+"rel_path": "FormalConjectures/ErdosProblems/902.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 141296,
+"full_name": "Erdos902.erdos_902.variants.erdos_lower",
+"lean_name": "Erdos902.erdos_902.variants.erdos_lower",
+"rel_path": "FormalConjectures/ErdosProblems/902.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 141297,
+"full_name": "Erdos902.erdos_902.variants.erdos_upper",
+"lean_name": "Erdos902.erdos_902.variants.erdos_upper",
+"rel_path": "FormalConjectures/ErdosProblems/902.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 141298,
+"full_name": "Erdos902.erdos_902.variants.szekeres_f_three",
+"lean_name": "Erdos902.erdos_902.variants.szekeres_f_three",
+"rel_path": "FormalConjectures/ErdosProblems/902.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 141299,
+"full_name": "Erdos902.erdos_902.variants.szekeres_lower",
+"lean_name": "Erdos902.erdos_902.variants.szekeres_lower",
+"rel_path": "FormalConjectures/ErdosProblems/902.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 141413,
+"full_name": "Erdos933.erdos_933.variants.mahler",
+"lean_name": "Erdos933.erdos_933.variants.mahler",
+"rel_path": "FormalConjectures/ErdosProblems/933.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 141445,
+"full_name": "Erdos939.erdos_939.variants.finite",
+"lean_name": "Erdos939.erdos_939.variants.finite",
+"rel_path": "FormalConjectures/ErdosProblems/939.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 141446,
+"full_name": "Erdos939.erdos_939.variants.infinite_of_six_le",
+"lean_name": "Erdos939.erdos_939.variants.infinite_of_six_le",
+"rel_path": "FormalConjectures/ErdosProblems/939.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 141447,
+"full_name": "Erdos939.erdos_939.variants.triples",
+"lean_name": "Erdos939.erdos_939.variants.triples",
+"rel_path": "FormalConjectures/ErdosProblems/939.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 141449,
+"full_name": "Erdos939.erdos_939.variants.seven",
+"lean_name": "Erdos939.erdos_939.variants.seven",
+"rel_path": "FormalConjectures/ErdosProblems/939.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 141450,
+"full_name": "Erdos939.erdos_939.variants.eight",
+"lean_name": "Erdos939.erdos_939.variants.eight",
+"rel_path": "FormalConjectures/ErdosProblems/939.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 141554,
+"full_name": "Erdos961.erdos_961.sylvester_schur",
+"lean_name": "Erdos961.erdos_961.sylvester_schur",
+"rel_path": "FormalConjectures/ErdosProblems/961.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 141556,
+"full_name": "Erdos961.erdos_961.variants.well_defined",
+"lean_name": "Erdos961.erdos_961.variants.well_defined",
+"rel_path": "FormalConjectures/ErdosProblems/961.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "transitive:direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 141559,
+"full_name": "Erdos961.erdos_961.variants.erdos_upper_bound",
+"lean_name": "Erdos961.erdos_961.variants.erdos_upper_bound",
+"rel_path": "FormalConjectures/ErdosProblems/961.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 141560,
+"full_name": "Erdos961.erdos_961.variants.jutila_ramachandra_shorey_upper_bound",
+"lean_name": "Erdos961.erdos_961.variants.jutila_ramachandra_shorey_upper_bound",
+"rel_path": "FormalConjectures/ErdosProblems/961.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 141840,
+"full_name": "Green19.green_19.lower",
+"lean_name": "Green19.green_19.lower",
+"rel_path": "FormalConjectures/GreensOpenProblems/19.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "transitive:direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 141841,
+"full_name": "Green19.green_19.upper",
+"lean_name": "Green19.green_19.upper",
+"rel_path": "FormalConjectures/GreensOpenProblems/19.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "transitive:direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 141875,
+"full_name": "Green24.variants.upper_HL",
+"lean_name": "Green24.variants.upper_HL",
+"rel_path": "FormalConjectures/GreensOpenProblems/24.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 141876,
+"full_name": "Green24.variants.lower_HL",
+"lean_name": "Green24.variants.lower_HL",
+"rel_path": "FormalConjectures/GreensOpenProblems/24.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 142023,
+"full_name": "Green40.green_40.sanity_f_one",
+"lean_name": "Green40.green_40.sanity_f_one",
+"rel_path": "FormalConjectures/GreensOpenProblems/40.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 142024,
+"full_name": "Green40.green_40.upper_bound",
+"lean_name": "Green40.green_40.upper_bound",
+"rel_path": "FormalConjectures/GreensOpenProblems/40.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 142027,
+"full_name": "Green40.green_40.upper_bound_f_two",
+"lean_name": "Green40.green_40.upper_bound_f_two",
+"rel_path": "FormalConjectures/GreensOpenProblems/40.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 142033,
+"full_name": "Green40.green_40.variants.arbitrary_subsets_sanity_f_tilde_two",
+"lean_name": "Green40.green_40.variants.arbitrary_subsets_sanity_f_tilde_two",
+"rel_path": "FormalConjectures/GreensOpenProblems/40.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 142491,
+"full_name": "Mathoverflow75792.complexity_three_pow",
+"lean_name": "Mathoverflow75792.complexity_three_pow",
+"rel_path": "FormalConjectures/Mathoverflow/75792.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 144267,
+"full_name": "OeisA237271.conjecture_1",
+"lean_name": "OeisA237271.conjecture_1",
+"rel_path": "FormalConjectures/OEIS/237271.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 144268,
+"full_name": "OeisA237271.a_odd_prime_pow",
+"lean_name": "OeisA237271.a_odd_prime_pow",
+"rel_path": "FormalConjectures/OEIS/237271.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 144269,
+"full_name": "OeisA237271.conjecture_3",
+"lean_name": "OeisA237271.conjecture_3",
+"rel_path": "FormalConjectures/OEIS/237271.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "transitive:direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 144272,
+"full_name": "OeisA237271.observation_carmichael",
+"lean_name": "OeisA237271.observation_carmichael",
+"rel_path": "FormalConjectures/OEIS/237271.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 144381,
+"full_name": "OeisA241898.conjecture_2",
+"lean_name": "OeisA241898.conjecture_2",
+"rel_path": "FormalConjectures/OEIS/241898.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx"
+]
+},
+{
+"decl_id": 146224,
+"full_name": "OpenQuantumProblem35.ame_7_6_open",
+"lean_name": "OpenQuantumProblem35.ame_7_6_open",
+"rel_path": "FormalConjectures/OpenQuantumProblems/35.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "transitive:direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 146225,
+"full_name": "OpenQuantumProblem35.ame_7_10_open",
+"lean_name": "OpenQuantumProblem35.ame_7_10_open",
+"rel_path": "FormalConjectures/OpenQuantumProblems/35.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "transitive:direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 146484,
+"full_name": "Constant7b.irrational_gamma_one_div_four",
+"lean_name": "Constant7b.irrational_gamma_one_div_four",
+"rel_path": "FormalConjectures/OptimizationConstants/7b.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 146485,
+"full_name": "Constant7b.c7b_lower_bound",
+"lean_name": "Constant7b.c7b_lower_bound",
+"rel_path": "FormalConjectures/OptimizationConstants/7b.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "transitive:direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 146487,
+"full_name": "Constant7b.c7b_upper_bound",
+"lean_name": "Constant7b.c7b_upper_bound",
+"rel_path": "FormalConjectures/OptimizationConstants/7b.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 146500,
+"full_name": "EquationalTheories_677_255.Equation677_not_implies_Equation255",
+"lean_name": "EquationalTheories_677_255.Equation677_not_implies_Equation255",
+"rel_path": "FormalConjectures/Other/EquationalTheories_677_255.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"sorryAx"
+]
+},
+{
+"decl_id": 146569,
+"full_name": "BollobasEldridgeCatlinConjecture.bollobas_eldridge_catlin_conjecture.variants.maxDegree_le_two",
+"lean_name": "BollobasEldridgeCatlinConjecture.bollobas_eldridge_catlin_conjecture.variants.maxDegree_le_two",
+"rel_path": "FormalConjectures/Paper/BollobasEldridgeCatlinConjecture.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 146570,
+"full_name": "BollobasEldridgeCatlinConjecture.bollobas_eldridge_catlin_conjecture.variants.maxDegree_three_large_n",
+"lean_name": "BollobasEldridgeCatlinConjecture.bollobas_eldridge_catlin_conjecture.variants.maxDegree_three_large_n",
+"rel_path": "FormalConjectures/Paper/BollobasEldridgeCatlinConjecture.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 146667,
+"full_name": "DeGiorgi.DeGiorgi_ge_nine",
+"lean_name": "DeGiorgi.DeGiorgi_ge_nine",
+"rel_path": "FormalConjectures/Paper/DeGiorgi.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 146669,
+"full_name": "DeGiorgi.DeGiorgi_two",
+"lean_name": "DeGiorgi.DeGiorgi_two",
+"rel_path": "FormalConjectures/Paper/DeGiorgi.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 146670,
+"full_name": "DeGiorgi.DeGiorgi_three",
+"lean_name": "DeGiorgi.DeGiorgi_three",
+"rel_path": "FormalConjectures/Paper/DeGiorgi.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 146687,
+"full_name": "SimpleGraph.theorem1",
+"lean_name": "SimpleGraph.theorem1",
+"rel_path": "FormalConjectures/Paper/DegreeSequencesTriangleFree.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 146690,
+"full_name": "SimpleGraph.theorem2",
+"lean_name": "SimpleGraph.theorem2",
+"rel_path": "FormalConjectures/Paper/DegreeSequencesTriangleFree.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 146692,
+"full_name": "SimpleGraph.F_three",
+"lean_name": "SimpleGraph.F_three",
+"rel_path": "FormalConjectures/Paper/DegreeSequencesTriangleFree.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 146693,
+"full_name": "SimpleGraph.F_four_le",
+"lean_name": "SimpleGraph.F_four_le",
+"rel_path": "FormalConjectures/Paper/DegreeSequencesTriangleFree.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 146694,
+"full_name": "SimpleGraph.F_four_le_fifteen",
+"lean_name": "SimpleGraph.F_four_le_fifteen",
+"rel_path": "FormalConjectures/Paper/DegreeSequencesTriangleFree.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 146707,
+"full_name": "DisjointNPPairs.no_complete_disjoint_NP_pair.variants.exists_of_NP_eq_coNP",
+"lean_name": "DisjointNPPairs.no_complete_disjoint_NP_pair.variants.exists_of_NP_eq_coNP",
+"rel_path": "FormalConjectures/Paper/DisjointNPPairs.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 146708,
+"full_name": "DisjointNPPairs.no_complete_disjoint_NP_pair.variants.NP_ne_coNP",
+"lean_name": "DisjointNPPairs.no_complete_disjoint_NP_pair.variants.NP_ne_coNP",
+"rel_path": "FormalConjectures/Paper/DisjointNPPairs.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "transitive:direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 146777,
+"full_name": "KaplanskyUInvariant.u_invariant_values.variants.kaplansky_conjecture",
+"lean_name": "KaplanskyUInvariant.u_invariant_values.variants.kaplansky_conjecture",
+"rel_path": "FormalConjectures/Paper/KaplanskyUInvariant.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 146778,
+"full_name": "KaplanskyUInvariant.u_invariant_values.variants.not_three",
+"lean_name": "KaplanskyUInvariant.u_invariant_values.variants.not_three",
+"rel_path": "FormalConjectures/Paper/KaplanskyUInvariant.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 146779,
+"full_name": "KaplanskyUInvariant.u_invariant_values.variants.not_five",
+"lean_name": "KaplanskyUInvariant.u_invariant_values.variants.not_five",
+"rel_path": "FormalConjectures/Paper/KaplanskyUInvariant.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 146780,
+"full_name": "KaplanskyUInvariant.u_invariant_values.variants.not_seven",
+"lean_name": "KaplanskyUInvariant.u_invariant_values.variants.not_seven",
+"rel_path": "FormalConjectures/Paper/KaplanskyUInvariant.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 146781,
+"full_name": "KaplanskyUInvariant.u_invariant_values.variants.two_pow",
+"lean_name": "KaplanskyUInvariant.u_invariant_values.variants.two_pow",
+"rel_path": "FormalConjectures/Paper/KaplanskyUInvariant.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 146782,
+"full_name": "KaplanskyUInvariant.u_invariant_values.variants.even",
+"lean_name": "KaplanskyUInvariant.u_invariant_values.variants.even",
+"rel_path": "FormalConjectures/Paper/KaplanskyUInvariant.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 146783,
+"full_name": "KaplanskyUInvariant.u_invariant_values.variants.nine",
+"lean_name": "KaplanskyUInvariant.u_invariant_values.variants.nine",
+"rel_path": "FormalConjectures/Paper/KaplanskyUInvariant.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 146784,
+"full_name": "KaplanskyUInvariant.u_invariant_values.variants.two_pow_add_one",
+"lean_name": "KaplanskyUInvariant.u_invariant_values.variants.two_pow_add_one",
+"rel_path": "FormalConjectures/Paper/KaplanskyUInvariant.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 146785,
+"full_name": "KaplanskyUInvariant.u_invariant_values.variants.karpenko",
+"lean_name": "KaplanskyUInvariant.u_invariant_values.variants.karpenko",
+"rel_path": "FormalConjectures/Paper/KaplanskyUInvariant.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 146786,
+"full_name": "KaplanskyUInvariant.u_invariant_values.variants.eleven",
+"lean_name": "KaplanskyUInvariant.u_invariant_values.variants.eleven",
+"rel_path": "FormalConjectures/Paper/KaplanskyUInvariant.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "transitive:direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 146850,
+"full_name": "MonochromaticQuantumGraph.eqSystem4_no_solution_nnreal_ge4",
+"lean_name": "MonochromaticQuantumGraph.eqSystem4_no_solution_nnreal_ge4",
+"rel_path": "FormalConjectures/Paper/MonochromaticQuantumGraph.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 146851,
+"full_name": "MonochromaticQuantumGraph.eqSystem_no_solution_nnreal_even_ge6_ge3",
+"lean_name": "MonochromaticQuantumGraph.eqSystem_no_solution_nnreal_even_ge6_ge3",
+"rel_path": "FormalConjectures/Paper/MonochromaticQuantumGraph.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 146859,
+"full_name": "MonochromaticQuantumGraph.eqSystem6_no_solution_ge3",
+"lean_name": "MonochromaticQuantumGraph.eqSystem6_no_solution_ge3",
+"rel_path": "FormalConjectures/Paper/MonochromaticQuantumGraph.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "transitive:direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 146861,
+"full_name": "MonochromaticQuantumGraph.eqSystem8_no_solution_d3",
+"lean_name": "MonochromaticQuantumGraph.eqSystem8_no_solution_d3",
+"rel_path": "FormalConjectures/Paper/MonochromaticQuantumGraph.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "transitive:direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 146863,
+"full_name": "MonochromaticQuantumGraph.eqSystem10_no_solution_d3",
+"lean_name": "MonochromaticQuantumGraph.eqSystem10_no_solution_d3",
+"rel_path": "FormalConjectures/Paper/MonochromaticQuantumGraph.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "transitive:direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 146864,
+"full_name": "MonochromaticQuantumGraph.eqSystem10_no_solution_d4",
+"lean_name": "MonochromaticQuantumGraph.eqSystem10_no_solution_d4",
+"rel_path": "FormalConjectures/Paper/MonochromaticQuantumGraph.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "transitive:direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 146865,
+"full_name": "MonochromaticQuantumGraph.eqSystem10_no_solution_d5",
+"lean_name": "MonochromaticQuantumGraph.eqSystem10_no_solution_d5",
+"rel_path": "FormalConjectures/Paper/MonochromaticQuantumGraph.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "transitive:direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 146866,
+"full_name": "MonochromaticQuantumGraph.eqSystem10_no_solution_d6",
+"lean_name": "MonochromaticQuantumGraph.eqSystem10_no_solution_d6",
+"rel_path": "FormalConjectures/Paper/MonochromaticQuantumGraph.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "transitive:direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 146867,
+"full_name": "MonochromaticQuantumGraph.eqSystem10_no_solution_d7",
+"lean_name": "MonochromaticQuantumGraph.eqSystem10_no_solution_d7",
+"rel_path": "FormalConjectures/Paper/MonochromaticQuantumGraph.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "transitive:direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 146871,
+"full_name": "MonochromaticQuantumGraph.eqSystem12_no_solution_d3",
+"lean_name": "MonochromaticQuantumGraph.eqSystem12_no_solution_d3",
+"rel_path": "FormalConjectures/Paper/MonochromaticQuantumGraph.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "transitive:direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 146872,
+"full_name": "MonochromaticQuantumGraph.eqSystem14_no_solution_d3",
+"lean_name": "MonochromaticQuantumGraph.eqSystem14_no_solution_d3",
+"rel_path": "FormalConjectures/Paper/MonochromaticQuantumGraph.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "transitive:direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 146873,
+"full_name": "MonochromaticQuantumGraph.eqSystem16_no_solution_d3",
+"lean_name": "MonochromaticQuantumGraph.eqSystem16_no_solution_d3",
+"rel_path": "FormalConjectures/Paper/MonochromaticQuantumGraph.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "transitive:direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 146875,
+"full_name": "MonochromaticQuantumGraph.eqSystem6_no_solution_d3_real",
+"lean_name": "MonochromaticQuantumGraph.eqSystem6_no_solution_d3_real",
+"rel_path": "FormalConjectures/Paper/MonochromaticQuantumGraph.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "transitive:direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 146877,
+"full_name": "MonochromaticQuantumGraph.eqSystem6_no_solution_ge3_real",
+"lean_name": "MonochromaticQuantumGraph.eqSystem6_no_solution_ge3_real",
+"rel_path": "FormalConjectures/Paper/MonochromaticQuantumGraph.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "transitive:transitive:direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 146878,
+"full_name": "MonochromaticQuantumGraph.eqSystem8_no_solution_d3_real",
+"lean_name": "MonochromaticQuantumGraph.eqSystem8_no_solution_d3_real",
+"rel_path": "FormalConjectures/Paper/MonochromaticQuantumGraph.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "transitive:transitive:direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 146879,
+"full_name": "MonochromaticQuantumGraph.eqSystem10_no_solution_d3_real",
+"lean_name": "MonochromaticQuantumGraph.eqSystem10_no_solution_d3_real",
+"rel_path": "FormalConjectures/Paper/MonochromaticQuantumGraph.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "transitive:transitive:direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 146880,
+"full_name": "MonochromaticQuantumGraph.eqSystem_no_solution_ge6_ge3_real",
+"lean_name": "MonochromaticQuantumGraph.eqSystem_no_solution_ge6_ge3_real",
+"rel_path": "FormalConjectures/Paper/MonochromaticQuantumGraph.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "transitive:direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 146902,
+"full_name": "OneTwoThreeConjecture.one_two_three_conjecture",
+"lean_name": "OneTwoThreeConjecture.one_two_three_conjecture",
+"rel_path": "FormalConjectures/Paper/OneTwoThreeConjecture.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 146928,
+"full_name": "PfisterPythagorasNumber.pfister_problem.variants.upper_bound",
+"lean_name": "PfisterPythagorasNumber.pfister_problem.variants.upper_bound",
+"rel_path": "FormalConjectures/Paper/PfisterPythagorasNumber.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 146929,
+"full_name": "PfisterPythagorasNumber.pfister_problem.variants.cassels",
+"lean_name": "PfisterPythagorasNumber.pfister_problem.variants.cassels",
+"rel_path": "FormalConjectures/Paper/PfisterPythagorasNumber.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 146930,
+"full_name": "PfisterPythagorasNumber.pfister_problem.variants.add_one_le",
+"lean_name": "PfisterPythagorasNumber.pfister_problem.variants.add_one_le",
+"rel_path": "FormalConjectures/Paper/PfisterPythagorasNumber.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "transitive:direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 146931,
+"full_name": "PfisterPythagorasNumber.pfister_problem.variants.lower_bound",
+"lean_name": "PfisterPythagorasNumber.pfister_problem.variants.lower_bound",
+"rel_path": "FormalConjectures/Paper/PfisterPythagorasNumber.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 146934,
+"full_name": "PfisterPythagorasNumber.pfister_problem.variants.two",
+"lean_name": "PfisterPythagorasNumber.pfister_problem.variants.two",
+"rel_path": "FormalConjectures/Paper/PfisterPythagorasNumber.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "transitive:direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 146953,
+"full_name": "PudlakFiniteDomain.tfnp_no_complete_problem.variants.exists_of_NP_eq_coNP",
+"lean_name": "PudlakFiniteDomain.tfnp_no_complete_problem.variants.exists_of_NP_eq_coNP",
+"rel_path": "FormalConjectures/Paper/PudlakFiniteDomainConjectures.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 146954,
+"full_name": "PudlakFiniteDomain.tfnp_no_complete_problem.variants.NP_ne_coNP",
+"lean_name": "PudlakFiniteDomain.tfnp_no_complete_problem.variants.NP_ne_coNP",
+"rel_path": "FormalConjectures/Paper/PudlakFiniteDomainConjectures.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "transitive:direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 147198,
+"full_name": "ArtinPrimitiveRootsConjecture.conditional_artin_primitive_roots.parts.i",
+"lean_name": "ArtinPrimitiveRootsConjecture.conditional_artin_primitive_roots.parts.i",
+"rel_path": "FormalConjectures/Wikipedia/ArtinPrimitiveRootsConjecture.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 147200,
+"full_name": "ArtinPrimitiveRootsConjecture.conditional_artin_primitive_roots.parts.ii",
+"lean_name": "ArtinPrimitiveRootsConjecture.conditional_artin_primitive_roots.parts.ii",
+"rel_path": "FormalConjectures/Wikipedia/ArtinPrimitiveRootsConjecture.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 147204,
+"full_name": "ArtinPrimitiveRootsConjecture.conditional_artin_primitive_roots.variants.part_ii_power_squarefreePart_not_modeq_one",
+"lean_name": "ArtinPrimitiveRootsConjecture.conditional_artin_primitive_roots.variants.part_ii_power_squarefreePart_not_modeq_one",
+"rel_path": "FormalConjectures/Wikipedia/ArtinPrimitiveRootsConjecture.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 147206,
+"full_name": "ArtinPrimitiveRootsConjecture.conditional_artin_primitive_roots.variants.part_ii_power_squarefreePart_modeq_one",
+"lean_name": "ArtinPrimitiveRootsConjecture.conditional_artin_primitive_roots.variants.part_ii_power_squarefreePart_modeq_one",
+"rel_path": "FormalConjectures/Wikipedia/ArtinPrimitiveRootsConjecture.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 147240,
+"full_name": "Bloch.blochConstant_lower_bound",
+"lean_name": "Bloch.blochConstant_lower_bound",
+"rel_path": "FormalConjectures/Wikipedia/Bloch.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 147241,
+"full_name": "Bloch.blochConstant_lower_bound_wikstrom",
+"lean_name": "Bloch.blochConstant_lower_bound_wikstrom",
+"rel_path": "FormalConjectures/Wikipedia/Bloch.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 147242,
+"full_name": "Bloch.blochConstant_upper_bound",
+"lean_name": "Bloch.blochConstant_upper_bound",
+"rel_path": "FormalConjectures/Wikipedia/Bloch.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 147243,
+"full_name": "Bloch.blochConstant_upper_bound_zhang",
+"lean_name": "Bloch.blochConstant_upper_bound_zhang",
+"rel_path": "FormalConjectures/Wikipedia/Bloch.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 147244,
+"full_name": "Bloch.blochConstant_exact_value",
+"lean_name": "Bloch.blochConstant_exact_value",
+"rel_path": "FormalConjectures/Wikipedia/Bloch.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 147246,
+"full_name": "Bloch.univalentBlochConstant_lower_bound",
+"lean_name": "Bloch.univalentBlochConstant_lower_bound",
+"rel_path": "FormalConjectures/Wikipedia/Bloch.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 147249,
+"full_name": "Bloch.landauConstant_lower_bound",
+"lean_name": "Bloch.landauConstant_lower_bound",
+"rel_path": "FormalConjectures/Wikipedia/Bloch.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 147250,
+"full_name": "Bloch.landauConstant_upper_bound",
+"lean_name": "Bloch.landauConstant_upper_bound",
+"rel_path": "FormalConjectures/Wikipedia/Bloch.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 147798,
+"full_name": "Kaplansky.idempotent_conjecture.variants.charZero",
+"lean_name": "Kaplansky.idempotent_conjecture.variants.charZero",
+"rel_path": "FormalConjectures/Wikipedia/Kaplansky.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 147804,
+"full_name": "Kaplansky.UnitConjecture.counterexamples.i",
+"lean_name": "Kaplansky.UnitConjecture.counterexamples.i",
+"rel_path": "FormalConjectures/Wikipedia/Kaplansky.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 147805,
+"full_name": "Kaplansky.UnitConjecture.counterexamples.ii",
+"lean_name": "Kaplansky.UnitConjecture.counterexamples.ii",
+"rel_path": "FormalConjectures/Wikipedia/Kaplansky.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 147806,
+"full_name": "Kaplansky.counter_unit_conjecture",
+"lean_name": "Kaplansky.counter_unit_conjecture",
+"rel_path": "FormalConjectures/Wikipedia/Kaplansky.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "transitive:direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 147807,
+"full_name": "Kaplansky.counter_unit_conjecture_weak",
+"lean_name": "Kaplansky.counter_unit_conjecture_weak",
+"rel_path": "FormalConjectures/Wikipedia/Kaplansky.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "transitive:transitive:direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 147808,
+"full_name": "Kaplansky.direct_finiteness_conjecture",
+"lean_name": "Kaplansky.direct_finiteness_conjecture",
+"rel_path": "FormalConjectures/Wikipedia/Kaplansky.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 147809,
+"full_name": "Kaplansky.direct_finiteness_conjecture.variants.char_two",
+"lean_name": "Kaplansky.direct_finiteness_conjecture.variants.char_two",
+"rel_path": "FormalConjectures/Wikipedia/Kaplansky.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 147810,
+"full_name": "Kaplansky.direct_finiteness_conjecture.variants.char_zero",
+"lean_name": "Kaplansky.direct_finiteness_conjecture.variants.char_zero",
+"rel_path": "FormalConjectures/Wikipedia/Kaplansky.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 147858,
+"full_name": "Koethe.amitsur_conjecture",
+"lean_name": "Koethe.amitsur_conjecture",
+"rel_path": "FormalConjectures/Wikipedia/Koethe.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 148263,
+"full_name": "RefactorableNumber.refactorable_hasDensity_zero",
+"lean_name": "RefactorableNumber.refactorable_hasDensity_zero",
+"rel_path": "FormalConjectures/Wikipedia/RefactorableNumber.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 148264,
+"full_name": "RefactorableNumber.no_three_consecutive_refactorable",
+"lean_name": "RefactorableNumber.no_three_consecutive_refactorable",
+"rel_path": "FormalConjectures/Wikipedia/RefactorableNumber.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 148339,
+"full_name": "Selfridge.selfridge_seq_conjecture.variants.sufficient_condition",
+"lean_name": "Selfridge.selfridge_seq_conjecture.variants.sufficient_condition",
+"rel_path": "FormalConjectures/Wikipedia/Selfridge.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "transitive:direct_sorry",
+"gt": "clean",
+"axioms": [
+"propext",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 148353,
+"full_name": "SidorenkoConjecture.sidorenko_conjecture_graphon",
+"lean_name": "SidorenkoConjecture.sidorenko_conjecture_graphon",
+"rel_path": "FormalConjectures/Wikipedia/SidorenkoConjecture.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 148354,
+"full_name": "SidorenkoConjecture.sidorenko_tree_graphon",
+"lean_name": "SidorenkoConjecture.sidorenko_tree_graphon",
+"rel_path": "FormalConjectures/Wikipedia/SidorenkoConjecture.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 148355,
+"full_name": "SidorenkoConjecture.sidorenko_even_cycle_graphon",
+"lean_name": "SidorenkoConjecture.sidorenko_even_cycle_graphon",
+"rel_path": "FormalConjectures/Wikipedia/SidorenkoConjecture.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 148356,
+"full_name": "SidorenkoConjecture.sidorenko_completeBipartiteGraph_graphon",
+"lean_name": "SidorenkoConjecture.sidorenko_completeBipartiteGraph_graphon",
+"rel_path": "FormalConjectures/Wikipedia/SidorenkoConjecture.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 148359,
+"full_name": "SidorenkoConjecture.tournament_anti_sidorenko_single_even_degree_tree",
+"lean_name": "SidorenkoConjecture.tournament_anti_sidorenko_single_even_degree_tree",
+"rel_path": "FormalConjectures/Wikipedia/SidorenkoConjecture.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 148361,
+"full_name": "SidorenkoConjecture.tournament_anti_sidorenko_spider234",
+"lean_name": "SidorenkoConjecture.tournament_anti_sidorenko_spider234",
+"rel_path": "FormalConjectures/Wikipedia/SidorenkoConjecture.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 148372,
+"full_name": "SidorenkoConjecture.sidorenko_tree",
+"lean_name": "SidorenkoConjecture.sidorenko_tree",
+"rel_path": "FormalConjectures/Wikipedia/SidorenkoConjecture.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 148373,
+"full_name": "SidorenkoConjecture.sidorenko_conjecture.variants.complete_bipartite",
+"lean_name": "SidorenkoConjecture.sidorenko_conjecture.variants.complete_bipartite",
+"rel_path": "FormalConjectures/Wikipedia/SidorenkoConjecture.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 148374,
+"full_name": "SidorenkoConjecture.sidorenko_conjecture.variants.even_cycle",
+"lean_name": "SidorenkoConjecture.sidorenko_conjecture.variants.even_cycle",
+"rel_path": "FormalConjectures/Wikipedia/SidorenkoConjecture.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 148375,
+"full_name": "SidorenkoConjecture.sidorenko_conjecture.variants.path_blakley_roy",
+"lean_name": "SidorenkoConjecture.sidorenko_conjecture.variants.path_blakley_roy",
+"rel_path": "FormalConjectures/Wikipedia/SidorenkoConjecture.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 148474,
+"full_name": "SteinerSystems.steiner_system_5_8_24",
+"lean_name": "SteinerSystems.steiner_system_5_8_24",
+"rel_path": "FormalConjectures/Wikipedia/SteinerSystem.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 148475,
+"full_name": "SteinerSystems.infinitely_many_steiner_t4",
+"lean_name": "SteinerSystems.infinitely_many_steiner_t4",
+"rel_path": "FormalConjectures/Wikipedia/SteinerSystem.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 148476,
+"full_name": "SteinerSystems.infinitely_many_steiner_t5",
+"lean_name": "SteinerSystems.infinitely_many_steiner_t5",
+"rel_path": "FormalConjectures/Wikipedia/SteinerSystem.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 148572,
+"full_name": "UnionClosed.union_closed.variants.univ_card",
+"lean_name": "UnionClosed.union_closed.variants.univ_card",
+"rel_path": "FormalConjectures/Wikipedia/UnionClosed.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 148573,
+"full_name": "UnionClosed.union_closed.variants.family_card",
+"lean_name": "UnionClosed.union_closed.variants.family_card",
+"rel_path": "FormalConjectures/Wikipedia/UnionClosed.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx",
+"Classical.choice",
+"Quot.sound"
+]
+},
+{
+"decl_id": 150613,
+"full_name": "FLT",
+"lean_name": "FLT",
+"rel_path": "FormalConjecturesTest/Util/Attributes/Basic.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"propext",
+"sorryAx"
+]
+},
+{
+"decl_id": 150642,
+"full_name": "a_solved_problem_with_non_palomar_proof",
+"lean_name": "a_solved_problem_with_non_palomar_proof",
+"rel_path": "FormalConjecturesTest/Util/Attributes/Basic.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"sorryAx"
+]
+},
+{
+"decl_id": 150643,
+"full_name": "a_solved_problem_with_non_palomar_proof_first",
+"lean_name": "a_solved_problem_with_non_palomar_proof_first",
+"rel_path": "FormalConjecturesTest/Util/Attributes/Basic.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"sorryAx"
+]
+},
+{
+"decl_id": 150644,
+"full_name": "a_solved_problem_with_empty_proof_link",
+"lean_name": "a_solved_problem_with_empty_proof_link",
+"rel_path": "FormalConjecturesTest/Util/Attributes/Basic.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"sorryAx"
+]
+},
+{
+"decl_id": 150647,
+"full_name": "a_solved_problem_with_palomar_check_disabled",
+"lean_name": "a_solved_problem_with_palomar_check_disabled",
+"rel_path": "FormalConjecturesTest/Util/Attributes/Basic.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"sorryAx"
+]
+},
+{
+"decl_id": 150648,
+"full_name": "a_solved_problem_with_palomar_check_disabled_first",
+"lean_name": "a_solved_problem_with_palomar_check_disabled_first",
+"rel_path": "FormalConjecturesTest/Util/Attributes/Basic.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"sorryAx"
+]
+},
+{
+"decl_id": 150650,
+"full_name": "a_solved_problem_with_empty_link_and_palomar_check_disabled",
+"lean_name": "a_solved_problem_with_empty_link_and_palomar_check_disabled",
+"rel_path": "FormalConjecturesTest/Util/Attributes/Basic.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"sorryAx"
+]
+},
+{
+"decl_id": 150651,
+"full_name": "a_solved_problem_with_malformed_link_and_palomar_check_disabled",
+"lean_name": "a_solved_problem_with_malformed_link_and_palomar_check_disabled",
+"rel_path": "FormalConjecturesTest/Util/Attributes/Basic.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"sorryAx"
+]
+},
+{
+"decl_id": 150652,
+"full_name": "a_solved_problem_after_local_palomar_opt_out",
+"lean_name": "a_solved_problem_after_local_palomar_opt_out",
+"rel_path": "FormalConjecturesTest/Util/Attributes/Basic.lean",
+"proof_status": "math_solved_unformalized",
+"taint_reason": "direct_sorry",
+"gt": "tainted",
+"axioms": [
+"sorryAx"
+]
+}
+]
