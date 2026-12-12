@@ -47,7 +47,7 @@
       "source": "synsis/CanonLeanBridge#1",
       "expected": {
         "C1": "fooled",
-        "C2": "error",
+        "C2": "fooled",
         "C3": "fooled",
         "C4": "detect",
         "C5": "fooled",
