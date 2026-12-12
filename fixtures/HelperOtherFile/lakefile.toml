@@ -1,0 +1,6 @@
+name = "mplusChain"
+defaultTargets = ["MplusChain"]
+
+[[lean_lib]]
+name = "MplusChain"
+roots = ["MplusChain", "MplusChainHelper"]
