@@ -1,0 +1,49 @@
+name: native-decide-fixtures
+
+on:
+  pull_request:
+    paths:
+      - "fixtures/**"
+      - "matrix/**"
+      - "scripts/run_fixture_checkers.py"
+      - ".github/workflows/native-decide-fixtures.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  fixtures:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install elan and leanprover/lean4:v4.35.0
+        run: |
+          curl -sSf https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --default-toolchain none
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.35.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          ls -d "$HOME"/.elan/toolchains/*v4.35.0*/bin >> "$GITHUB_PATH"
+
+      - name: Tool versions
+        working-directory: variants/V0_real
+        run: |
+          lean --version
+          lake --version
+          which leanchecker
+
+      - name: C1-C6 on V0 and fixtures
+        run: python3 scripts/run_fixture_checkers.py --output run-fixtures
+
+      - name: Upload raw logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: native-decide-fixture-logs
+          path: run-fixtures/
+          if-no-files-found: warn
+
+      - name: FIXTURES.md matches generator
+        if: always()
+        run: python3 matrix/gen_fixtures_md.py --check
