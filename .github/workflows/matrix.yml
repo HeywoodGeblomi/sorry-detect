@@ -1,0 +1,68 @@
+name: matrix-drift
+
+# Fails when the frozen C1-C6 x V1-V5 detect/fooled matrix drifts, either
+# between README.md and RESULTS.md or against a fresh replay of the checkers.
+# Paths are filtered to keep Actions usage low.
+on:
+  push:
+    branches: [main]
+    paths: &paths
+      - "README.md"
+      - "RESULTS.md"
+      - "variants/**"
+      - "scripts/run_checkers.py"
+      - "scripts/check_matrix.py"
+      - ".github/workflows/matrix.yml"
+  pull_request:
+    paths: *paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: matrix-drift-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  matrix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: README and RESULTS agree
+        run: python3 scripts/check_matrix.py --docs-only
+
+      - name: Cache elan toolchain
+        uses: actions/cache@v4
+        with:
+          path: ~/.elan
+          key: elan-v4.35.0-${{ runner.os }}
+
+      - name: Install elan and leanprover/lean4:v4.35.0
+        run: |
+          if [ ! -x "$HOME/.elan/bin/elan" ]; then
+            curl -sSf https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --default-toolchain none
+          fi
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.35.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          ls -d "$HOME"/.elan/toolchains/*v4.35.0*/bin >> "$GITHUB_PATH"
+
+      - name: Tool versions
+        working-directory: variants/V0_real
+        run: |
+          lean --version
+          lake --version
+          which leanchecker
+
+      - name: Replay checkers and check for drift
+        run: python3 scripts/check_matrix.py --output run-replay
+
+      - name: Upload replay logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: matrix-replay-logs
+          path: run-replay/
+          if-no-files-found: warn
