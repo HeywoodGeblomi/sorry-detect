@@ -1,6 +1,9 @@
 name: native-decide-fixtures
 
 on:
+  push:
+    branches:
+      - main
   pull_request:
     paths:
       - "fixtures/**"
