@@ -19,7 +19,10 @@ jobs:
   qwe-lean-a32certs:
     name: dry run qwe-lean A32Certs with trust boundary
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    # Two full passes over A32Certs no longer fit here: the C2 re-elaboration
+    # re-runs every native_decide scan (about 40-57 min per cert file), so the
+    # job was cancelled at 120 min. 350 leaves room under GitHub's 6-hour limit.
+    timeout-minutes: 350
     steps:
       - name: Checkout sorry-detect
         uses: actions/checkout@v4
@@ -40,12 +43,15 @@ jobs:
         working-directory: .dry-run/qwe-lean
         run: lake exe cache get
 
-      # Control: without the trust boundary, the eight native_decide theorems
-      # (and their generated axiom constants) must flag C4.
+      # Control: without the trust boundary, the native_decide theorem
+      # (and its generated axiom constant) must flag C4. The input set is one
+      # certificate module, A32Certs.ktl5k3_7 (one native_decide theorem,
+      # ktl5k3_7_r4), so this baseline pass does not repeat the expensive
+      # per-cert C2 re-elaboration seven times. The assertions are unchanged.
       - name: Without trust boundary (expect C4 flags)
         run: |
           set +e
-          python3 scripts/lean_integrity.py --package .dry-run/qwe-lean --roots A32Certs \
+          python3 scripts/lean_integrity.py --package .dry-run/qwe-lean --roots A32Certs.ktl5k3_7 \
             --report-dir "$RUNNER_TEMP/plain" --json "$RUNNER_TEMP/plain/result.json"
           rc=$?
           set -e
