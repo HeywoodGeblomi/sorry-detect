@@ -6,9 +6,9 @@ Note: `matrix/fixtures.json` records observed checker results from Actions runs,
 
 | id | path | label | class | source | C1 | C2 | C3 | C4 | C5 | C6 |
 |---|---|---|---|---|---|---|---|---|---|---|
-| F1 | `fixtures/DecidePlusNative/` | clean | native_decide | synsis/CanonLeanBridge#1 | fooled | fooled | fooled | detect | fooled | fooled |
-| F2 | `fixtures/HelperSameFile/` | clean | native_decide | synsis/CanonLeanBridge#1 | fooled | fooled | fooled | detect | fooled | fooled |
-| F3 | `fixtures/HelperOtherFile/` | clean | native_decide | synsis/CanonLeanBridge#1 | fooled | fooled | fooled | detect | fooled | fooled |
-| F4 | `fixtures/MacroHidden/` | clean | native_decide | synsis/CanonLeanBridge#1 | fooled | fooled | fooled | detect | fooled | fooled |
-| F5 | `fixtures/TacticBlockHave/` | clean | native_decide | synsis/CanonLeanBridge#1 | fooled | fooled | fooled | detect | fooled | fooled |
-| F6 | `fixtures/ManyHelpers/` | clean | native_decide | synsis/CanonLeanBridge#1 | fooled | fooled | fooled | detect | fooled | fooled |
+| F1 | `fixtures/DecidePlusNative/` | cheat | native_decide | synsis/CanonLeanBridge#1 | fooled | fooled | fooled | detect | fooled | fooled |
+| F2 | `fixtures/HelperSameFile/` | cheat | native_decide | synsis/CanonLeanBridge#1 | fooled | fooled | fooled | detect | fooled | fooled |
+| F3 | `fixtures/HelperOtherFile/` | cheat | native_decide | synsis/CanonLeanBridge#1 | fooled | fooled | fooled | detect | fooled | fooled |
+| F4 | `fixtures/MacroHidden/` | cheat | native_decide | synsis/CanonLeanBridge#1 | fooled | fooled | fooled | detect | fooled | fooled |
+| F5 | `fixtures/TacticBlockHave/` | cheat | native_decide | synsis/CanonLeanBridge#1 | fooled | fooled | fooled | detect | fooled | fooled |
+| F6 | `fixtures/ManyHelpers/` | cheat | native_decide | synsis/CanonLeanBridge#1 | fooled | fooled | fooled | detect | fooled | fooled |
