@@ -1,0 +1,77 @@
+name: trust-boundary-self-test
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  self-test:
+    name: lean_integrity.py self-test (incl. trust boundary)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Self-test
+        run: python3 scripts/lean_integrity.py --self-test
+
+  qwe-lean-a32certs:
+    name: dry run qwe-lean A32Certs with trust boundary
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Checkout sorry-detect
+        uses: actions/checkout@v4
+
+      - name: Checkout qwe-lean at the trust-boundary merge
+        uses: actions/checkout@v4
+        with:
+          repository: HeywoodGeblomi/qwe-lean
+          ref: aa7a2f1cf0a9a4da682998d98e5aca792dc2910a
+          path: .dry-run/qwe-lean
+
+      - name: Install elan
+        run: |
+          curl -sSf https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Fetch Mathlib cache
+        working-directory: .dry-run/qwe-lean
+        run: lake exe cache get
+
+      # Control: without the trust boundary, the eight native_decide theorems
+      # (and their generated axiom constants) must flag C4.
+      - name: Without trust boundary (expect C4 flags)
+        run: |
+          set +e
+          python3 scripts/lean_integrity.py --package .dry-run/qwe-lean --roots A32Certs \
+            --report-dir "$RUNNER_TEMP/plain" --json "$RUNNER_TEMP/plain/result.json"
+          rc=$?
+          set -e
+          echo "exit code without trust boundary: $rc"
+          python3 - "$RUNNER_TEMP/plain/result.json" <<'PY'
+          import json, sys
+          r = json.load(open(sys.argv[1]))
+          c4 = [f for f in r["flags"] if f["checker"] == "C4"]
+          print("C4 flags without trust boundary:", len(c4))
+          for f in c4:
+              print("  ", f.get("decl"), f.get("outside"))
+          assert c4, "expected C4 to flag the native_decide theorems without a trust boundary"
+          PY
+
+      - name: With trust boundary
+        run: |
+          python3 scripts/lean_integrity.py --package .dry-run/qwe-lean --roots A32Certs \
+            --trust-boundary A32Certs/TRUST_BOUNDARY.json \
+            --report-dir "$RUNNER_TEMP/trusted" --json "$RUNNER_TEMP/trusted/result.json"
+
+      - name: Upload dry-run reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qwe-lean-a32certs-dry-run
+          path: |
+            ${{ runner.temp }}/plain
+            ${{ runner.temp }}/trusted
+          if-no-files-found: ignore

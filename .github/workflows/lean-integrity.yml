@@ -48,6 +48,17 @@ on:
         required: false
         type: string
         default: ""
+      trust-boundary:
+        description: >-
+          Trust-boundary manifest, relative to the package (for example
+          A32Certs/TRUST_BOUNDARY.json). Declarations it lists with exactly the
+          extra axioms it names are reported as trusted_native, NOT
+          kernel-checked, and do not fail the job. Undeclared native_decide
+          use, a declaration whose extra axioms differ from its entry, a stale
+          entry, or data drift still fails. Empty means no trust boundary.
+        required: false
+        type: string
+        default: ""
       extra-axioms:
         description: >-
           Comma-separated axiom names allowed in addition to propext,
@@ -116,6 +127,7 @@ jobs:
           INTEGRITY_EXCLUDE_MODULES: ${{ inputs['exclude-modules'] }}
           INTEGRITY_INCLUDE_MODULES: ${{ inputs['include-modules'] }}
           INTEGRITY_EXTRA_AXIOMS: ${{ inputs['extra-axioms'] }}
+          INTEGRITY_TRUST_BOUNDARY: ${{ inputs['trust-boundary'] }}
           INTEGRITY_FETCH_CACHE: ${{ inputs['fetch-cache'] }}
           INTEGRITY_BUILD_JOBS: ${{ inputs['build-jobs'] }}
         run: |
@@ -151,6 +163,9 @@ jobs:
           if [[ -n "$INTEGRITY_INCLUDE_MODULES" ]]; then
             read -r -a included <<< "$INTEGRITY_INCLUDE_MODULES"
             args+=(--include-modules "${included[@]}")
+          fi
+          if [[ -n "$INTEGRITY_TRUST_BOUNDARY" ]]; then
+            args+=(--trust-boundary "$INTEGRITY_TRUST_BOUNDARY")
           fi
           if [[ -n "$INTEGRITY_EXTRA_AXIOMS" ]]; then
             args+=(--extra-axioms "$INTEGRITY_EXTRA_AXIOMS")

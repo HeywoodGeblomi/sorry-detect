@@ -575,6 +575,7 @@ def check_axioms(
     allowed: set[str],
     declarations: list[str],
     namespaces: list[str],
+    trust: dict | None = None,
 ) -> dict:
     started = time.monotonic()
     work = package / ".lake" / "integrity"
@@ -620,29 +621,231 @@ def check_axioms(
         flags.append({"checker": "C4", "detail": "no declarations were found in the selected modules"})
     histogram: dict[str, int] = {}
     for row in rows:
-        outside = outside_allowlist(row["axioms"], allowed)
         key = ", ".join(row["axioms"]) if row["axioms"] else "(none)"
         histogram[key] = histogram.get(key, 0) + 1
-        if outside:
-            flags.append(
-                {
-                    "checker": "C4",
-                    "decl": row["decl"],
-                    "module": row["module"],
-                    "file": module_file(row["module"]),
-                    "axioms": row["axioms"],
-                    "outside": outside,
-                }
-            )
+    trusted: list[dict] = []
+    if trust is not None and not errors:
+        trust_flags, trusted = apply_trust_boundary(
+            rows, allowed, trust["entries"], trust["problems"], package, trust["data_doc"]
+        )
+        flags.extend(trust_flags)
+    else:
+        if trust is not None:
+            flags.extend({"checker": "C4", "detail": problem} for problem in trust["problems"])
+        for row in rows:
+            outside = outside_allowlist(row["axioms"], allowed)
+            if outside:
+                flags.append(
+                    {
+                        "checker": "C4",
+                        "decl": row["decl"],
+                        "module": row["module"],
+                        "file": module_file(row["module"]),
+                        "axioms": row["axioms"],
+                        "outside": outside,
+                    }
+                )
     rows.sort(key=lambda row: row["decl"])
     flags.sort(key=lambda flag: (flag.get("decl") or flag.get("module") or "", flag.get("detail", "")))
+    status = "flag" if flags else ("pass_trusted_native" if trusted else "pass")
     return {
-        "status": "flag" if flags else "pass",
+        "status": status,
         "flags": flags,
+        "trusted_native": trusted,
         "rows": rows,
         "histogram": histogram,
         "elapsed": time.monotonic() - started,
     }
+
+
+
+TRUST_NEVER = {"sorryAx"}
+DATA_DOC_RE = re.compile(r"/--\s*(.*?)\s*sha256\s+([0-9a-f]{64})")
+DATA_DEF_RE = re.compile(r"def\s+(\w+)\b")
+
+
+def load_trust_boundary(path: Path) -> tuple[dict[str, dict], list[str]]:
+    """Read a trust-boundary manifest (schema of qwe-lean A32Certs/TRUST_BOUNDARY.json).
+
+    Returns (declaration -> entry, problems). Any problem is a C4 flag.
+    """
+    problems: list[str] = []
+    entries: dict[str, dict] = {}
+    try:
+        doc = json.loads(path.read_text())
+    except Exception as exc:  # missing or malformed manifest is a failure
+        return entries, [f"trust-boundary manifest unreadable ({path.name}): {exc}"]
+    if (
+        not isinstance(doc, dict)
+        or doc.get("schema") != 1
+        or doc.get("trust") != "trusted_native"
+        or not isinstance(doc.get("entries"), list)
+    ):
+        return entries, ["trust-boundary manifest: need schema=1, trust='trusted_native', entries=[...]"]
+    base = set(BASE_ALLOWLIST)
+    for index, entry in enumerate(doc["entries"]):
+        name = entry.get("declaration") if isinstance(entry, dict) else None
+        if not isinstance(name, str) or not name:
+            problems.append(f"trust-boundary entry #{index}: missing 'declaration'")
+            continue
+        extra = entry.get("allowed_extra_axioms")
+        ok = (
+            isinstance(extra, list)
+            and bool(extra)
+            and all(isinstance(item, str) and item for item in extra)
+            and all(
+                isinstance(entry.get(key), str) and entry.get(key)
+                for key in ("reason", "data", "data_source", "data_sha256")
+            )
+        )
+        if not ok:
+            problems.append(
+                f"trust-boundary entry {name}: needs non-empty allowed_extra_axioms, reason, data, data_source, data_sha256"
+            )
+            continue
+        if name in entries:
+            problems.append(f"trust-boundary entry {name}: duplicate")
+            continue
+        bad = set(extra) & (base | TRUST_NEVER)
+        if bad:
+            problems.append(f"trust-boundary entry {name}: may not list {sorted(bad)} as an allowed extra axiom")
+            continue
+        entries[name] = entry
+    return entries, problems
+
+
+def data_docstrings(path: Path) -> dict[str, tuple[str, str]]:
+    """Data def name -> (docstring text, sha256), from docstrings that carry a sha256."""
+    found: dict[str, tuple[str, str]] = {}
+    pending: tuple[str, str] | None = None
+    for line in path.read_text().splitlines():
+        match = DATA_DOC_RE.match(line)
+        if match:
+            pending = (match.group(1), match.group(2))
+            continue
+        match = DATA_DEF_RE.match(line)
+        if match and pending:
+            found[match.group(1)] = pending
+            pending = None
+    return found
+
+
+def apply_trust_boundary(
+    rows: list[dict],
+    allowed: set[str],
+    entries: dict[str, dict],
+    problems: list[str],
+    package: Path,
+    data_doc: str,
+) -> tuple[list[dict], list[dict]]:
+    """Split C4 rows outside the allowlist into (flags, trusted_native).
+
+    A row is trusted_native only when it is a manifest declaration whose extra
+    axioms equal its entry exactly, or when it is a generated native_decide
+    axiom constant that a live entry lists and that depends on nothing beyond
+    itself. Every manifest entry must be live: its declaration is among the
+    checked rows and still has extra axioms, and its data hash and source match
+    the data docstring.
+    """
+    flags: list[dict] = [{"checker": "C4", "detail": problem} for problem in problems]
+    trusted: list[dict] = []
+    by_decl = {row["decl"]: row for row in rows}
+    generated: dict[str, str] = {}
+    live: set[str] = set()
+
+    hashes: dict[str, tuple[str, str]] | None = None
+    if entries and data_doc:
+        doc_path = package / data_doc
+        if doc_path.is_file():
+            hashes = data_docstrings(doc_path)
+        else:
+            flags.append({"checker": "C4", "detail": f"trust-boundary data docstrings not found: {data_doc}"})
+
+    for name, entry in entries.items():
+        row = by_decl.get(name)
+        if row is None:
+            flags.append(
+                {
+                    "checker": "C4",
+                    "decl": name,
+                    "detail": "STALE trust-boundary entry: declaration not among the checked declarations",
+                }
+            )
+            continue
+        if not outside_allowlist(row["axioms"], allowed):
+            flags.append(
+                {
+                    "checker": "C4",
+                    "decl": name,
+                    "detail": "STALE trust-boundary entry: no extra axioms any more; remove it from the manifest",
+                }
+            )
+            continue
+        live.add(name)
+        for axiom in entry["allowed_extra_axioms"]:
+            generated.setdefault(axiom, name)
+        if hashes is not None:
+            doc = hashes.get(entry["data"])
+            if doc is None:
+                flags.append(
+                    {"checker": "C4", "decl": name, "detail": f"trust-boundary data '{entry['data']}' not found in {data_doc}"}
+                )
+            else:
+                if doc[1] != entry["data_sha256"]:
+                    flags.append(
+                        {
+                            "checker": "C4",
+                            "decl": name,
+                            "detail": f"trust-boundary data_sha256 {entry['data_sha256'][:12]}.. != {data_doc} {doc[1][:12]}..",
+                        }
+                    )
+                if not doc[0].startswith(entry["data_source"]):
+                    flags.append(
+                        {
+                            "checker": "C4",
+                            "decl": name,
+                            "detail": f"trust-boundary data_source '{entry['data_source']}' != {data_doc} '{doc[0]}'",
+                        }
+                    )
+
+    for row in rows:
+        outside = outside_allowlist(row["axioms"], allowed)
+        if not outside:
+            continue
+        name = row["decl"]
+        entry = entries.get(name)
+        verdict = None
+        detail = ""
+        if entry is not None and name in live:
+            if set(outside) == set(entry["allowed_extra_axioms"]) and not (set(outside) & TRUST_NEVER):
+                verdict = name
+            else:
+                detail = (
+                    f"extra axioms {sorted(outside)} != trust-boundary entry {sorted(entry['allowed_extra_axioms'])}"
+                )
+        elif entry is None and name in generated and set(outside) <= {name}:
+            owner = generated[name]
+            owner_row = by_decl.get(owner)
+            if owner_row is not None and name in outside_allowlist(owner_row["axioms"], allowed):
+                verdict = owner
+        record = {
+            "checker": "C4",
+            "decl": name,
+            "module": row["module"],
+            "file": module_file(row["module"]),
+            "axioms": row["axioms"],
+            "outside": outside,
+        }
+        if verdict is not None:
+            trusted.append({**record, "trust": "trusted_native", "kernel_checked": False, "declared_for": verdict})
+        else:
+            if detail:
+                record["detail"] = detail
+            elif entries and entry is None:
+                record["detail"] = "not declared in the trust-boundary manifest"
+            flags.append(record)
+    trusted.sort(key=lambda item: item["decl"])
+    return flags, trusted
 
 
 def check_leanchecker(package: Path, modules: list[str]) -> dict:
@@ -721,10 +924,20 @@ def render_report(result: dict) -> str:
         ),
         f"extra axioms: {extra}",
         f"allowlist: {', '.join(BASE_ALLOWLIST)}",
+        "trust-boundary: " + (f"`{result['trust_boundary']}`" if result.get("trust_boundary") else "(none)"),
         "",
         f"result: **{result['status']}**",
         f"elapsed: {fmt_elapsed(result['elapsed'])}",
         f"declarations checked: {result['declarations_checked']}",
+    ]
+    if result.get("trust_boundary"):
+        trusted = result.get("trusted_native") or []
+        declared = sorted({item["declared_for"] for item in trusted if item["decl"] == item["declared_for"]})
+        lines.append(
+            f"trusted_native: {len(declared)} declared declaration(s), "
+            f"{len(trusted) - len(declared)} generated native_decide axiom constant(s), NOT kernel-checked"
+        )
+    lines += [
         "",
         "## Checkers",
         "",
@@ -739,6 +952,15 @@ def render_report(result: dict) -> str:
     else:
         for flag in result["flags"]:
             lines.extend(format_flag(flag))
+    if result.get("trust_boundary"):
+        trusted = result.get("trusted_native") or []
+        lines += ["", "## trusted_native (declared in the trust boundary, NOT kernel-checked)", ""]
+        if not trusted:
+            lines.append("(none)")
+        for item in trusted:
+            kind = "declared" if item["decl"] == item["declared_for"] else f"generated axiom of `{item['declared_for']}`"
+            lines.append(f"- `{item['decl']}` ({item['file']}): {kind}; kernel_checked=false")
+            lines.append("  - outside allowlist: `" + "`, `".join(item["outside"]) + "`")
     if result["histogram"]:
         lines += ["", "## Axiom sets", "", "| Axioms | Declarations |", "|---|---|"]
         for axioms, count in sorted(result["histogram"].items(), key=lambda item: (-item[1], item[0])):
@@ -802,12 +1024,109 @@ def self_test() -> int:
     expect(token_hits("axiom sorryAx : True\n") == [], "sorryAx identifier")
     expect(is_module_source("-- note\n\nmodule\n"), "module after comment")
     expect(not is_module_source("/- module -/\nimport Foo\n"), "module only in a comment")
+    trust_boundary_self_test(expect)
     if failures:
         for failure in failures:
             print(f"SELF_TEST {failure}", file=sys.stderr)
         return 1
     print("SELF_TEST ok")
     return 0
+
+
+def trust_boundary_self_test(expect) -> None:
+    """Pure-Python checks of the trust-boundary logic on synthetic C4 rows."""
+    import copy
+    import tempfile
+
+    allowed = set(BASE_ALLOWLIST)
+    names = ["best646_r0", "best646_r4"]
+    full = [f"QWE.Pruning.A32Cert.{n}" for n in names]
+
+    def ax(name: str) -> str:
+        return f"{name}._native.native_decide.ax_1_1"
+
+    manifest = {
+        "schema": 1,
+        "trust": "trusted_native",
+        "entries": [
+            {
+                "declaration": n,
+                "allowed_extra_axioms": [ax(n)],
+                "reason": "native_decide",
+                "data": "best646",
+                "data_source": "best646.txt",
+                "data_sha256": "a" * 64,
+            }
+            for n in full
+        ],
+    }
+    base_rows = [
+        {"decl": "QWE.Pruning.A32Cert.neg_pair", "module": "A32Certs.Negative", "axioms": ["propext"]},
+    ]
+    for n in full:
+        base_rows.append({"decl": n, "module": "A32Certs.best646", "axioms": ["propext", "Quot.sound", ax(n)]})
+        base_rows.append({"decl": ax(n), "module": "A32Certs.best646", "axioms": [ax(n)]})
+
+    with tempfile.TemporaryDirectory() as tmp:
+        pkg = Path(tmp)
+        (pkg / "A32Cert").mkdir()
+        (pkg / "A32Cert" / "Data.lean").write_text(
+            "/-- best646.txt (CheddyP); sha256 " + "a" * 64 + "; 646 words. -/\ndef best646 : List Nat := []\n"
+        )
+        mpath = pkg / "TRUST_BOUNDARY.json"
+
+        def run(doc, rows):
+            mpath.write_text(json.dumps(doc))
+            entries, problems = load_trust_boundary(mpath)
+            return apply_trust_boundary(rows, allowed, entries, problems, pkg, "A32Cert/Data.lean")
+
+        flags, trusted = run(manifest, base_rows)
+        expect(not flags, f"declared rows trusted: {flags}")
+        expect(len(trusted) == 4, f"two declarations plus two generated axioms: {len(trusted)}")
+        expect(all(item["kernel_checked"] is False for item in trusted), "trusted rows are not kernel-checked")
+
+        rows = base_rows + [
+            {"decl": "QWE.Other.sneaky", "module": "A32Certs.best646", "axioms": ["propext", ax(full[0])]}
+        ]
+        flags, trusted = run(manifest, rows)
+        expect(any(f.get("decl") == "QWE.Other.sneaky" for f in flags), "undeclared user of a native axiom flags")
+
+        rows = base_rows + [
+            {"decl": "QWE.Other.ax", "module": "A32Certs.best646", "axioms": ["QWE.Other.ax._native.native_decide.ax_1_1"]}
+        ]
+        flags, _ = run(manifest, rows)
+        expect(any(f.get("decl") == "QWE.Other.ax" for f in flags), "undeclared native_decide declaration flags")
+
+        rows = copy.deepcopy(base_rows)
+        rows[1]["axioms"] = rows[1]["axioms"] + ["Lean.ofReduceBool"]
+        flags, _ = run(manifest, rows)
+        expect(any(f.get("decl") == full[0] and "Lean.ofReduceBool" in f.get("outside", []) for f in flags),
+               "declared theorem with an extra undeclared axiom flags")
+
+        rows = [r for r in base_rows if r["decl"] not in (full[1], ax(full[1]))]
+        flags, _ = run(manifest, rows)
+        expect(any("STALE" in f.get("detail", "") and f.get("decl") == full[1] for f in flags), "missing entry is stale")
+
+        rows = copy.deepcopy(base_rows)
+        rows[3]["axioms"] = ["propext", "Quot.sound"]
+        flags, _ = run(manifest, rows)
+        expect(any("STALE" in f.get("detail", "") and f.get("decl") == full[1] for f in flags), "clean entry is stale")
+
+        doc = copy.deepcopy(manifest)
+        doc["entries"][0]["data_sha256"] = "b" * 64
+        flags, _ = run(doc, base_rows)
+        expect(any("data_sha256" in f.get("detail", "") for f in flags), "data drift flags")
+
+        doc = copy.deepcopy(manifest)
+        doc["entries"][0]["allowed_extra_axioms"] = ["sorryAx"]
+        flags, _ = run(doc, base_rows)
+        expect(any("may not list" in f.get("detail", "") for f in flags), "sorryAx cannot be declared")
+
+        mpath.write_text("{not json")
+        entries, problems = load_trust_boundary(mpath)
+        expect(bool(problems), "malformed manifest is a problem")
+        _, problems = load_trust_boundary(pkg / "missing.json")
+        expect(bool(problems), "missing manifest is a problem")
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
@@ -824,6 +1143,20 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--report-dir", type=Path, default=None)
     parser.add_argument("--json", type=Path, default=None)
     parser.add_argument("--self-test", action="store_true")
+    parser.add_argument(
+        "--trust-boundary",
+        default="",
+        dest="trust_boundary",
+        help="trust-boundary manifest (JSON, relative to the package). Declared native_decide "
+        "declarations are reported as trusted_native (NOT kernel-checked) instead of flagged; "
+        "undeclared, mismatched, or stale entries still flag.",
+    )
+    parser.add_argument(
+        "--trust-boundary-data-doc",
+        default="A32Cert/Data.lean",
+        dest="trust_boundary_data_doc",
+        help="Lean file whose data docstrings carry the sha256 each manifest entry names.",
+    )
     return parser.parse_args(argv)
 
 
@@ -852,6 +1185,16 @@ def main(argv: list[str] | None = None) -> int:
     for name in extra:
         validate_module_name(name)
     allowed = allowlist_of(extra)
+    trust = None
+    if args.trust_boundary:
+        manifest_path = package / args.trust_boundary
+        entries, problems = load_trust_boundary(manifest_path)
+        trust = {
+            "path": args.trust_boundary,
+            "entries": entries,
+            "problems": problems,
+            "data_doc": args.trust_boundary_data_doc,
+        }
 
     files = []
     for path in discover_lean_files(package):
@@ -911,7 +1254,14 @@ def main(argv: list[str] | None = None) -> int:
             }
         )
 
-    axiom_result = {"status": "not-run", "flags": [], "rows": [], "histogram": {}, "elapsed": 0.0}
+    axiom_result = {
+        "status": "not-run",
+        "flags": [],
+        "trusted_native": [],
+        "rows": [],
+        "histogram": {},
+        "elapsed": 0.0,
+    }
     if build["status"] == "pass":
         c2 = check_warnings(package, files)
         checkers["C2 warnings as errors"] = {"status": c2["status"], "elapsed": c2["elapsed"]}
@@ -921,7 +1271,7 @@ def main(argv: list[str] | None = None) -> int:
             kind = "module" if is_module_source(path.read_text()) else "plain"
             groups[kind].append(module)
         axiom_result = check_axioms(
-            package, groups, allowed, list(args.declarations), list(args.namespaces)
+            package, groups, allowed, list(args.declarations), list(args.namespaces), trust
         )
         checkers["C4 axioms"] = {"status": axiom_result["status"], "elapsed": axiom_result["elapsed"]}
         flags.extend(axiom_result["flags"])
@@ -944,6 +1294,8 @@ def main(argv: list[str] | None = None) -> int:
         "namespaces": list(args.namespaces),
         "declarations": list(args.declarations),
         "extra_axioms": extra,
+        "trust_boundary": args.trust_boundary or None,
+        "trusted_native": axiom_result.get("trusted_native", []),
         "status": "flag" if flags else "pass",
         "elapsed": time.monotonic() - started,
         "declarations_checked": len(axiom_result["rows"]),
