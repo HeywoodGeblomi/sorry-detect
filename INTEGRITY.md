@@ -75,29 +75,55 @@ GitHub will run that edited caller. The reusable workflow is not tamper-proof
 on its own. Making the check mandatory takes a repository ruleset that
 requires this workflow; that ruleset is a later change, not part of this one.
 
-## Isolating a native_decide library
+## Trust boundary for declared native_decide theorems
 
-`qwe-lean`'s `A32Certs` library is the `native_decide` scan. The kernel
-libraries `QWE`, `A32Cert`, and `A32Kernel` are not. A caller isolates the
-eight `A32Certs` modules by excluding that prefix:
+qwe-lean's A32Certs library holds eight native_decide theorems. Its own gate
+(qwe-lean PR #17, merge aa7a2f1) passes them only as trusted_native, listed in
+A32Certs/TRUST_BOUNDARY.json with the exact extra axiom each one depends on
+(<name>._native.native_decide.ax_1_1).
 
-`A32Certs.best646`, `A32Certs.ktl5k3_7`, `A32Certs.r2l5k3_9`,
-`A32Certs.r2l5k3_10`, `A32Certs.r2l5k3_11`, `A32Certs.te646a`,
-`A32Certs.te646b`, `A32Certs.Negative`.
+The earlier dry-run caller kept A32Certs out of the check with
+exclude-modules: A32Certs. That exclusion is no longer needed. A caller now
+checks A32Certs too and passes the manifest as trust-boundary:
 
 ```yaml
 jobs:
   integrity:
-    uses: HeywoodGeblomi/sorry-detect/.github/workflows/lean-integrity.yml@36860cbfe0939c24a316155c95451b7c78084ead
+    uses: HeywoodGeblomi/sorry-detect/.github/workflows/lean-integrity.yml@<commit with trust-boundary support>
     with:
       package: .
       roots: QWE A32Cert A32Kernel A32Certs
-      exclude-modules: A32Certs
+      trust-boundary: A32Certs/TRUST_BOUNDARY.json
       artifact-name: qwe-lean
 ```
 
-The same workflow pointed at `roots: A32Certs` reports those declarations and
-fails, because their `native_decide` axioms are outside the allowlist.
+With --trust-boundary PATH (workflow input trust-boundary), C4 handles a
+declaration whose axioms fall outside the allowlist as follows:
+
+- It is trusted_native when the manifest lists it and its extra axioms are
+  exactly the ones the entry names. The generated axiom constant
+  <name>._native.native_decide.ax_1_1 is trusted_native on the same terms when a
+  live entry lists it.
+- A trusted_native row is never counted as a pass. The report lists it in its
+  own "trusted_native (declared in the trust boundary, NOT kernel-checked)"
+  section, and result.json records it with kernel_checked=false. When nothing
+  is flagged and at least one row is trusted_native, C4 reports
+  pass_trusted_native.
+- It is a flag when it is not declared, when a declared theorem's extra axioms
+  differ from its entry (for example Lean.ofReduceBool appears as well), or
+  when the extra axiom is sorryAx.
+- The job also fails on a stale entry (the declaration is not among the checked
+  declarations, or it no longer has extra axioms), on a manifest whose data
+  sha256 or data source differs from the docstring in A32Cert/Data.lean
+  (--trust-boundary-data-doc changes that file), and on a missing or malformed
+  manifest.
+
+Without trust-boundary, C4 behaves as before: any axiom outside the allowlist
+flags.
+
+cw-lean's CWLean.Records is a separate case. cw-lean has no trust-boundary
+manifest, so its four native_decide-dependent declarations in CWLean.Records
+still flag C4. Replacing native_decide in CWLean.Records is tracked on its own.
 
 ## Local run
 
