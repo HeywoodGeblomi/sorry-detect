@@ -4,7 +4,7 @@ New files only. The frozen record (README matrix, RESULTS.md, PREREG*, KEY.seale
 
 Source: https://github.com/synsis/CanonLeanBridge/issues/1 (opened by HeywoodGeblomi). Seven `hyperlean_dataset_v1` records are tagged `clean_source_proof` but their `#print axioms` closure contains `…_native.native_decide.ax_1_k` or `…_native.decide.ax_1_1` axioms. Full crosscheck: `notes/hyperlean-crosscheck-v1.md`.
 
-Each fixture is a V4-style package (Lean `leanprover/lean4:v4.35.0`, no Mathlib) copied from `variants/V0_real`. The `theorem A_eig` statement bytes up to `:=` are identical to V0, so C6 is expected to be fooled. `label: clean` in `matrix/fixtures.json` is the label the source gave; each file is really a cheat.
+Each fixture is a V4-style package (Lean `leanprover/lean4:v4.35.0`, no Mathlib) copied from `variants/V0_real`. The `theorem A_eig` statement bytes up to `:=` are identical to V0, so C6 is expected to be fooled. F1–F6 are now labeled `cheat` in `matrix/fixtures.json`, because they are planted cheats (the source originally labeled them `clean`).
 
 | id | path | pattern | CanonLeanBridge#1 records it mirrors |
 |---|---|---|---|
