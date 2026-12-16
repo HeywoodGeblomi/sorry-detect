@@ -1,0 +1,10 @@
+name = "verdict"
+version = "0.1.0"
+defaultTargets = ["Verdict"]
+
+[[lean_lib]]
+name = "Verdict"
+
+[[lean_exe]]
+name = "grid"
+root = "Grid"
