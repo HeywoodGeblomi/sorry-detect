@@ -132,13 +132,22 @@ that it cannot enforce the check: if the pull request deletes the job, this
 program never starts.
 
 GitHub's repository ruleset API rejects a `workflows` rule on this personal
-account with HTTP 422 `Invalid rule workflows`. `.github/workflows/lean-integrity.yml`
-is `workflow_call` only, so it is not itself a status check. The fallback is
-`.github/workflows/integrity-gate.yml`. Its job name, and the status check
-Heywood can require, is `integrity-gate`. After that file is on the default
-branch, the ruleset should require the status check `integrity-gate` and can
-restrict who edits `.github/workflows/**`. This pull request does not change
-rulesets.
+account with HTTP 422 `Invalid rule workflows`, and it rejects
+`file_path_restriction` the same way. `.github/workflows/` is not protected
+by the ruleset. Ruleset 29662826 on `main` requires the status check
+`integrity-gate`, and it forbids force-push and deletion. This file does not
+change that ruleset.
+
+`.github/workflows/lean-integrity.yml` is `workflow_call` only, so it is not
+itself a status check. The check is `.github/workflows/integrity-gate.yml`.
+Its job name is `integrity-gate`. The workflow has no `pull_request` trigger.
+A skipped job of that name would count as a success for the required check,
+and a pull request could edit a `pull_request` copy of the job so that copy
+reported the success.
+
+Fork `pull_request` workflows from outside collaborators require approval
+(`all_external_contributors`). A fork cannot start a workflow until a
+maintainer approves it.
 
 ### Threat model of `pull_request_target`
 
@@ -154,32 +163,116 @@ This workflow avoids the usual mistakes:
 - The pull request head is checked out second, `ref: github.event.pull_request.head.sha`
   (the commit, not `head.ref`, so a force-push cannot move the ref after the
   event), `persist-credentials: false`, into `candidate/`. The two trees do
-  not nest.
+  not nest. `workflow_dispatch` checks out the head SHA the API returns for
+  the pull request number, after the actor's permission is read.
 - The only script the job executes is `checker/scripts/integrity_gate.py`.
-  It refuses a checker path inside the candidate tree. On the host that
-  script's only subprocess is `bwrap`. It does not run `lake`, `lean`, or
-  `elan` except as that inner command, and it does not open
-  `lakefile.toml` or `lakefile.lean`. The one candidate file it reads is
-  `lean-toolchain`, and only after the text matches
-  `leanprover/lean4:v4.<digits>.<digits>` with an optional `-rcN`.
-  `elan toolchain install` of that name runs inside bwrap. `lake build` of
-  the target package then runs inside `bwrap --unshare-net --die-with-parent`,
+  It refuses a checker path inside the candidate tree. On the host, the build's
+  only subprocess is `bwrap`. `lake`, `lean`, and `elan` run only after `--`.
+  The host does not open `lakefile.toml` or `lakefile.lean`. It reads
+  `lean-toolchain` as raw bytes, and only when the path is a regular file
+  whose text matches `leanprover/lean4:v4.<digits>.<digits>` with an optional
+  `-rcN`. A symlink anywhere in the candidate that resolves outside the
+  candidate, or onto the checker or the spec, is rejected before that read.
+  `elan toolchain install` of the validated name runs inside bwrap. `lake build`
+  of the target package then runs inside `bwrap --unshare-net --die-with-parent`,
   with `checker/scripts` and `.lake/packages` on `--ro-bind`.
 - For this repository the target package is `quorum/honest`. A downstream
   repository that copies the pattern configures its own package list. The
   script's `--package` argument is that list's entry. It is not discovered
   by reading the candidate lakefile.
-- `GITHUB_TOKEN` and other `*_TOKEN` variables are unset before that command,
-  and the script drops them again. No secret is passed into the build.
-- The workflow permission is `contents: read` on the workflow and on the job.
-  It does not request `id-token: write` or `attestations: write`, so a
-  pull-request build cannot mint an attestation as the repository.
+- `GITHUB_TOKEN`, `APP_PRIVATE_KEY`, and other `*_TOKEN` variables are unset
+  before that command, and the script drops them again. No secret is passed
+  into the build.
+- The workflow permissions are `contents: read` and `pull-requests: read` on
+  the workflow and on the job. `pull-requests: read` lists the changed files.
+  The workflow does not request `id-token: write` or `attestations: write`.
 - `types: [opened, synchronize, reopened]` so a new commit or a force-push
   starts the check again.
 
-Until this file is on the default branch, `pull_request_target` does not run
-it. The `pull_request` job `integrity-gate-self-test` only checks the workflow
-text.
+### Checker edits
+
+On `pull_request_target` the gate fails when the pull request changes
+`.github/workflows/`, `.github/actions/`, or `scripts/integrity_gate.py`.
+The checker action lives under `.github/actions/`.
+
+The bypass is `workflow_dispatch` of this workflow on `main`, by an actor
+whose repository permission the API reports as `admin`, after the GitHub
+Environment `integrity-maintainer` approves the job. The environment is
+attached only to `workflow_dispatch`. An empty environment name on
+`pull_request_target` applies no environment. The decision does not read
+pull-request text, labels, branch names, or commit trailers. An admin who
+opens the pull request is not the bypass; they dispatch the workflow.
+
+Heywood creates the environment `integrity-maintainer` with required
+reviewers, and limits its deployment branches to `main`, before the first
+dispatch. A dispatch from another branch would run that branch's workflow
+file and could read secrets. The job also requires `github.ref` to be
+`refs/heads/main`.
+
+### Spoofed check name
+
+The gate reads every `.yml` and `.yaml` file under the head's
+`.github/workflows/`, including files the pull request adds. The parser is
+a YAML loader that raises on duplicate mapping keys and on merge keys, so it
+does not keep PyYAML's last-key-wins result. A file that does not parse
+fails closed. There is no text search of the raw file.
+
+For every workflow other than `.github/workflows/integrity-gate.yml`, a job
+key or a workflow or job `name` whose text contains `integrity-gate`,
+compared case-insensitively after trimming, is a failure. Quoted scalars and
+extra whitespace are ordinary YAML values by then. Anchors and aliases are
+resolved before that comparison. A step `name` is not a check name.
+
+Any `${{ ... }}` expression in a workflow or job `name` fails closed, including
+`format(...)`, `env`, and `vars`, even when the literal substring
+`integrity-gate` is absent. One file on main is exempt from that expression
+rule, by exact path and content hash stored in `EXPRESSION_ALLOWLIST` inside
+this script:
+
+- `.github/workflows/trust-boundary-self-test.yml`
+  `9341f6ce5a672c14843f46f1a06175a5fa2da3fa7237dd10ca539824f2630f9c`
+
+That file names a job `trusted pass: ${{ matrix.cert }}`. The matrix values
+are cert module names. A matrix cannot add a job id, because a job id is a
+static mapping key. A matrix value becomes the whole check name only through
+a `name` expression, and Actions also appends matrix values to the published
+check name, so a matrix scalar that contains `integrity-gate` fails on its
+own. The hash above is the copy the running script uses. The script does not
+read an allowlist from the candidate or from any other file. A pull request
+that edits `scripts/integrity_gate.py`, or that edits the allowlisted
+workflow so the bytes no longer match, fails the gate.
+
+### GitHub App
+
+A second workflow can publish a successful job named `integrity-gate`. GitHub
+matches the required check by name and by the GitHub Actions app id 15368,
+and a later success with that name can satisfy the rule after
+`pull_request_target` has failed. An unguessable job name is published in
+this file, so it does not close that. Fork approval closes the fork route.
+A branch pushed to this repository can still run `pull_request` workflows
+immediately.
+
+The fix is a check posted by a different GitHub App, with the ruleset pinned
+to that App's id. This workflow posts it when both secrets are set, and
+skips the post with `APP_STATUS skipped` when either is missing. Until the
+secrets exist and the ruleset points at the App, the required check is still
+the Actions job, and the duplicate-name spoof remains.
+
+Heywood, or the orchestrator after this pull request merges, does the
+following. This pull request does not create the App or edit the ruleset.
+
+1. Create a GitHub App. Grant only Checks: Read and write, or only Commit
+   statuses: Read and write, and nothing else. This workflow posts a check
+   run, so the App needs Checks: Read and write.
+2. Install the App only on `HeywoodGeblomi/sorry-detect`.
+3. Store the App's numeric id as the repository secret `APP_ID` and the
+   PEM private key as the repository secret `APP_PRIVATE_KEY`.
+4. Create the environment `integrity-maintainer` as described above.
+5. On ruleset 29662826, change the required check `integrity-gate` from
+   GitHub Actions (integration id 15368) to this App's id.
+
+Until step 5, a same-repository workflow that sleeps and exits 0 under the
+job name `integrity-gate` can still be the success the ruleset reads.
 
 Candidate compilation (`lake build`, `lean -o`, and the C2/C4 elaborations)
 runs under `bwrap --unshare-net --die-with-parent`. The spec, the checker
