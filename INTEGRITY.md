@@ -175,7 +175,8 @@ This workflow avoids the usual mistakes:
   candidate, or onto the checker or the spec, is rejected before that read.
   `elan toolchain install` of the validated name runs inside bwrap. `lake build`
   of the target package then runs inside `bwrap --unshare-net --die-with-parent`,
-  with `checker/scripts` and `.lake/packages` on `--ro-bind`.
+  with `checker/scripts` on `--ro-bind`. `.lake/packages` is a throwaway
+  writable layer over the unchanged host tree.
 - For this repository the target package is `quorum/honest`. A downstream
   repository that copies the pattern configures its own package list. The
   script's `--package` argument is that list's entry. It is not discovered
@@ -230,7 +231,7 @@ rule, by exact path and content hash stored in `EXPRESSION_ALLOWLIST` inside
 this script:
 
 - `.github/workflows/trust-boundary-self-test.yml`
-  `9341f6ce5a672c14843f46f1a06175a5fa2da3fa7237dd10ca539824f2630f9c`
+  `961e6a1d197db53739f8d8b3809ebc1039cc6d665f8f6865407d7113f22b9421`
 
 That file names a job `trusted pass: ${{ matrix.cert }}`. The matrix values
 are cert module names. A matrix cannot add a job id, because a job id is a
@@ -275,8 +276,13 @@ Until step 5, a same-repository workflow that sleeps and exits 0 under the
 job name `integrity-gate` can still be the success the ruleset reads.
 
 Candidate compilation (`lake build`, `lean -o`, and the C2/C4 elaborations)
-runs under `bwrap --unshare-net --die-with-parent`. The spec, the checker
-scripts, and `.lake/packages` are `--ro-bind`. Only `.lake/build` is writable.
+runs under `bwrap --unshare-net --die-with-parent`. The spec and the checker
+scripts are `--ro-bind`. `.lake/packages` is mounted as a throwaway writable
+layer: `bwrap --overlay-src` and `--tmp-overlay` when this bubblewrap has
+them, otherwise a scratch copy (`cp -a --reflink=auto`) bind-mounted over
+that path and discarded after the run. The host packages tree is hashed
+before the sandboxed commands and again at the end. A change fails the run.
+Only `.lake/build` is a writable host directory.
 `sandbox/escape/EscapeWrite.lean` tries to overwrite the spec during
 `initialize` and must fail. `sandbox/escape/EscapeNet.lean` tries an outbound
 TCP connect during `initialize` and must fail. Those are separate tests.

@@ -45,6 +45,14 @@ jobs:
           sudo apt-get install -y bubblewrap
           sudo mkdir -p "/run/user/$(id -u)"
 
+      - name: Install the escape-fixture toolchain
+        run: |
+          set -euo pipefail
+          export PATH="$HOME/.elan/bin:$PATH"
+          tc=$(tr -d '[:space:]' < sandbox/escape/lean-toolchain)
+          echo "package toolchain: $tc"
+          elan toolchain install "$tc"
+
       - name: Pin, digest, and escape tests
         run: |
           python3 scripts/pin_checker.py --self-test

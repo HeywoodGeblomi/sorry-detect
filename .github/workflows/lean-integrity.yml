@@ -153,7 +153,6 @@ jobs:
           echo "bwrap smoke test passed"
 
       - name: Install the package toolchain
-        if: inputs.c5 == 'quorum'
         run: |
           set -euo pipefail
           export PATH="$HOME/.elan/bin:$PATH"

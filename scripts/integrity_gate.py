@@ -53,7 +53,7 @@ PROTECTED_FILES = {"scripts/integrity_gate.py"}
 # check name only through that expression, and any other bytes drop the pin.
 EXPRESSION_ALLOWLIST = {
     ".github/workflows/trust-boundary-self-test.yml": (
-        "9341f6ce5a672c14843f46f1a06175a5fa2da3fa7237dd10ca539824f2630f9c"
+        "961e6a1d197db53739f8d8b3809ebc1039cc6d665f8f6865407d7113f22b9421"
     ),
 }
 
@@ -293,7 +293,10 @@ def sandboxed_build(checker: Path, candidate: Path, package_rel: str) -> dict:
     scripts = str((checker / "scripts").resolve())
     if scripts not in cmd or cmd[cmd.index(scripts) - 1] != "--ro-bind":
         raise SystemExit("checker scripts are not a --ro-bind mount")
-    rec = run_bwrap(cmd)
+    try:
+        rec = run_bwrap(cmd)
+    finally:
+        sandbox_build.finish_packages_guard()
     return {
         "cmd": cmd,
         "exit_code": rec.returncode,
@@ -686,7 +689,7 @@ def self_test() -> int:
             failures.append(f"allowlist accepted {bad!r}")
 
     source = Path(__file__).read_text(encoding="utf-8")
-    if "EXPRESSION_ALLOWLIST" not in source or "9341f6ce5a672c14843f46f1a06175a5fa2da3fa7237dd10ca539824f2630f9c" not in source:
+    if "EXPRESSION_ALLOWLIST" not in source or "961e6a1d197db53739f8d8b3809ebc1039cc6d665f8f6865407d7113f22b9421" not in source:
         failures.append("the trusted script does not embed the allowlist hash")
 
     fixtures = {

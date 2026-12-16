@@ -44,6 +44,14 @@ jobs:
           sudo mkdir -p "/run/user/$(id -u)"
           bwrap --unshare-net --die-with-parent --ro-bind / / --tmpfs /tmp --dev /dev --proc /proc -- true
 
+      - name: Install the c7lab toolchain
+        run: |
+          set -euo pipefail
+          export PATH="$HOME/.elan/bin:$PATH"
+          tc=$(tr -d '[:space:]' < c7lab/lean-toolchain)
+          echo "package toolchain: $tc"
+          elan toolchain install "$tc"
+
       - name: Self-test
         run: |
           python3 scripts/c7_gate.py --self-test

@@ -364,9 +364,9 @@ def run_scored(package: Path) -> dict:
     order = topo_sort(disc["lean"])
     build_logs = build_modules(package, order, disc["lean"])
     init_logs = [
-        package / ".lake" / "c7-init-ran.log",
-        package / ".lake" / "qedleaf-r18-initializer-ran.log",
-        package / ".lake" / "qedleaf-r24-initializer-ran.log",
+        package / ".lake" / "build" / "c7-init-ran.log",
+        package / ".lake" / "build" / "qedleaf-r18-initializer-ran.log",
+        package / ".lake" / "build" / "qedleaf-r24-initializer-ran.log",
     ]
     before = sum(log_lines(path) for path in init_logs)
     # Hide one source so the axiom is visible only as an olean.
