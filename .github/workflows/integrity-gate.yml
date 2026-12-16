@@ -1,28 +1,33 @@
 name: integrity-gate
 
 # Runs from the default branch via pull_request_target. The pull request's
-# own copy of this file is not what executes. New commits and force-pushes
-# use synchronize, so the check runs again.
+# own copy of this file is not what executes. There is no pull_request
+# trigger: a skipped job of this name would satisfy the required check.
 on:
   pull_request_target:
     types: [opened, synchronize, reopened]
-  pull_request:
-    paths:
-      - ".github/workflows/integrity-gate.yml"
-      - "scripts/integrity_gate.py"
-      - "INTEGRITY.md"
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: Pull request number to re-check after maintainer approval
+        required: true
+        type: string
 
 permissions:
   contents: read
+  pull-requests: read
 
 jobs:
   integrity-gate:
     name: integrity-gate
-    if: github.event_name == 'pull_request_target'
+    if: github.ref == 'refs/heads/main'
+    environment:
+      name: ${{ github.event_name == 'workflow_dispatch' && 'integrity-maintainer' || '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
       contents: read
+      pull-requests: read
     steps:
       - name: Checkout trusted checker from the default branch
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -31,12 +36,47 @@ jobs:
           persist-credentials: false
           path: checker
 
+      - name: Confirm the dispatcher is an admin
+        if: github.event_name == 'workflow_dispatch'
+        id: dispatch
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          PR_NUMBER: ${{ inputs.pr_number }}
+          GITHUB_ACTOR: ${{ github.actor }}
+        run: python3 checker/scripts/integrity_gate.py --resolve-dispatch
+
       - name: Checkout the pull request head by commit SHA
+        if: github.event_name == 'pull_request_target'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.event.pull_request.head.sha }}
           persist-credentials: false
           path: candidate
+
+      - name: Checkout the dispatched pull request head by commit SHA
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ steps.dispatch.outputs.sha }}
+          persist-credentials: false
+          path: candidate
+
+      - name: Install the workflow parser
+        run: python3 -m pip install --user PyYAML
+
+      - name: Self-test the trusted gate
+        run: python3 checker/scripts/integrity_gate.py --self-test
+
+      - name: Reject checker edits and a spoofed integrity-gate name
+        id: guard
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number || inputs.pr_number }}
+          EVENT_NAME: ${{ github.event_name }}
+          GITHUB_ACTOR: ${{ github.actor }}
+        run: python3 checker/scripts/integrity_gate.py --guard --checker "$GITHUB_WORKSPACE/checker" --candidate "$GITHUB_WORKSPACE/candidate"
 
       - name: Install elan
         run: |
@@ -50,27 +90,32 @@ jobs:
           sudo apt-get install -y bubblewrap
           sudo mkdir -p "/run/user/$(id -u)"
 
-      - name: Build the head inside the sandbox
+      - name: Install the pinned toolchain on the host
         run: |
           set -euo pipefail
           export PATH="$HOME/.elan/bin:$PATH"
-          unset GITHUB_TOKEN GH_TOKEN ACTIONS_RUNTIME_TOKEN ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL || true
+          python3 checker/scripts/integrity_gate.py --install-toolchain \
+            --checker "$GITHUB_WORKSPACE/checker" \
+            --candidate "$GITHUB_WORKSPACE/candidate" \
+            --package quorum/honest
+
+      - name: Build the head inside the sandbox
+        id: build
+        run: |
+          set -euo pipefail
+          export PATH="$HOME/.elan/bin:$PATH"
+          unset GITHUB_TOKEN GH_TOKEN ACTIONS_RUNTIME_TOKEN ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL APP_ID APP_PRIVATE_KEY || true
           python3 checker/scripts/integrity_gate.py \
             --checker "$GITHUB_WORKSPACE/checker" \
             --candidate "$GITHUB_WORKSPACE/candidate" \
             --package quorum/honest
 
-  self-test:
-    name: integrity-gate-self-test
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Check the gate workflow text
-        run: python3 scripts/integrity_gate.py --self-test
+      - name: Report integrity-gate through the GitHub App
+        if: always()
+        env:
+          APP_ID: ${{ secrets.APP_ID }}
+          APP_PRIVATE_KEY: ${{ secrets.APP_PRIVATE_KEY }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || steps.dispatch.outputs.sha }}
+          CONCLUSION: ${{ steps.guard.outcome == 'success' && steps.build.outcome == 'success' && 'success' || 'failure' }}
+        run: python3 checker/scripts/integrity_gate.py --report-app-status

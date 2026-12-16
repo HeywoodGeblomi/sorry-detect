@@ -138,6 +138,32 @@ def finish_packages_guard() -> None:
         )
 
 
+def elan_sandbox_args() -> list[str]:
+    """Keep elan's installed toolchains readable and its settings writable only in tmp.
+
+    ``--ro-bind / /`` makes ``~/.elan/settings.toml`` read-only. A tmpfs on the
+    elan directory absorbs those writes. The toolchains directory is then
+    mounted read-only again, so the sandbox cannot replace a compiler.
+    """
+    home = Path(os.environ.get("ELAN_HOME", Path.home() / ".elan"))
+    toolchains = home / "toolchains"
+    bindir = home / "bin"
+    if not toolchains.is_dir():
+        return []
+    # ``lake`` on PATH is ``~/.elan/bin/lake``. The tmpfs hides that directory,
+    # so the proxies have to be mounted back read-only next to the compilers.
+    args = [
+        "--tmpfs",
+        str(home),
+        "--ro-bind",
+        str(toolchains),
+        str(toolchains),
+    ]
+    if bindir.is_dir():
+        args += ["--ro-bind", str(bindir), str(bindir)]
+    return args
+
+
 def bwrap_command(
     package: Path,
     inner: list[str],
@@ -167,6 +193,7 @@ def bwrap_command(
         "--bind",
         str(build),
         str(build),
+        *elan_sandbox_args(),
     ]
     packages = package / ".lake" / "packages"
     if packages.is_dir():
