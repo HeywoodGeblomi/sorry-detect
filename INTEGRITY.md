@@ -199,8 +199,19 @@ This workflow avoids the usual mistakes:
 ### Checker edits
 
 On `pull_request_target` the gate fails when the pull request changes
-`.github/workflows/`, `.github/actions/`, or `scripts/integrity_gate.py`.
-The checker action lives under `.github/actions/`.
+`.github/workflows/`, `.github/actions/`, `scripts/`, or `verdict/`.
+The checker action lives under `.github/actions/`. `scripts/` includes
+`scripts/integrity_gate.py` and `scripts/pin_checker.py`. `verdict/` is the
+Lean reducer. A change to `README.md` or `quorum/honest/Honest.lean` does
+not trip this list.
+
+Since 2 December 2026, GitHub blocks `pull_request_target` on public
+repositories unless an Actions event policy allows that event for this
+workflow. A blocked run is `startup_failure` with no jobs, which actionlint
+does not report: both the default-branch file and this file pass actionlint
+1.7.12. The policy is a repository setting, not a line in the workflow.
+Until it allows `pull_request_target` for `.github/workflows/integrity-gate.yml`,
+the required check never posts a status.
 
 The bypass is `workflow_dispatch` of this workflow on `main`, by an actor
 whose repository permission the API reports as `admin`, after the GitHub

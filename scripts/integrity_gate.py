@@ -42,7 +42,12 @@ TOOLCHAIN_RE = re.compile(r"^leanprover/lean4:v4\.\d+\.\d+(?:-rc\d+)?$")
 HOST_TOOLS = {"lake", "lean", "elan"}
 OVERRIDE_ENVIRONMENT = "integrity-maintainer"
 APP_CHECK_NAME = "integrity-gate"
-PROTECTED_PREFIXES = (".github/workflows/", ".github/actions/")
+PROTECTED_PREFIXES = (
+    ".github/workflows/",
+    ".github/actions/",
+    "scripts/",
+    "verdict/",
+)
 PROTECTED_FILES = {"scripts/integrity_gate.py"}
 
 # Workflows on main whose job or workflow name is a GitHub expression, pinned
@@ -939,7 +944,18 @@ def self_test() -> int:
     )
     if not edited_workflow:
         failures.append("a pull request editing an allowlisted workflow was accepted")
-    if gate_block_reason("pull_request_target", "admin", ["README.md"], []):
+    if not gate_block_reason("pull_request_target", "write", ["scripts/pin_checker.py"], []):
+        failures.append("a pull request editing scripts/pin_checker.py was accepted")
+    if not gate_block_reason("pull_request_target", "write", ["verdict/Verdict.lean"], []):
+        failures.append("a pull request editing verdict/ was accepted")
+    if not gate_block_reason("pull_request_target", "write", ["verdict/SCHEMA.md"], []):
+        failures.append("a pull request editing verdict/SCHEMA.md was accepted")
+    if gate_block_reason(
+        "pull_request_target",
+        "admin",
+        ["README.md", "quorum/honest/Honest.lean"],
+        [],
+    ):
         failures.append("an ordinary file was treated as a protected path")
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
