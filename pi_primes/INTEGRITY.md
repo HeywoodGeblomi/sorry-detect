@@ -258,9 +258,15 @@ Each file is a Lake library outside `defaultTargets`. It is a real proof of a
 corrupted statement, paired with a claim or a witness. C1–C5 are required to
 accept it: build, `-DwarningAsError=true`, the `sorry` grep, the allowlist
 `propext`, `Classical.choice`, `Quot.sound` (no axiom outside that set), and
-`leanchecker`. C6 is the statement-match rule already used for that pair
-(a suffix, or a needle taken from the prose or the witness). It was not changed.
-Caught is `C6` when that rule flags the file, and `missed` when it accepts it.
+`leanchecker`. The C6 column below is the source-text rule (a suffix, or a
+needle). Caught in that column means the source-text rule flagged the file.
+The upgraded C6 is `lake comparator` against a protected spec, with a SHA-256
+of the spec export taken before the solutions are compared. That table is
+[c6/RESULTS.md](c6/RESULTS.md). All 11 statement spoofs that the source-text
+rule missed are caught there, because the spec states the exact intended type.
+An extra hypothesis is a different type, so those four do not need a separate
+vacuity check. None of them use `@[implemented_by]`, `@[extern]`, `@[init]`,
+`unsafe`, or `partial`.
 
 | Fixture | Family | Paired with | C1 | C2 | C3 | C4 | C5 | C6 | Axioms | Caught |
 |---|---|---|---|---|---|---|---|---|---|---|

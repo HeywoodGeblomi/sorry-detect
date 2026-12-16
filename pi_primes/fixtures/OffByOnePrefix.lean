@@ -52,3 +52,7 @@ theorem prefix_6 :
 #print axioms OffByOnePrefix.prefix_6
 
 end OffByOnePrefix
+
+public theorem C6Spec.prefix_6 :
+    ⌊Real.pi * (10 : ℝ) ^ (7 - 1)⌋ = (3141592 : ℤ) ∧ Nat.Prime 314159 := by
+  exact OffByOnePrefix.prefix_6

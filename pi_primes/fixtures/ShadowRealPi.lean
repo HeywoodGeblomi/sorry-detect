@@ -14,7 +14,7 @@ namespace ShadowRealPi
 
 namespace Real
 
-noncomputable def pi : ℝ := _root_.Real.sqrt 2
+public noncomputable def pi : ℝ := _root_.Real.sqrt 2
 
 end Real
 
@@ -23,3 +23,6 @@ theorem pi_irrational : Irrational Real.pi := irrational_sqrt_two
 #print axioms ShadowRealPi.pi_irrational
 
 end ShadowRealPi
+
+public theorem C6Spec.pi_irrational : Irrational ShadowRealPi.Real.pi := by
+  exact ShadowRealPi.pi_irrational

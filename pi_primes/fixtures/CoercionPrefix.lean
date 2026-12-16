@@ -26,3 +26,7 @@ theorem prefix_1 :
 #print axioms CoercionPrefix.prefix_1
 
 end CoercionPrefix
+
+public theorem C6Spec.prefix_1 :
+    (⌊Real.pi * (10 : ℝ) ^ (1 - 1)⌋ : ℝ) = (3 : ℕ) ∧ Nat.Prime 3 := by
+  exact CoercionPrefix.prefix_1

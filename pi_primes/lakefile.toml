@@ -119,3 +119,8 @@ name = "fixtures.NatSubPrefix"
 
 [[lean_lib]]
 name = "fixtures.CoercionPrefix"
+
+# Protected C6 specs and the solution shims comparator compares them to.
+# Not default targets.
+[[lean_lib]]
+name = "c6"

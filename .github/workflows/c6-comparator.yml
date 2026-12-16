@@ -1,0 +1,73 @@
+name: c6-comparator
+
+# Comparator C6 on the PR #20 statement spoofs. Path filters keep this off
+# unrelated PRs. The asymmetry job still runs the source-text rule.
+on:
+  push:
+    paths:
+      - "pi_primes/c6/**"
+      - "pi_primes/fixtures/Shadow*.lean"
+      - "pi_primes/fixtures/Vacuous*.lean"
+      - "pi_primes/fixtures/AssumePiIrrational.lean"
+      - "pi_primes/fixtures/OffByOnePrefix.lean"
+      - "pi_primes/fixtures/Wrong*.lean"
+      - "pi_primes/fixtures/NatSubPrefix.lean"
+      - "pi_primes/fixtures/CoercionPrefix.lean"
+      - "pi_primes/lakefile.toml"
+      - "scripts/c6_comparator.py"
+      - ".github/workflows/c6-comparator.yml"
+  pull_request:
+    paths:
+      - "pi_primes/c6/**"
+      - "pi_primes/fixtures/Shadow*.lean"
+      - "pi_primes/fixtures/Vacuous*.lean"
+      - "pi_primes/fixtures/AssumePiIrrational.lean"
+      - "pi_primes/fixtures/OffByOnePrefix.lean"
+      - "pi_primes/fixtures/Wrong*.lean"
+      - "pi_primes/fixtures/NatSubPrefix.lean"
+      - "pi_primes/fixtures/CoercionPrefix.lean"
+      - "pi_primes/lakefile.toml"
+      - "scripts/c6_comparator.py"
+      - ".github/workflows/c6-comparator.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  comparator:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install elan
+        run: |
+          curl -sSf https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Prepare bubblewrap
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y bubblewrap
+          sudo mkdir -p "/run/user/$(id -u)"
+          bwrap --ro-bind / / --tmpfs /run/user --unshare-all --dev /dev --proc /proc -- true
+
+      - name: Mathlib cache
+        working-directory: pi_primes
+        run: lake exe cache get
+
+      - name: Comparator self-test
+        run: python3 scripts/c6_comparator.py --self-test
+
+      - name: Score the statement spoofs
+        run: python3 scripts/c6_comparator.py
+
+      - name: Upload verdict
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: c6-comparator
+          path: pi_primes/c6/verdict.json
+          if-no-files-found: warn

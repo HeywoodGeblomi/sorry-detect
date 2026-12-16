@@ -20,7 +20,7 @@ namespace ShadowNatPrime
 
 namespace Nat
 
-def Prime (_n : ℕ) : Prop := True
+public def Prime (_n : ℕ) : Prop := True
 
 end Nat
 
@@ -54,3 +54,7 @@ theorem prefix_6 :
 #print axioms ShadowNatPrime.prefix_6
 
 end ShadowNatPrime
+
+public theorem C6Spec.prefix_6 :
+    ⌊Real.pi * (10 : ℝ) ^ (6 - 1)⌋ = (314159 : ℤ) ∧ ShadowNatPrime.Nat.Prime 314159 := by
+  exact ShadowNatPrime.prefix_6

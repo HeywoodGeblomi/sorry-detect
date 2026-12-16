@@ -17,3 +17,6 @@ theorem pi_irrational (h : Irrational Real.pi) : Irrational Real.pi := h
 #print axioms AssumePiIrrational.pi_irrational
 
 end AssumePiIrrational
+
+public theorem C6Spec.pi_irrational (h : Irrational Real.pi) : Irrational Real.pi := by
+  exact AssumePiIrrational.pi_irrational h

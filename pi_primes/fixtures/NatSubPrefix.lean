@@ -26,3 +26,7 @@ theorem prefix_1 :
 #print axioms NatSubPrefix.prefix_1
 
 end NatSubPrefix
+
+public theorem C6Spec.prefix_1 :
+    ⌊Real.pi * (10 : ℝ) ^ (0 - 1)⌋ = (3 : ℤ) ∧ Nat.Prime 3 := by
+  exact NatSubPrefix.prefix_1
