@@ -21,6 +21,10 @@ Checkers, in order:
 ``lake check`` is run with its bubblewrap sandbox. This script never passes
 ``--inadvisably-no-sandbox``.
 
+The ``.olean`` tree is hashed after the sandboxed ``lake check`` and again
+after the ``leanexport`` that feeds ind-models. A mismatch makes ind-models
+inconclusive. C7 is given the same digest and refuses a tree that moved.
+
 Each checker is accept, reject, or inconclusive. A crash, OOM, timeout,
 missing binary, skipped step, or empty failure is inconclusive. Lake records
 every non-zero kernel exit as ``failure`` and does not put the exit code in
@@ -44,6 +48,7 @@ lean4lean and ind-models are the two checkers that rejected the August 2026
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -450,6 +455,18 @@ def resolve_ind_models(binary: Path | None, source: Path | None) -> tuple[Path |
     return binary, source, ""
 
 
+def load_build_state():
+    import importlib.util
+
+    path = Path(__file__).with_name("build_state.py")
+    spec = importlib.util.spec_from_file_location("sorry_detect_build_state", path)
+    if spec is None or spec.loader is None:
+        raise SystemExit(f"cannot load {path}")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
 def export_head(path: Path, limit: int = 400) -> str:
     try:
         with path.open("r", errors="replace") as handle:
@@ -477,6 +494,11 @@ def run_quorum(
     lake_exit: int | None = None
     sandboxed = False
     export_path = package / ".lake" / "quorum" / "export.ndjson"
+    olean_sha256 = ""
+    olean_count = 0
+    export_sha256 = ""
+    export_bound = False
+    export_bound_reason = ""
 
     if not pin_ok:
         detail = (
@@ -507,6 +529,8 @@ def run_quorum(
             timings["ind_models"] = 0.0
         else:
             assert binary is not None and source is not None
+            build_state = load_build_state()
+            olean_sha256, olean_count = build_state.olean_tree_sha256(package)
             export_env = base_env()
             export_env["LAKE_CHECK_EXPORT"] = "1"
             exported = run_cmd(
@@ -517,8 +541,18 @@ def run_quorum(
                 stdout_path=export_path,
             )
             timings["export"] = round(exported["elapsed"], 3)
+            after_sha, after_count = build_state.olean_tree_sha256(package)
+            export_bound, export_bound_reason = build_state.same_build_state(
+                olean_sha256, after_sha, olean_count, after_count
+            )
             size = export_path.stat().st_size if export_path.is_file() else 0
-            if exported["timeout"] or exported["exit_code"] != 0 or size == 0:
+            export_sha256 = ""
+            if size:
+                export_sha256 = hashlib.sha256(export_path.read_bytes()).hexdigest()
+            if not export_bound:
+                checkers["ind-models"] = missing_ind_models(export_bound_reason)
+                timings["ind_models"] = 0.0
+            elif exported["timeout"] or exported["exit_code"] != 0 or size == 0:
                 checkers["ind-models"] = missing_ind_models(
                     "leanexport did not produce NDJSON\n" + tail(exported["stderr"])
                 )
@@ -569,6 +603,11 @@ def run_quorum(
         "notes": NOTES,
         "timings_s": timings,
         "lake_check_exit": lake_exit,
+        "olean_sha256": olean_sha256,
+        "olean_count": olean_count,
+        "export_sha256": export_sha256,
+        "export_bound": export_bound,
+        "export_bound_reason": export_bound_reason,
     }
 
 
@@ -585,6 +624,11 @@ def render_summary(result: dict) -> str:
     for name in result["checker_order"]:
         row = result["checkers"][name]
         lines.append(f"{name}: {row['outcome']}")
+    if result.get("olean_sha256"):
+        lines.append(
+            f"olean_sha256: {result['olean_sha256']} ({result.get('olean_count', 0)} files)"
+        )
+        lines.append(f"export_bound: {result.get('export_bound')}")
     if result.get("timings_s"):
         rendered = ", ".join(f"{key}={value}s" for key, value in result["timings_s"].items())
         lines.append(f"timings: {rendered}")
@@ -746,6 +790,9 @@ def self_test() -> int:
     driver = (root / "scripts" / "lean_integrity.py").read_text(encoding="utf-8")
     expect('c4_passed=axiom_result["status"] == "pass"' in driver, "C4 pass is the only quorum gate")
     expect("skip-c4" not in driver.split("def self_test", 1)[0], "integrity driver cannot skip C4")
+    quorum_src = Path(__file__).read_text(encoding="utf-8")
+    expect("same_build_state" in quorum_src, "export is bound to the olean hash")
+    expect(load_build_state().self_test() == 0, "mutating an olean breaks the bind")
 
     if failures:
         for failure in failures:

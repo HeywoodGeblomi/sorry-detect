@@ -97,10 +97,15 @@ through the six external kernels is outside this check (export size and
 lean4#16290). The script default is still `leanchecker`, so the trust-boundary
 dry run keeps the per-module replay.
 
-## Note for a later phase
+## Build-state binding
 
-Nothing here changes the export. The second `leanexport` that feeds ind-models
-(`LAKE_CHECK_EXPORT=1 lake check`) is a separate process from the sandboxed
-`lake check --paranoid` run. A later change has to bind that export to the
-same build state: immutable `.olean` files, or a hash of the export that
-matches the one the six checkers already replayed. That is not implemented yet.
+`scripts/quorum.py` hashes every candidate `.olean` after the sandboxed
+`lake check --paranoid` and again after `LAKE_CHECK_EXPORT=1 lake check`.
+The two digests have to match, and the file count has to be non-zero, or
+ind-models is inconclusive and the quorum does not pass. C7 is then run on
+that same digest (`scripts/lean_integrity.py` passes it through). C7 does not
+rebuild the package. A tree that changed between the passes fails the job.
+
+`python3 scripts/build_state.py` mutates one olean in a temporary tree and
+checks that the digest changes. Dependency oleans under `.lake/packages` are
+not part of the hash.

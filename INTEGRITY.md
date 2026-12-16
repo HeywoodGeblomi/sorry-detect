@@ -104,6 +104,14 @@ Details and the local command are in [quorum/README.md](quorum/README.md).
 unchanged. C6, the statement comparison in the frozen experiment, is not part
 of this workflow.
 
+On the quorum path the job also runs C7 (`scripts/c7/Inspect.lean`) against
+the olean digest recorded for that sandboxed check. C7 reads attributes from
+the oleans with `importModules (loadExts := false)` and does not pass
+`--load-dynlib` or `precompileModules`. Its default allowlist is the exact
+`extern` and `implemented_by` declaration names of `Init`, `Lean`, and `Std`.
+Mathlib is not on that list. The Mathlib jobs in this repo stay on
+`c5: leanchecker` and do not run C7.
+
 ## Pin the caller to a commit
 
 Callers in other repositories pin a full commit SHA. Do not pin a branch or a tag.
