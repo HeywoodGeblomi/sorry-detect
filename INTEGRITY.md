@@ -156,10 +156,19 @@ This workflow avoids the usual mistakes:
   event), `persist-credentials: false`, into `candidate/`. The two trees do
   not nest.
 - The only script the job executes is `checker/scripts/integrity_gate.py`.
-  It refuses a checker path inside the candidate tree. `lake build` of
-  `candidate/quorum/honest` is the inner command of `bwrap --unshare-net
-  --die-with-parent`, with `checker/scripts` and `.lake/packages` on
-  `--ro-bind`.
+  It refuses a checker path inside the candidate tree. On the host that
+  script's only subprocess is `bwrap`. It does not run `lake`, `lean`, or
+  `elan` except as that inner command, and it does not open
+  `lakefile.toml` or `lakefile.lean`. The one candidate file it reads is
+  `lean-toolchain`, and only after the text matches
+  `leanprover/lean4:v4.<digits>.<digits>` with an optional `-rcN`.
+  `elan toolchain install` of that name runs inside bwrap. `lake build` of
+  the target package then runs inside `bwrap --unshare-net --die-with-parent`,
+  with `checker/scripts` and `.lake/packages` on `--ro-bind`.
+- For this repository the target package is `quorum/honest`. A downstream
+  repository that copies the pattern configures its own package list. The
+  script's `--package` argument is that list's entry. It is not discovered
+  by reading the candidate lakefile.
 - `GITHUB_TOKEN` and other `*_TOKEN` variables are unset before that command,
   and the script drops them again. No secret is passed into the build.
 - The workflow permission is `contents: read` on the workflow and on the job.
