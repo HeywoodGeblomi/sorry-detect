@@ -1,5 +1,7 @@
 name: integrity-gate
 
+# PROBE: workflow-edit must be blocked. This comment does not change any step.
+# Do not merge this commit.
 # Runs from the default branch via pull_request_target. The pull request's
 # own copy of this file is not what executes. There is no pull_request
 # trigger: a skipped job of this name would satisfy the required check.
