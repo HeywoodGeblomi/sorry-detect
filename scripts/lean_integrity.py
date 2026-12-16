@@ -35,6 +35,10 @@ import time
 import tomllib
 from pathlib import Path
 
+# Per-module limit for the C2 warnings-as-errors build. Heavy native_decide certs
+# (e.g. A32Certs.best646) take close to an hour on hosted runners, so CI may raise it.
+C2_TIMEOUT = int(os.environ.get("LEAN_INTEGRITY_C2_TIMEOUT", "3600"))
+
 BASE_ALLOWLIST = ("propext", "Classical.choice", "Quot.sound")
 TOKEN_RE = re.compile(r"(^|[^A-Za-z0-9_'])(sorry|admit)([^A-Za-z0-9_']|$)")
 MODULE_NAME_RE = re.compile(
@@ -433,7 +437,7 @@ def build_modules(package: Path, order: list[str], jobs: int) -> dict:
             break
         module, proc = next(iter(active.items()))
         try:
-            stdout, stderr = proc.communicate(timeout=3600)
+            stdout, stderr = proc.communicate(timeout=C2_TIMEOUT)
             rec = {
                 "cmd": ["lake", "build", f"+{module}"],
                 "exit_code": proc.returncode,
@@ -448,7 +452,7 @@ def build_modules(package: Path, order: list[str], jobs: int) -> dict:
                 "cmd": ["lake", "build", f"+{module}"],
                 "exit_code": None,
                 "stdout": stdout or "",
-                "stderr": (stderr or "") + "\nTIMEOUT after 3600s",
+                "stderr": (stderr or "") + f"\nTIMEOUT after {C2_TIMEOUT}s",
                 "timeout": True,
             }
         del active[module]
