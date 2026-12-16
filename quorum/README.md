@@ -79,10 +79,15 @@ contains. The export is `leanexport` format 3.1.0. ind-models built from
 
 ```bash
 bash scripts/build_ind_models.sh
-python3 scripts/quorum.py --package quorum/honest \
+python3 scripts/lean_integrity.py --package quorum/honest --c5 quorum \
   --ind-models "$IND_MODELS_BIN" --ind-models-src "$IND_MODELS_SRC" \
-  --results /tmp/quorum.json
+  --report-dir /tmp/quorum-report
 ```
+
+`scripts/quorum.py` is the kernel half. It does not record PASS on its own.
+PASS is recorded only when C4's status is `pass` and that result is handed
+in as `c4_passed`. nanoda can accept while logging that it skipped `sorryAx`;
+C4 is what rejects that axiom. There is no flag that turns C4 off.
 
 ## What stays on the previous C5
 
@@ -91,3 +96,11 @@ C1–C4 are unchanged. C6, the frozen statement-hash comparison, is unchanged.
 through the six external kernels is outside this check (export size and
 lean4#16290). The script default is still `leanchecker`, so the trust-boundary
 dry run keeps the per-module replay.
+
+## Note for a later phase
+
+Nothing here changes the export. The second `leanexport` that feeds ind-models
+(`LAKE_CHECK_EXPORT=1 lake check`) is a separate process from the sandboxed
+`lake check --paranoid` run. A later change has to bind that export to the
+same build state: immutable `.olean` files, or a hash of the export that
+matches the one the six checkers already replayed. That is not implemented yet.

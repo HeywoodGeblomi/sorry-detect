@@ -295,11 +295,16 @@ def missing_ind_models(detail: str) -> dict:
     return checker("inconclusive", detail, source="ind-models", exit_code=None)
 
 
-def overall_verdict(checkers: dict[str, dict], *, sandboxed: bool, pin_ok: bool) -> tuple[str, list[str]]:
-    """PASS only when every checker accepts and the sandbox and the pin are on.
+def overall_verdict(
+    checkers: dict[str, dict], *, sandboxed: bool, pin_ok: bool, c4_passed: bool
+) -> tuple[str, list[str]]:
+    """PASS only when every checker accepts, C4 passed, and the sandbox and pin are on.
 
     A reject wins over an inconclusive checker. Anything else that is not a
-    unanimous accept is INCONCLUSIVE, which is a non-zero exit.
+    unanimous accept is INCONCLUSIVE, which is a non-zero exit. `c4_passed`
+    is the integrity driver's C4 result. nanoda skips exported `sorryAx` and
+    can still accept, so a quorum pass without C4 is refused. There is no
+    switch that sets this true from the command line.
     """
     outcomes: list[str] = []
     missing: list[str] = []
@@ -321,6 +326,11 @@ def overall_verdict(checkers: dict[str, dict], *, sandboxed: bool, pin_ok: bool)
         reasons.append("bubblewrap sandbox was not observed")
     if not pin_ok:
         reasons.append(f"toolchain is not {TOOLCHAIN_PIN}")
+    if not c4_passed:
+        reasons.append(
+            "C4 axiom allowlist did not pass. nanoda skips exported sorryAx, "
+            "so a quorum pass requires C4."
+        )
     if reasons:
         return "INCONCLUSIVE", reasons
     if all(outcome == "accept" for outcome in outcomes):
@@ -456,6 +466,7 @@ def run_quorum(
     lake_timeout: int = 1500,
     export_timeout: int = 600,
     ind_timeout: int = 900,
+    c4_passed: bool = False,
 ) -> dict:
     package = package.expanduser().resolve()
     env = base_env()
@@ -530,7 +541,9 @@ def run_quorum(
                 row["command"] = ind_cmd
                 checkers["ind-models"] = row
 
-    verdict, reasons = overall_verdict(checkers, sandboxed=sandboxed, pin_ok=pin_ok)
+    verdict, reasons = overall_verdict(
+        checkers, sandboxed=sandboxed, pin_ok=pin_ok, c4_passed=c4_passed
+    )
     ordered = {name: checkers[name] for name in CHECKERS}
     return {
         "schema": "sorry-detect-quorum/1",
@@ -538,6 +551,7 @@ def run_quorum(
         "toolchain_pin": TOOLCHAIN_PIN,
         "toolchain": toolchain or "(missing lean-toolchain)",
         "pin_ok": pin_ok,
+        "c4_passed": c4_passed,
         "lean_version": version,
         "package": str(package),
         "sandboxed": sandboxed,
@@ -671,13 +685,24 @@ def self_test() -> int:
     expect(missing_ind_models("missing binary")["outcome"] == "inconclusive", "missing binary")
 
     unanimous = accept_all()
-    verdict, reasons = overall_verdict(unanimous, sandboxed=True, pin_ok=True)
+    verdict, reasons = overall_verdict(unanimous, sandboxed=True, pin_ok=True, c4_passed=True)
     expect(verdict == "PASS" and not reasons, "unanimous accept is PASS")
     expect(EXIT_CODE[verdict] == 0, "PASS exits 0")
+    no_c4, c4_reasons = overall_verdict(unanimous, sandboxed=True, pin_ok=True, c4_passed=False)
+    expect(no_c4 != "PASS", "quorum pass without C4 is refused")
+    expect(EXIT_CODE[no_c4] != 0, "missing C4 is not a pass")
+    expect(any("C4" in reason for reason in c4_reasons), "missing C4 is named")
+    rejected_anyway, _reasons = overall_verdict(
+        {**unanimous, "nanoda": checker("reject", "type mismatch", source="test")},
+        sandboxed=True,
+        pin_ok=True,
+        c4_passed=False,
+    )
+    expect(rejected_anyway == "FAIL", "a kernel reject still wins when C4 did not pass")
 
     not_pass = accept_all()
     not_pass["con-ron"] = checker("inconclusive", "timeout", source="test")
-    verdict, _reasons = overall_verdict(not_pass, sandboxed=True, pin_ok=True)
+    verdict, _reasons = overall_verdict(not_pass, sandboxed=True, pin_ok=True, c4_passed=True)
     expect(verdict == "INCONCLUSIVE", "one inconclusive checker is INCONCLUSIVE")
     expect(EXIT_CODE[verdict] != 0, "an inconclusive checker is not a pass")
     expect(verdict != "PASS", "inconclusive is not PASS")
@@ -685,13 +710,13 @@ def self_test() -> int:
     both = accept_all()
     both["nanoda"] = checker("inconclusive", "timeout", source="test")
     both["lean4lean"] = checker("reject", "type mismatch", source="test")
-    verdict, _reasons = overall_verdict(both, sandboxed=True, pin_ok=True)
+    verdict, _reasons = overall_verdict(both, sandboxed=True, pin_ok=True, c4_passed=True)
     expect(verdict == "FAIL", "a reject wins over an inconclusive checker")
     expect(EXIT_CODE[verdict] == 1, "FAIL exits 1")
 
-    unsandboxed, _reasons = overall_verdict(accept_all(), sandboxed=False, pin_ok=True)
+    unsandboxed, _reasons = overall_verdict(accept_all(), sandboxed=False, pin_ok=True, c4_passed=True)
     expect(unsandboxed == "INCONCLUSIVE", "sandbox off is not a pass")
-    unpinned, _reasons = overall_verdict(accept_all(), sandboxed=True, pin_ok=False)
+    unpinned, _reasons = overall_verdict(accept_all(), sandboxed=True, pin_ok=False, c4_passed=True)
     expect(unpinned == "INCONCLUSIVE", "wrong toolchain pin is not a pass")
 
     root = Path(__file__).resolve().parent.parent
@@ -712,6 +737,15 @@ def self_test() -> int:
     expect('["lake", "check", "--paranoid", "--json"]' in body, "lake check keeps the sandbox")
     expect("no-" + "sandbox" not in body, "runner does not disable the sandbox")
     expect("c5: leanchecker" in (root / ".github" / "workflows" / "pi-primes.yml").read_text(encoding="utf-8"), "pi-primes keeps per-module leanchecker")
+    for wf_name in ("lean-integrity.yml", "quorum.yml", "pi-primes.yml"):
+        wf = (root / ".github" / "workflows" / wf_name).read_text(encoding="utf-8")
+        expect("actions: write" not in wf, f"{wf_name} does not request actions: write")
+        expect("actions: read" not in wf, f"{wf_name} does not request actions: read")
+    args_src = Path(__file__).read_text(encoding="utf-8").split("def parse_args", 1)[1].split("def main", 1)[0]
+    expect("c4" not in args_src, "the quorum CLI has no C4 switch")
+    driver = (root / "scripts" / "lean_integrity.py").read_text(encoding="utf-8")
+    expect('c4_passed=axiom_result["status"] == "pass"' in driver, "C4 pass is the only quorum gate")
+    expect("skip-c4" not in driver.split("def self_test", 1)[0], "integrity driver cannot skip C4")
 
     if failures:
         for failure in failures:

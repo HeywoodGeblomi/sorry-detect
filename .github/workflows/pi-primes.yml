@@ -6,9 +6,6 @@ on:
 
 permissions:
   contents: read
-  # lean-integrity.yml caches toolchains when c5 is quorum. Callers must allow
-  # that scope or GitHub rejects the call at startup (actions: none).
-  actions: write
 
 jobs:
   integrity:
