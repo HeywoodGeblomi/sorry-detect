@@ -173,10 +173,12 @@ This workflow avoids the usual mistakes:
   whose text matches `leanprover/lean4:v4.<digits>.<digits>` with an optional
   `-rcN`. A symlink anywhere in the candidate that resolves outside the
   candidate, or onto the checker or the spec, is rejected before that read.
-  `elan toolchain install` of the validated name runs inside bwrap. `lake build`
-  of the target package then runs inside `bwrap --unshare-net --die-with-parent`,
-  with `checker/scripts` on `--ro-bind`. `.lake/packages` is a throwaway
-  writable layer over the unchanged host tree.
+  `elan toolchain install` of the validated release name runs on the host as
+  argv, because a read-only root bind does not leave `~/.elan/settings.toml`
+  writable. `lake build` uses that toolchain's `lake` binary inside
+  `bwrap --unshare-net --die-with-parent`, with `checker/scripts` on
+  `--ro-bind`. `.lake/packages` is a throwaway writable layer over the
+  unchanged host tree.
 - For this repository the target package is `quorum/honest`. A downstream
   repository that copies the pattern configures its own package list. The
   script's `--package` argument is that list's entry. It is not discovered

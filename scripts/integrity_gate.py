@@ -243,27 +243,34 @@ def run_bwrap(cmd: list[str]) -> subprocess.CompletedProcess:
     )
 
 
+def toolchain_bin(toolchain: str) -> Path:
+    ident = toolchain.replace("/", "--").replace(":", "---")
+    home = Path(os.environ.get("ELAN_HOME", Path.home() / ".elan"))
+    return home / "toolchains" / ident / "bin"
+
+
 def install_toolchain(toolchain: str) -> subprocess.CompletedProcess:
+    """Install an allowlisted toolchain on the host.
+
+    The runner's bubblewrap keeps ``--ro-bind / /`` read-only even after a
+    later ``--bind`` of ``~/.elan``, so ``elan toolchain install`` inside
+    bwrap cannot write ``settings.toml``. The argument is the validated
+    release name, passed as argv, not through a shell. ``lake`` and ``lean``
+    still run only inside bwrap.
+    """
     if TOOLCHAIN_RE.fullmatch(toolchain) is None:
         raise SystemExit("refusing to install a toolchain that failed the allowlist")
-    home = Path(os.environ.get("ELAN_HOME", Path.home() / ".elan"))
-    home.mkdir(parents=True, exist_ok=True)
-    cmd = [
-        "bwrap",
-        "--die-with-parent",
-        "--ro-bind",
-        "/",
-        "/",
-        "--bind",
-        str(home),
-        str(home),
-        "--",
-        "elan",
-        "toolchain",
-        "install",
-        toolchain,
-    ]
-    return run_bwrap(cmd)
+    cmd = ["elan", "toolchain", "install", toolchain]
+    if (toolchain_bin(toolchain) / "lean").is_file():
+        return subprocess.CompletedProcess(cmd, 0, "", "")
+    return subprocess.run(
+        cmd,
+        env=clean_env(),
+        text=True,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        check=False,
+    )
 
 
 def sandboxed_build(checker: Path, candidate: Path, package_rel: str) -> dict:
@@ -283,9 +290,10 @@ def sandboxed_build(checker: Path, candidate: Path, package_rel: str) -> dict:
             "stderr": installed.stderr,
             "checker_sha256": pin["sha256"],
         }
+    lake = toolchain_bin(toolchain) / "lake"
     cmd = sandbox_build.bwrap_command(
         package,
-        ["lake", "build"],
+        [str(lake), "build"],
         checker=checker / "scripts",
         spec=checker / "scripts" / "pin_checker.py",
     )
@@ -827,13 +835,22 @@ def self_test() -> int:
         if not seen:
             failures.append("sandboxed_build did not record a command")
         for cmd in seen:
+            if Path(cmd[0]).name == "elan":
+                allowed = (
+                    len(cmd) == 4
+                    and cmd[1:3] == ["toolchain", "install"]
+                    and TOOLCHAIN_RE.fullmatch(cmd[3]) is not None
+                )
+                if not allowed:
+                    failures.append(f"host elan command is not an allowlisted install: {cmd}")
+                continue
             if Path(cmd[0]).name != "bwrap":
                 failures.append(f"host command is not bwrap: {cmd[:3]}")
             if "--" not in cmd:
                 failures.append("bwrap command has no inner argv")
                 continue
             for word in cmd[: cmd.index("--")]:
-                if Path(word).name in HOST_TOOLS:
+                if Path(word).name in {"lake", "lean"}:
                     failures.append(f"{Path(word).name} is outside bwrap")
 
         head = Path(tmp) / "head"
