@@ -4,11 +4,16 @@
 ``lake build`` and ``lean -o`` elaborate ``@[init]`` and ``initialize`` while
 they compile. That happens before C7 loads oleans. The compile step therefore
 runs in its own sandbox: ``--unshare-net``, ``--die-with-parent``, and
-``--ro-bind`` for the spec, the checker scripts, and ``.lake/packages``.
-Only the package ``.lake/build`` directory is writable.
+``--ro-bind`` for the spec and the checker scripts. ``.lake/packages`` stays
+unmodified on the host. Inside the sandbox it is a throwaway writable layer
+so Lake can write ``.hash`` files during cache replay. The layer is a
+``bwrap --tmp-overlay`` when this bubblewrap has one, and otherwise a scratch
+copy bind-mounted over the packages directory. Only the package
+``.lake/build`` directory is a writable host mount.
 """
 from __future__ import annotations
 
+import hashlib
 import os
 import shutil
 import subprocess
@@ -27,6 +32,110 @@ def lean_exe(package: Path) -> Path:
     if not exe.is_file():
         raise SystemExit(f"missing {exe}. Install the package toolchain with elan.")
     return exe
+
+
+def _bwrap_help() -> str:
+    if shutil.which("bwrap") is None:
+        return ""
+    proc = subprocess.run(["bwrap", "--help"], capture_output=True, text=True, check=False)
+    return (proc.stdout or "") + (proc.stderr or "")
+
+
+def bwrap_supports_tmp_overlay() -> bool:
+    """True when this bubblewrap can mount a discarded writable overlay."""
+    return "--tmp-overlay" in _bwrap_help() and "--overlay-src" in _bwrap_help()
+
+
+def packages_tree_sha256(packages: Path) -> str:
+    """SHA-256 of the packages tree. Symlinks contribute their target text."""
+    root = packages.resolve()
+    digest = hashlib.sha256()
+    if not root.is_dir():
+        return digest.hexdigest()
+    for dirpath, dirnames, filenames in os.walk(root, followlinks=False):
+        dirnames.sort()
+        for name in sorted(filenames):
+            path = Path(dirpath) / name
+            rel = path.relative_to(root).as_posix()
+            digest.update(rel.encode())
+            digest.update(b"\0")
+            if path.is_symlink():
+                digest.update(b"link:")
+                digest.update(os.readlink(path).encode())
+            elif path.is_file():
+                digest.update(hashlib.sha256(path.read_bytes()).hexdigest().encode())
+            digest.update(b"\n")
+    return digest.hexdigest()
+
+
+class _PackagesLayer:
+    def __init__(self, original: Path, before: str, mechanism: str, scratch: Path | None):
+        self.original = original
+        self.before = before
+        self.mechanism = mechanism
+        self.scratch = scratch
+
+    def argv(self) -> list[str]:
+        dest = str(self.original)
+        if self.mechanism == "overlay":
+            return ["--overlay-src", dest, "--tmp-overlay", dest]
+        assert self.scratch is not None
+        return ["--bind", str(self.scratch), dest]
+
+
+_LAYERS: dict[str, _PackagesLayer] = {}
+
+
+def _copy_packages(src: Path) -> Path:
+    parent = Path(tempfile.mkdtemp(prefix="sorry-detect-packages-"))
+    dest = parent / "packages"
+    proc = subprocess.run(
+        ["cp", "-a", "--reflink=auto", str(src), str(dest)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if proc.returncode != 0 or not dest.is_dir():
+        shutil.rmtree(parent, ignore_errors=True)
+        detail = (proc.stderr or proc.stdout or "").strip()
+        raise SystemExit(f"could not copy .lake/packages: {detail}")
+    return dest
+
+
+def prepare_packages_mount(packages: Path) -> list[str]:
+    """Writable view of ``packages`` that does not modify the host tree.
+
+    The first call for a directory records its digest and chooses the
+    mechanism. Later sandboxed commands in this process reuse that layer.
+    ``finish_packages_guard`` checks the digest and deletes a scratch copy.
+    """
+    original = packages.resolve()
+    key = str(original)
+    layer = _LAYERS.get(key)
+    if layer is None:
+        before = packages_tree_sha256(original)
+        if bwrap_supports_tmp_overlay():
+            layer = _PackagesLayer(original, before, "overlay", None)
+        else:
+            layer = _PackagesLayer(original, before, "copy", _copy_packages(original))
+        _LAYERS[key] = layer
+        print(f"PACKAGES_LAYER {layer.mechanism} {original}", file=sys.stderr, flush=True)
+    return layer.argv()
+
+
+def finish_packages_guard() -> None:
+    """Fail if a sandboxed build changed the host packages tree, then discard scratch."""
+    changed = []
+    for layer in list(_LAYERS.values()):
+        if packages_tree_sha256(layer.original) != layer.before:
+            changed.append(str(layer.original))
+        if layer.scratch is not None:
+            shutil.rmtree(layer.scratch.parent, ignore_errors=True)
+    _LAYERS.clear()
+    if changed:
+        raise SystemExit(
+            "read-only .lake/packages changed during the sandboxed build: " + ", ".join(changed)
+        )
 
 
 def bwrap_command(
@@ -61,7 +170,7 @@ def bwrap_command(
     ]
     packages = package / ".lake" / "packages"
     if packages.is_dir():
-        cmd += ["--ro-bind", str(packages), str(packages)]
+        cmd += prepare_packages_mount(packages)
     if spec is not None:
         spec = spec.resolve()
         if spec.exists():
@@ -95,22 +204,25 @@ def run_sandboxed(
         raise SystemExit("bwrap is required for candidate compilation")
     cmd = bwrap_command(package, inner, checker=checker, spec=spec)
     require_containment(cmd)
-    proc = subprocess.run(
-        cmd,
-        cwd=package,
-        env=env or os.environ.copy(),
-        text=True,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        timeout=timeout,
-        check=False,
-    )
-    return {
-        "cmd": cmd,
-        "exit_code": proc.returncode,
-        "stdout": proc.stdout,
-        "stderr": proc.stderr,
-    }
+    try:
+        proc = subprocess.run(
+            cmd,
+            cwd=package,
+            env=env or os.environ.copy(),
+            text=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            timeout=timeout,
+            check=False,
+        )
+        return {
+            "cmd": cmd,
+            "exit_code": proc.returncode,
+            "stdout": proc.stdout,
+            "stderr": proc.stderr,
+        }
+    finally:
+        finish_packages_guard()
 
 
 def lean_path(package: Path) -> str:
@@ -246,15 +358,52 @@ def self_test() -> int:
         expect(str(spec) in joined, "spec is mounted")
         expect(str(checker) in joined, "checker scripts are mounted")
         expect(str(packages) in joined, "dependency packages are mounted")
-        # The packages mount is read-only and comes after the writable build bind.
-        pkg_at = cmd.index(str(packages))
-        expect(cmd[pkg_at - 1] == "--ro-bind", "packages use --ro-bind")
         spec_at = cmd.index(str(spec))
         expect(cmd[spec_at - 1] == "--ro-bind", "spec uses --ro-bind")
+        if "--tmp-overlay" in cmd:
+            expect(cmd[cmd.index("--overlay-src") + 1] == str(packages), "overlay lower is the original")
+            expect(cmd[cmd.index("--tmp-overlay") + 1] == str(packages), "overlay dest is the packages path")
+            expect("--bind " + str(packages) not in joined, "original packages are not a writable bind")
+        else:
+            dest_at = len(cmd) - 1 - cmd[::-1].index(str(packages))
+            expect(cmd[dest_at - 2] == "--bind", "scratch copy is bind-mounted")
+            expect(cmd[dest_at - 1] != str(packages), "scratch copy is not the original directory")
+        finish_packages_guard()
 
     if shutil.which("bwrap") is None:
         failures.append("bwrap is not installed")
     else:
+        # Keep the package outside /tmp: the sandbox mounts a tmpfs there.
+        Path.home().joinpath(".cache").mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(prefix="sorry-pkg-", dir=str(Path.home() / ".cache")) as host_tmp:
+            package = Path(host_tmp) / "pkg"
+            packages = package / ".lake" / "packages"
+            packages.mkdir(parents=True)
+            (packages / "marker").write_text("original", encoding="utf-8")
+            script = (
+                "import pathlib,sys; p=pathlib.Path(sys.argv[1]); "
+                "(p/'from-sandbox').write_text('dirty'); (p/'marker').write_text('dirty')"
+            )
+            rec = run_sandboxed(package, ["python3", "-c", script, str(packages)])
+            blob = (rec["stdout"] or "") + "\n" + (rec["stderr"] or "")
+            expect(rec["exit_code"] == 0, f"write inside packages failed: {blob[-500:]}")
+            expect("--unshare-net" in rec["cmd"], "packages layer keeps the network unshared")
+            expect(
+                (packages / "marker").read_text(encoding="utf-8") == "original",
+                "sandbox write reached the original marker",
+            )
+            expect(not (packages / "from-sandbox").exists(), "sandbox created a file on the original tree")
+            before = packages_tree_sha256(packages)
+            (packages / "marker").write_text("tampered", encoding="utf-8")
+            expect(packages_tree_sha256(packages) != before, "a modified original changes the packages digest")
+            (packages / "marker").write_text("original", encoding="utf-8")
+            bwrap_command(package, ["true"])
+            (packages / "marker").write_text("tampered-after-snapshot", encoding="utf-8")
+            try:
+                finish_packages_guard()
+                failures.append("a modified original was not detected")
+            except SystemExit as exc:
+                expect("changed" in str(exc), f"digest failure did not say changed: {exc}")
         write = escape_write()
         blob = (write["stdout"] or "") + "\n" + (write["stderr"] or "")
         expect(write["exit_code"] != 0, f"write escape compiled: {blob[-500:]}")
