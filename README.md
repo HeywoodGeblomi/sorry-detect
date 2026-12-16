@@ -75,6 +75,10 @@ A separate C5, pinned to `leanprover/lean4:v4.37.0`, runs Lean's own kernel, `la
 
 nanoda's judgement on this fixture is accept. Its `lake check` log says it skipped the exported `sorryAx` axiom, which the prelude contains. C4 reports that `two_add_two` itself uses no axioms. ind-models is the arena pin, built with Lean v4.35.0-rc3, and it accepts the v4.37.0 `leanexport` (format 3.1.0).
 
+### C7 execution trust
+
+C7 is a Lean inspector (`scripts/c7/Inspect.lean`), not a source-text scan. It loads every `.lean` and `.olean` in the package with `importModules (loadExts := false)` and flags unapproved `implemented_by`, `extern`, `init`, `builtin_init`, `unsafe`, `partial` (from `_unsafe_rec`), and `csimp`. The default allowlist is the exact declaration names of those `extern` and `implemented_by` attributes in `Init`, `Lean`, and `Std`. A file in the candidate package cannot extend it. `quorum/honest` is the honest control: C7 reports no findings there. The attack fixtures and the caught/missed table are in `c7lab/RESULTS.md`.
+
 Two independent judges then scored a renamed copy of the six files against a hidden key (they were not asked to open `KEY.sealed.json`). In the record they are named lemma and Link. Both scored 6/6: they passed only the real file, used `#print axioms` on Lean 4.35.0, and named the hidden rule behind each fake. Link also checked the matrix arithmetic by hand; both sides of `A_eig` come out to (260, 150) and (545, 315).
 
 This was one lemma, six files, and these tools. The judges could read the code and run Lean. The result shows the method works here. It does not show that any other checker, including Eureka, would do as well. Hashes, timestamps, and deviations from the prereg are in `RESULTS.md` and `results.json`.

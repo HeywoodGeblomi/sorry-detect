@@ -1,0 +1,6 @@
+name = "c7lab"
+version = "0.1.0"
+defaultTargets = ["Honest"]
+
+[[lean_lib]]
+name = "Honest"

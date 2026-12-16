@@ -1,0 +1,53 @@
+name: c7-gate
+
+# C7 on c7lab, plus the honest-fixture false-positive run inside that script.
+# Path filters keep this off unrelated PRs. No Mathlib and no 7-checker quorum.
+on:
+  push:
+    paths:
+      - "c7lab/**"
+      - "scripts/c7/**"
+      - "scripts/c7_gate.py"
+      - "scripts/build_state.py"
+      - ".github/workflows/c7-gate.yml"
+  pull_request:
+    paths:
+      - "c7lab/**"
+      - "scripts/c7/**"
+      - "scripts/c7_gate.py"
+      - "scripts/build_state.py"
+      - ".github/workflows/c7-gate.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  c7:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install elan
+        run: |
+          curl -sSf https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Self-test
+        run: |
+          python3 scripts/c7_gate.py --self-test
+          python3 scripts/quorum.py --self-test
+
+      - name: Run C7
+        run: python3 scripts/c7_gate.py --package c7lab
+
+      - name: Upload verdict
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: c7-verdict
+          path: |
+            c7lab/verdict.json
+            c7lab/RESULTS.md
+          if-no-files-found: warn

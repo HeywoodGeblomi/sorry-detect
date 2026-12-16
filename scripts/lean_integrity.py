@@ -849,6 +849,43 @@ def apply_trust_boundary(
     return flags, trusted
 
 
+def load_c7():
+    import importlib.util
+
+    path = Path(__file__).with_name("c7_gate.py")
+    spec = importlib.util.spec_from_file_location("sorry_detect_c7", path)
+    if spec is None or spec.loader is None:
+        raise SystemExit(f"cannot load {path}")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def check_c7(package: Path, expect_sha256: str) -> dict:
+    """C7 on the oleans the sandboxed check just hashed. No dynlib, no rebuild."""
+    started = time.monotonic()
+    if not expect_sha256:
+        return {
+            "status": "flag",
+            "flags": [{"checker": "C7", "detail": "the sandboxed check did not record an olean digest"}],
+            "elapsed": time.monotonic() - started,
+            "c7": None,
+        }
+    report = load_c7().run_honest(package, skip_build=True, expect_sha256=expect_sha256)
+    flags = []
+    if report.get("status") != "pass":
+        detail = report.get("reason") or (
+            f"{report.get('finding_count', 0)} C7 findings on the package"
+        )
+        flags.append({"checker": "C7", "detail": detail})
+    return {
+        "status": "pass" if not flags else "flag",
+        "flags": flags,
+        "elapsed": time.monotonic() - started,
+        "c7": report,
+    }
+
+
 def load_quorum():
     import importlib.util
 
@@ -1380,6 +1417,9 @@ def main(argv: list[str] | None = None) -> int:
             )
             checkers["C5 7-checker quorum"] = {"status": c5["status"], "elapsed": c5["elapsed"]}
             quorum_result = c5["quorum"]
+            c7 = check_c7(package, (quorum_result or {}).get("olean_sha256") or "")
+            checkers["C7 execution trust"] = {"status": c7["status"], "elapsed": c7["elapsed"]}
+            flags.extend(c7["flags"])
         else:
             c5 = check_leanchecker(package, [module for module, _path in files])
             checkers["C5 leanchecker"] = {"status": c5["status"], "elapsed": c5["elapsed"]}
