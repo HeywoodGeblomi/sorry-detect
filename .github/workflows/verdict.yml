@@ -1,0 +1,90 @@
+name: verdict
+
+# Lean/Python verdict agreement, dogfood of the reducer, and a signed receipt.
+# The attestation job runs only on a push to main or on workflow_dispatch.
+# A pull request does not get id-token or attestations permission.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "verdict/**"
+      - "scripts/verdict_reducer.py"
+      - ".github/workflows/verdict.yml"
+  pull_request:
+    paths:
+      - "verdict/**"
+      - "scripts/verdict_reducer.py"
+      - ".github/workflows/verdict.yml"
+  workflow_dispatch:
+
+jobs:
+  agree:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install elan
+        run: |
+          curl -sSf https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: No sorry or native_decide
+        run: |
+          set -euo pipefail
+          if rg -n "sorry|native_decide" verdict/*.lean; then
+            echo "verdict proofs must not use sorry or native_decide" >&2
+            exit 1
+          fi
+
+      - name: Build the reducer and the grid
+        working-directory: verdict
+        run: |
+          export PATH="$HOME/.elan/bin:$PATH"
+          lake build grid
+          lake env lean Verdict.lean > "$RUNNER_TEMP/axioms.txt"
+          if rg -n "sorryAx|native_decide|ofReduceBool" "$RUNNER_TEMP/axioms.txt"; then
+            echo "axiom closure is outside the standard three" >&2
+            exit 1
+          fi
+          .lake/build/bin/grid "$RUNNER_TEMP/verdicts.bin"
+
+      - name: Python agrees on every gate combination
+        run: |
+          python3 scripts/verdict_reducer.py --self-test
+          python3 scripts/verdict_reducer.py --check-grid "$RUNNER_TEMP/verdicts.bin"
+
+  dogfood:
+    needs: agree
+    permissions:
+      contents: read
+    uses: ./.github/workflows/lean-integrity.yml
+    with:
+      package: verdict
+      roots: Verdict
+      c5: quorum
+      fetch-cache: false
+      artifact-name: verdict-dogfood
+      timeout-minutes: "45"
+
+  attest:
+    needs: agree
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      id-token: write
+      attestations: write
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Write the canonical receipt
+        run: python3 scripts/verdict_reducer.py --write-receipt verdict-receipt.json
+
+      - name: Attest the receipt
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: verdict-receipt.json
