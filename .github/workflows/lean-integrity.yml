@@ -115,14 +115,21 @@ jobs:
     timeout-minutes: ${{ fromJSON(inputs['timeout-minutes']) }}
     steps:
       - name: Checkout caller
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Checkout integrity checker
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: ${{ job.workflow_repository }}
           ref: ${{ job.workflow_sha }}
           path: .sorry-detect-integrity
+
+      - name: Move the pinned checker outside the candidate tree
+        run: |
+          set -euo pipefail
+          rm -rf "$RUNNER_TEMP/sorry-detect-checker"
+          mv "$GITHUB_WORKSPACE/.sorry-detect-integrity" "$RUNNER_TEMP/sorry-detect-checker"
+          echo "CHECKER_ROOT=$RUNNER_TEMP/sorry-detect-checker" >> "$GITHUB_ENV"
 
       - name: Install elan
         run: |
@@ -132,7 +139,6 @@ jobs:
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
 
       - name: Prepare the bubblewrap sandbox
-        if: inputs.c5 == 'quorum'
         run: |
           set -euo pipefail
           sudo apt-get update -qq
@@ -142,8 +148,8 @@ jobs:
           # leaves the sandbox enabled.
           sudo mkdir -p "/run/user/$(id -u)"
           command -v bwrap
-          bwrap --ro-bind / / --tmpfs /home --tmpfs /root --tmpfs /run/user --tmpfs /tmp \
-            --dev /dev --proc /proc --tmpfs /run --unshare-all --die-with-parent -- true
+          bwrap --unshare-net --die-with-parent --ro-bind / / --tmpfs /tmp --tmpfs /run/user \
+            --dev /dev --proc /proc -- true
           echo "bwrap smoke test passed"
 
       - name: Install the package toolchain
@@ -163,7 +169,7 @@ jobs:
         if: inputs.c5 == 'quorum'
         # Pin: 86caadd58c70f0cfc8455748994a781402276164 in scripts/build_ind_models.sh.
         # No Actions cache. Saving a cache needs a token scope callers are not granted.
-        run: bash "$GITHUB_WORKSPACE/.sorry-detect-integrity/scripts/build_ind_models.sh"
+        run: bash "$CHECKER_ROOT/scripts/build_ind_models.sh"
 
       - name: Run integrity checks
         shell: bash
@@ -179,10 +185,16 @@ jobs:
           INTEGRITY_FETCH_CACHE: ${{ inputs['fetch-cache'] }}
           INTEGRITY_BUILD_JOBS: ${{ inputs['build-jobs'] }}
           INTEGRITY_C5: ${{ inputs.c5 }}
+          SORRY_DETECT_REQUIRE_SANDBOX: "1"
+          SORRY_DETECT_CHECKER: ${{ env.CHECKER_ROOT }}/scripts
         run: |
           set -euo pipefail
-          script="$GITHUB_WORKSPACE/.sorry-detect-integrity/scripts/lean_integrity.py"
+          script="$CHECKER_ROOT/scripts/lean_integrity.py"
           test -f "$script"
+          python3 "$CHECKER_ROOT/scripts/pin_checker.py" \
+            --checker "$CHECKER_ROOT" \
+            --candidate "$GITHUB_WORKSPACE/$INTEGRITY_PACKAGE" \
+            --json "$RUNNER_TEMP/checker-pin.json"
           out="$RUNNER_TEMP/integrity-report"
           mkdir -p "$out"
           args=(
@@ -242,7 +254,7 @@ jobs:
 
       - name: Upload integrity report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ inputs['artifact-name'] }}
           path: ${{ runner.temp }}/integrity-report

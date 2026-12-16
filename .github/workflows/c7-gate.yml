@@ -9,6 +9,7 @@ on:
       - "scripts/c7/**"
       - "scripts/c7_gate.py"
       - "scripts/build_state.py"
+      - "scripts/sandbox_build.py"
       - ".github/workflows/c7-gate.yml"
   pull_request:
     paths:
@@ -16,6 +17,7 @@ on:
       - "scripts/c7/**"
       - "scripts/c7_gate.py"
       - "scripts/build_state.py"
+      - "scripts/sandbox_build.py"
       - ".github/workflows/c7-gate.yml"
   workflow_dispatch:
 
@@ -27,12 +29,20 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Install elan
         run: |
           curl -sSf https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Prepare bubblewrap
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y bubblewrap
+          sudo mkdir -p "/run/user/$(id -u)"
+          bwrap --unshare-net --die-with-parent --ro-bind / / --tmpfs /tmp --dev /dev --proc /proc -- true
 
       - name: Self-test
         run: |
@@ -44,7 +54,7 @@ jobs:
 
       - name: Upload verdict
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: c7-verdict
           path: |

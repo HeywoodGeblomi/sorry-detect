@@ -1,0 +1,6 @@
+name = "escape"
+version = "0.1.0"
+defaultTargets = ["EscapeWrite"]
+
+[[lean_lib]]
+name = "EscapeWrite"

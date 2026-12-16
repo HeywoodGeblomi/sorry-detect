@@ -183,11 +183,25 @@ def build_modules(package: Path, order: list[str], lean: dict[str, Path]) -> lis
     for module in order:
         dest = olean_path(package, module)
         dest.parent.mkdir(parents=True, exist_ok=True)
-        # Compile one file to an olean. The argv is lake's environment
-        # wrapper plus `lean -o`, with no dynlib flag.
-        cmd = ["lake", "env", "lean", "-o", str(dest), str(lean[module].relative_to(package))]
-        rec = run(cmd, package, timeout=600)
-        logs.append({"module": module, **rec})
+        # Compile inside bwrap. `lean -o` runs initializers, so the sandbox
+        # is the containment boundary, not a later olean load.
+        from sandbox_build import compile_lean
+
+        rec = compile_lean(
+            package,
+            lean[module],
+            dest,
+            checker=ROOT / "scripts",
+        )
+        rec = {
+            "module": module,
+            "cmd": rec["cmd"],
+            "exit_code": rec["exit_code"],
+            "stdout": rec["stdout"],
+            "stderr": rec["stderr"],
+            "elapsed": 0.0,
+        }
+        logs.append(rec)
         if rec["exit_code"] != 0:
             tail = (rec["stderr"] or rec["stdout"])[-2000:]
             raise SystemExit(f"failed to compile {module}\n{tail}")

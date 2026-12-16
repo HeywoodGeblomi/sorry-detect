@@ -1,0 +1,126 @@
+name: phase4-sandbox
+
+# Compile-time sandbox escapes, the pinned-checker regressions, and the
+# runner-level olean tamper. Path filters keep the lake check off other PRs.
+on:
+  push:
+    paths:
+      - "scripts/sandbox_build.py"
+      - "scripts/pin_checker.py"
+      - "scripts/build_state.py"
+      - "scripts/quorum.py"
+      - "sandbox/**"
+      - ".github/actions/integrity/**"
+      - ".github/workflows/phase4-sandbox.yml"
+  pull_request:
+    paths:
+      - "scripts/sandbox_build.py"
+      - "scripts/pin_checker.py"
+      - "scripts/build_state.py"
+      - "scripts/quorum.py"
+      - "sandbox/**"
+      - ".github/actions/integrity/**"
+      - ".github/workflows/phase4-sandbox.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  contain:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install elan
+        run: |
+          curl -sSf https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Prepare bubblewrap
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y bubblewrap
+          sudo mkdir -p "/run/user/$(id -u)"
+
+      - name: Pin, digest, and escape tests
+        run: |
+          python3 scripts/pin_checker.py --self-test
+          python3 scripts/build_state.py
+          python3 scripts/sandbox_build.py
+
+  tamper:
+    needs: contain
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install elan
+        run: |
+          curl -sSf https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Prepare bubblewrap
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y bubblewrap
+          sudo mkdir -p "/run/user/$(id -u)"
+
+      - name: Install the honest toolchain
+        working-directory: quorum/honest
+        run: |
+          export PATH="$HOME/.elan/bin:$PATH"
+          elan toolchain install "$(tr -d '[:space:]' < lean-toolchain)"
+
+      - name: Mutate a candidate olean between passes
+        run: |
+          set -euo pipefail
+          export PATH="$HOME/.elan/bin:$PATH"
+          set +e
+          SORRY_DETECT_TAMPER=candidate python3 scripts/quorum.py \
+            --package quorum/honest --results "$RUNNER_TEMP/tamper-candidate.json"
+          rc=$?
+          set -e
+          python3 - "$rc" "$RUNNER_TEMP/tamper-candidate.json" << 'PY'
+          import json, sys
+          rc = int(sys.argv[1])
+          doc = json.load(open(sys.argv[2]))
+          row = doc["checkers"]["ind-models"]
+          detail = row.get("detail") or ""
+          ok = rc != 0 and row.get("outcome") == "inconclusive" and "changed" in detail
+          print(f"candidate tamper exit={rc} ind-models={row.get('outcome')}")
+          print(detail)
+          sys.exit(0 if ok else 1)
+          PY
+
+      - name: Mutate a dependency olean between passes
+        run: |
+          set -euo pipefail
+          export PATH="$HOME/.elan/bin:$PATH"
+          mkdir -p quorum/honest/.lake/packages/dep
+          printf 'dep-v1' > quorum/honest/.lake/packages/dep/Dep.olean
+          set +e
+          SORRY_DETECT_TAMPER=dependency python3 scripts/quorum.py \
+            --package quorum/honest --results "$RUNNER_TEMP/tamper-dependency.json"
+          rc=$?
+          set -e
+          python3 - "$rc" "$RUNNER_TEMP/tamper-dependency.json" << 'PY'
+          import json, sys
+          rc = int(sys.argv[1])
+          doc = json.load(open(sys.argv[2]))
+          row = doc["checkers"]["ind-models"]
+          detail = row.get("detail") or ""
+          ok = (
+              rc != 0
+              and row.get("outcome") == "inconclusive"
+              and "changed" in detail
+              and ".lake/packages/" in detail
+          )
+          print(f"dependency tamper exit={rc} ind-models={row.get('outcome')}")
+          print(detail)
+          sys.exit(0 if ok else 1)
+          PY

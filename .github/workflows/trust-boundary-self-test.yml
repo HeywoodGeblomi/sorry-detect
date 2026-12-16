@@ -12,7 +12,7 @@ jobs:
     name: lean_integrity.py self-test (incl. trust boundary)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Self-test
         run: python3 scripts/lean_integrity.py --self-test
 
@@ -26,10 +26,10 @@ jobs:
     timeout-minutes: 350
     steps:
       - name: Checkout sorry-detect
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Checkout qwe-lean at the trust-boundary merge
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: HeywoodGeblomi/qwe-lean
           ref: aa7a2f1cf0a9a4da682998d98e5aca792dc2910a
@@ -69,7 +69,7 @@ jobs:
 
       - name: Upload control report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: qwe-lean-a32certs-dry-run-control
           path: ${{ runner.temp }}/plain
@@ -90,10 +90,10 @@ jobs:
         cert: [best646, ktl5k3_7, r2l5k3_9, r2l5k3_10, r2l5k3_11, te646a, te646b]
     steps:
       - name: Checkout sorry-detect
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Checkout qwe-lean at the trust-boundary merge
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: HeywoodGeblomi/qwe-lean
           ref: aa7a2f1cf0a9a4da682998d98e5aca792dc2910a
@@ -140,7 +140,7 @@ jobs:
 
       - name: Upload trusted report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: qwe-lean-a32certs-trusted-${{ matrix.cert }}
           path: ${{ runner.temp }}/trusted
@@ -155,10 +155,10 @@ jobs:
     timeout-minutes: 90
     steps:
       - name: Checkout sorry-detect
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Checkout qwe-lean at the trust-boundary merge
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: HeywoodGeblomi/qwe-lean
           ref: aa7a2f1cf0a9a4da682998d98e5aca792dc2910a
@@ -181,7 +181,7 @@ jobs:
 
       - name: Upload kernel-modules report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: qwe-lean-a32certs-kernel-modules
           path: ${{ runner.temp }}/kernel
@@ -196,10 +196,10 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Checkout sorry-detect
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Checkout qwe-lean A32Certs (sparse)
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: HeywoodGeblomi/qwe-lean
           ref: aa7a2f1cf0a9a4da682998d98e5aca792dc2910a
