@@ -49,6 +49,10 @@ asymmetry job.
 with seven checkers. PASS means every checker accepts. The package
 `lean-toolchain` must be `leanprover/lean4:v4.37.0`.
 
+Callers grant `actions: write` on `GITHUB_TOKEN`. The workflow caches the
+v4.37.0 toolchain and the ind-models binary under that scope. A caller whose
+token is only allowed `actions: none` fails at startup before any job runs.
+
 The pin is load-bearing. [lean4#16903](https://github.com/leanprover/lean4/pull/16903)
 removed the bundled `lean4lean` and `nanoda` checkers on master. v4.37.0 still
 ships them, so `lake check --paranoid` runs leanchecker-paranoid, lean4lean,
