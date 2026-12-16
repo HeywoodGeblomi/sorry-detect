@@ -866,13 +866,20 @@ def check_quorum(
     report_dir: Path | None,
     ind_models: Path | None,
     ind_models_src: Path | None,
+    c4_passed: bool,
 ) -> dict:
-    """C5 as the 7-checker quorum. INCONCLUSIVE still flags, so the job exits non-zero."""
+    """C5 as the 7-checker quorum. INCONCLUSIVE still flags, so the job exits non-zero.
+
+    `c4_passed` is true only when C4's status is exactly `pass`. A quorum
+    verdict of PASS is refused otherwise. nanoda can accept while skipping
+    `sorryAx`, so C4 is not optional on this path.
+    """
     started = time.monotonic()
     result = load_quorum().run_quorum(
         package,
         ind_models=ind_models,
         ind_models_src=ind_models_src,
+        c4_passed=c4_passed,
     )
     if report_dir is not None:
         report_dir.mkdir(parents=True, exist_ok=True)
@@ -1364,7 +1371,13 @@ def main(argv: list[str] | None = None) -> int:
         checkers["C4 axioms"] = {"status": axiom_result["status"], "elapsed": axiom_result["elapsed"]}
         flags.extend(axiom_result["flags"])
         if args.c5 == "quorum":
-            c5 = check_quorum(package, args.report_dir, args.ind_models, args.ind_models_src)
+            c5 = check_quorum(
+                package,
+                args.report_dir,
+                args.ind_models,
+                args.ind_models_src,
+                c4_passed=axiom_result["status"] == "pass",
+            )
             checkers["C5 7-checker quorum"] = {"status": c5["status"], "elapsed": c5["elapsed"]}
             quorum_result = c5["quorum"]
         else:

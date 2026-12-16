@@ -49,9 +49,18 @@ asymmetry job.
 with seven checkers. PASS means every checker accepts. The package
 `lean-toolchain` must be `leanprover/lean4:v4.37.0`.
 
-Callers grant `actions: write` on `GITHUB_TOKEN`. The workflow caches the
-v4.37.0 toolchain and the ind-models binary under that scope. A caller whose
-token is only allowed `actions: none` fails at startup before any job runs.
+Callers grant `contents: read` only. `actions/cache` save needs `actions: write`,
+and `actions: read` only restores a cache that some earlier run was allowed to
+save. This repository's callers are limited to `actions: none`, so requesting
+`actions: write` fails the workflow at startup. The quorum job therefore does
+not use the Actions cache. It downloads the toolchain and builds ind-models
+at `86caadd58c70f0cfc8455748994a781402276164` on each run.
+
+A quorum pass also requires C4. nanoda's accepting log can say it skipped the
+exported `sorryAx` axiom. There is no input that turns C4 off. `quorum.py`
+records PASS only when the caller passes `c4_passed=True` from a C4 result
+whose status is exactly `pass` (the allowlist, with no trusted-native extras).
+`pass_trusted_native` is not a quorum pass.
 
 The pin is load-bearing. [lean4#16903](https://github.com/leanprover/lean4/pull/16903)
 removed the bundled `lean4lean` and `nanoda` checkers on master. v4.37.0 still

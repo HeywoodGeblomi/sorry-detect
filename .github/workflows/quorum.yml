@@ -29,8 +29,6 @@ on:
 
 permissions:
   contents: read
-  # The reusable workflow caches elan and ind-models, which needs this scope.
-  actions: write
 
 jobs:
   reducer:
