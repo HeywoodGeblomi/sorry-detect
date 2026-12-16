@@ -225,11 +225,34 @@ def run_sandboxed(
         finish_packages_guard()
 
 
-def lean_path(package: Path) -> str:
+def package_olean_dirs(package: Path) -> list[Path]:
+    """Package and dependency olean directories, not the toolchain library."""
+    package = package.resolve()
+    dirs = [package / ".lake" / "build" / "lib" / "lean"]
+    packages = package / ".lake" / "packages"
+    if packages.is_dir() and not packages.is_symlink():
+        for child in sorted(packages.iterdir()):
+            if not child.is_dir() or child.is_symlink():
+                continue
+            dep = child / ".lake" / "build" / "lib" / "lean"
+            if dep.is_dir() and not dep.is_symlink():
+                dirs.append(dep)
+    return dirs
+
+
+def lean_search_dirs(package: Path) -> list[Path]:
+    """Olean directories ``lean -o`` must search, inside the sandbox mounts.
+
+    The package build directory is the writable ``.lake/build`` bind. Each
+    dependency's build library is read through the throwaway packages layer,
+    which is mounted at the same host path. The toolchain library stays last.
+    """
     exe = lean_exe(package)
-    stdlib = exe.parent.parent / "lib" / "lean"
-    build = package / ".lake" / "build" / "lib" / "lean"
-    return f"{build}{os.pathsep}{stdlib}"
+    return package_olean_dirs(package) + [exe.parent.parent / "lib" / "lean"]
+
+
+def lean_path(package: Path) -> str:
+    return os.pathsep.join(str(path) for path in lean_search_dirs(package))
 
 
 def compile_lean(
@@ -244,6 +267,7 @@ def compile_lean(
     dest.parent.mkdir(parents=True, exist_ok=True)
     inner = [str(lean_exe(package)), "-o", str(dest), str(source)]
     env = os.environ.copy()
+    env["LEAN_PATH"] = lean_path(package)
     if extra_env:
         env.update(extra_env)
     return run_sandboxed(package, inner, checker=checker, spec=spec, env=env)
@@ -369,6 +393,18 @@ def self_test() -> int:
             expect(cmd[dest_at - 2] == "--bind", "scratch copy is bind-mounted")
             expect(cmd[dest_at - 1] != str(packages), "scratch copy is not the original directory")
         finish_packages_guard()
+        olean_root = package / ".lake" / "packages" / "dep" / ".lake" / "build" / "lib" / "lean"
+        olean_root.mkdir(parents=True)
+        found = package_olean_dirs(package)
+        expect(found[0] == package / ".lake" / "build" / "lib" / "lean", "package build lib is first")
+        expect(olean_root in found, "dependency build lib is on LEAN_PATH")
+        outside = Path(tmp) / "outside-link"
+        outside.mkdir()
+        (package / ".lake" / "packages" / "escape").symlink_to(outside)
+        expect(
+            all("outside-link" not in str(path) for path in package_olean_dirs(package)),
+            "a symlinked dependency is not added to LEAN_PATH",
+        )
 
     if shutil.which("bwrap") is None:
         failures.append("bwrap is not installed")

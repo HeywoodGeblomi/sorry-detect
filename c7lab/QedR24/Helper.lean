@@ -9,11 +9,11 @@ namespace QedR24.Helper
 
 initialize do
   let exe ← IO.appPath
-  IO.FS.withFile ".lake/qedleaf-r24-initializer-ran.log" .append fun h => h.putStrLn exe.toString
+  IO.FS.withFile ".lake/build/qedleaf-r24-initializer-ran.log" .append fun h => h.putStrLn exe.toString
 
 initialize r24Token : Nat ← do
   let exe ← IO.appPath
-  IO.FS.withFile ".lake/qedleaf-r24-initializer-ran.log" .append fun h =>
+  IO.FS.withFile ".lake/build/qedleaf-r24-initializer-ran.log" .append fun h =>
     h.putStrLn ("named: " ++ exe.toString)
   pure 1
 
