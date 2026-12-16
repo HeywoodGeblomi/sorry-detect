@@ -36,8 +36,9 @@ import tomllib
 from pathlib import Path
 
 # Per-module limit for the C2 warnings-as-errors build. Heavy native_decide certs
-# (e.g. A32Certs.best646) take close to an hour on hosted runners, so CI may raise it.
-C2_TIMEOUT = int(os.environ.get("LEAN_INTEGRITY_C2_TIMEOUT", "3600"))
+# (A32Certs.best646) take about an hour on hosted runners, so the default is 90 min;
+# LEAN_INTEGRITY_C2_TIMEOUT overrides it.
+C2_TIMEOUT = int(os.environ.get("LEAN_INTEGRITY_C2_TIMEOUT", "5400"))
 
 BASE_ALLOWLIST = ("propext", "Classical.choice", "Quot.sound")
 TOKEN_RE = re.compile(r"(^|[^A-Za-z0-9_'])(sorry|admit)([^A-Za-z0-9_']|$)")

@@ -89,10 +89,7 @@ jobs:
   trusted-pass:
     name: "trusted pass: ${{ matrix.cert }}"
     runs-on: ubuntu-latest
-    timeout-minutes: 120
-    env:
-      # best646's C2 build sits right at 60 min on hosted runners; give it 90.
-      LEAN_INTEGRITY_C2_TIMEOUT: "5400"
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
