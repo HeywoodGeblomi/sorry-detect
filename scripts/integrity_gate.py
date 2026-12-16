@@ -174,7 +174,10 @@ def sandboxed_build(checker: Path, candidate: Path, package_rel: str) -> dict:
     scripts = str((checker / "scripts").resolve())
     if scripts not in cmd or cmd[cmd.index(scripts) - 1] != "--ro-bind":
         raise SystemExit("checker scripts are not a --ro-bind mount")
-    rec = run_bwrap(cmd)
+    try:
+        rec = run_bwrap(cmd)
+    finally:
+        sandbox_build.finish_packages_guard()
     return {
         "cmd": cmd,
         "exit_code": rec.returncode,

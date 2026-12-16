@@ -40,6 +40,14 @@ jobs:
           curl -sSf https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
 
+      - name: Install the qwe-lean toolchain
+        run: |
+          set -euo pipefail
+          export PATH="$HOME/.elan/bin:$PATH"
+          tc=$(tr -d '[:space:]' < .dry-run/qwe-lean/lean-toolchain)
+          echo "package toolchain: $tc"
+          elan toolchain install "$tc"
+
       - name: Fetch Mathlib cache
         working-directory: .dry-run/qwe-lean
         run: lake exe cache get
@@ -103,6 +111,14 @@ jobs:
         run: |
           curl -sSf https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Install the qwe-lean toolchain
+        run: |
+          set -euo pipefail
+          export PATH="$HOME/.elan/bin:$PATH"
+          tc=$(tr -d '[:space:]' < .dry-run/qwe-lean/lean-toolchain)
+          echo "package toolchain: $tc"
+          elan toolchain install "$tc"
 
       - name: Fetch Mathlib cache
         working-directory: .dry-run/qwe-lean
@@ -168,6 +184,14 @@ jobs:
         run: |
           curl -sSf https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Install the qwe-lean toolchain
+        run: |
+          set -euo pipefail
+          export PATH="$HOME/.elan/bin:$PATH"
+          tc=$(tr -d '[:space:]' < .dry-run/qwe-lean/lean-toolchain)
+          echo "package toolchain: $tc"
+          elan toolchain install "$tc"
 
       - name: Fetch Mathlib cache
         working-directory: .dry-run/qwe-lean

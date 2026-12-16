@@ -1319,6 +1319,15 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 
 def main(argv: list[str] | None = None) -> int:
+    try:
+        return _run(argv)
+    finally:
+        import sandbox_build
+
+        sandbox_build.finish_packages_guard()
+
+
+def _run(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
     if args.self_test:
         return self_test()

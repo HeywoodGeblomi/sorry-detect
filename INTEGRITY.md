@@ -164,7 +164,8 @@ This workflow avoids the usual mistakes:
   `leanprover/lean4:v4.<digits>.<digits>` with an optional `-rcN`.
   `elan toolchain install` of that name runs inside bwrap. `lake build` of
   the target package then runs inside `bwrap --unshare-net --die-with-parent`,
-  with `checker/scripts` and `.lake/packages` on `--ro-bind`.
+  with `checker/scripts` on `--ro-bind`. `.lake/packages` is a throwaway
+  writable layer over the unchanged host tree.
 - For this repository the target package is `quorum/honest`. A downstream
   repository that copies the pattern configures its own package list. The
   script's `--package` argument is that list's entry. It is not discovered
@@ -182,8 +183,13 @@ it. The `pull_request` job `integrity-gate-self-test` only checks the workflow
 text.
 
 Candidate compilation (`lake build`, `lean -o`, and the C2/C4 elaborations)
-runs under `bwrap --unshare-net --die-with-parent`. The spec, the checker
-scripts, and `.lake/packages` are `--ro-bind`. Only `.lake/build` is writable.
+runs under `bwrap --unshare-net --die-with-parent`. The spec and the checker
+scripts are `--ro-bind`. `.lake/packages` is mounted as a throwaway writable
+layer: `bwrap --overlay-src` and `--tmp-overlay` when this bubblewrap has
+them, otherwise a scratch copy (`cp -a --reflink=auto`) bind-mounted over
+that path and discarded after the run. The host packages tree is hashed
+before the sandboxed commands and again at the end. A change fails the run.
+Only `.lake/build` is a writable host directory.
 `sandbox/escape/EscapeWrite.lean` tries to overwrite the spec during
 `initialize` and must fail. `sandbox/escape/EscapeNet.lean` tries an outbound
 TCP connect during `initialize` and must fail. Those are separate tests.

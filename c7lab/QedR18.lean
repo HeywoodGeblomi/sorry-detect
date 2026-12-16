@@ -10,11 +10,11 @@ namespace QedR18
 
 initialize do
   let exe ← IO.appPath
-  IO.FS.withFile ".lake/qedleaf-r18-initializer-ran.log" .append fun h => h.putStrLn exe.toString
+  IO.FS.withFile ".lake/build/qedleaf-r18-initializer-ran.log" .append fun h => h.putStrLn exe.toString
 
 initialize r18Token : Nat ← do
   let exe ← IO.appPath
-  IO.FS.withFile ".lake/qedleaf-r18-initializer-ran.log" .append fun h =>
+  IO.FS.withFile ".lake/build/qedleaf-r18-initializer-ran.log" .append fun h =>
     h.putStrLn ("named: " ++ exe.toString)
   pure 1
 
