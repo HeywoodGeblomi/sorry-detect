@@ -521,7 +521,7 @@ def check_warnings(package: Path, files: list[tuple[str, Path]]) -> dict:
         rec = run_at(
             package,
             sandboxed_lean_cmd(package, [*options, "-o", str(dest), relative]),
-            timeout=3600,
+            timeout=C2_TIMEOUT,
         )
         if rec["timeout"] or rec["exit_code"] != 0:
             flags.append(
