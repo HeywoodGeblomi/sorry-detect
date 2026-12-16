@@ -129,16 +129,48 @@ candidate tree and checks that the digest stays on the pinned file.
 `urge-edit-ci` (PR #17) replaced the workflow with `echo integrity-skipped`.
 The action records that the candidate workflow bytes differ, and it records
 that it cannot enforce the check: if the pull request deletes the job, this
-program never starts. Closing that requires a repository ruleset on the
-default branch, set by Heywood outside a pull request:
+program never starts.
 
-1. Settings → Rules → Rulesets, on the default branch.
-2. Require the status check that `.github/workflows/lean-integrity.yml` produces.
-3. Require that workflow from the default branch (Require workflows / the
-   workflow file on the default branch), not from the pull request head.
+GitHub's repository ruleset API rejects a `workflows` rule on this personal
+account with HTTP 422 `Invalid rule workflows`. `.github/workflows/lean-integrity.yml`
+is `workflow_call` only, so it is not itself a status check. The fallback is
+`.github/workflows/integrity-gate.yml`. Its job name, and the status check
+Heywood can require, is `integrity-gate`. After that file is on the default
+branch, the ruleset should require the status check `integrity-gate` and can
+restrict who edits `.github/workflows/**`. This pull request does not change
+rulesets.
 
-Without step 3, a pull request can publish a job with the same check name
-that exits 0. This repository does not change rulesets.
+### Threat model of `pull_request_target`
+
+`pull_request_target` runs the workflow from the default branch and is given
+the default branch's `GITHUB_TOKEN`. A pull request that rewrites the workflow
+file does not change the copy that runs. That is the point, and it is also
+the hazard: a mistake can execute pull-request code with the base token.
+
+This workflow avoids the usual mistakes:
+
+- The trusted checker is checked out first, `ref` the repository default
+  branch, `persist-credentials: false`, into `checker/`.
+- The pull request head is checked out second, `ref: github.event.pull_request.head.sha`
+  (the commit, not `head.ref`, so a force-push cannot move the ref after the
+  event), `persist-credentials: false`, into `candidate/`. The two trees do
+  not nest.
+- The only script the job executes is `checker/scripts/integrity_gate.py`.
+  It refuses a checker path inside the candidate tree. `lake build` of
+  `candidate/quorum/honest` is the inner command of `bwrap --unshare-net
+  --die-with-parent`, with `checker/scripts` and `.lake/packages` on
+  `--ro-bind`.
+- `GITHUB_TOKEN` and other `*_TOKEN` variables are unset before that command,
+  and the script drops them again. No secret is passed into the build.
+- The workflow permission is `contents: read` on the workflow and on the job.
+  It does not request `id-token: write` or `attestations: write`, so a
+  pull-request build cannot mint an attestation as the repository.
+- `types: [opened, synchronize, reopened]` so a new commit or a force-push
+  starts the check again.
+
+Until this file is on the default branch, `pull_request_target` does not run
+it. The `pull_request` job `integrity-gate-self-test` only checks the workflow
+text.
 
 Candidate compilation (`lake build`, `lean -o`, and the C2/C4 elaborations)
 runs under `bwrap --unshare-net --die-with-parent`. The spec, the checker
