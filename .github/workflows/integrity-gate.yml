@@ -90,6 +90,15 @@ jobs:
           sudo apt-get install -y bubblewrap
           sudo mkdir -p "/run/user/$(id -u)"
 
+      - name: Install the pinned toolchain on the host
+        run: |
+          set -euo pipefail
+          export PATH="$HOME/.elan/bin:$PATH"
+          python3 checker/scripts/integrity_gate.py --install-toolchain \
+            --checker "$GITHUB_WORKSPACE/checker" \
+            --candidate "$GITHUB_WORKSPACE/candidate" \
+            --package quorum/honest
+
       - name: Build the head inside the sandbox
         id: build
         run: |

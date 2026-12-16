@@ -173,9 +173,13 @@ This workflow avoids the usual mistakes:
   whose text matches `leanprover/lean4:v4.<digits>.<digits>` with an optional
   `-rcN`. A symlink anywhere in the candidate that resolves outside the
   candidate, or onto the checker or the spec, is rejected before that read.
-  `elan toolchain install` of the validated release name runs on the host as
-  argv, because a read-only root bind does not leave `~/.elan/settings.toml`
-  writable. `lake build` uses that toolchain's `lake` binary inside
+  The candidate package's `lean-toolchain` must equal the checker's copy of
+  that file. The shared release name is installed on the host with
+  `elan toolchain install` and `elan default` before the sandbox starts.
+  A different candidate toolchain is refused and is not downloaded.
+  Inside bwrap, `~/.elan` is a tmpfs and `toolchains/` is mounted back
+  read-only, so the build cannot rewrite elan's settings or its compilers.
+  `lake build` uses that toolchain's `lake` binary inside
   `bwrap --unshare-net --die-with-parent`, with `checker/scripts` on
   `--ro-bind`. `.lake/packages` is a throwaway writable layer over the
   unchanged host tree.

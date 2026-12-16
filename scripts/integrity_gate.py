@@ -249,22 +249,9 @@ def toolchain_bin(toolchain: str) -> Path:
     return home / "toolchains" / ident / "bin"
 
 
-def install_toolchain(toolchain: str) -> subprocess.CompletedProcess:
-    """Install an allowlisted toolchain on the host.
-
-    The runner's bubblewrap keeps ``--ro-bind / /`` read-only even after a
-    later ``--bind`` of ``~/.elan``, so ``elan toolchain install`` inside
-    bwrap cannot write ``settings.toml``. The argument is the validated
-    release name, passed as argv, not through a shell. ``lake`` and ``lean``
-    still run only inside bwrap.
-    """
-    if TOOLCHAIN_RE.fullmatch(toolchain) is None:
-        raise SystemExit("refusing to install a toolchain that failed the allowlist")
-    cmd = ["elan", "toolchain", "install", toolchain]
-    if (toolchain_bin(toolchain) / "lean").is_file():
-        return subprocess.CompletedProcess(cmd, 0, "", "")
+def _elan(args: list[str]) -> subprocess.CompletedProcess:
     return subprocess.run(
-        cmd,
+        ["elan", *args],
         env=clean_env(),
         text=True,
         stdout=subprocess.PIPE,
@@ -273,23 +260,46 @@ def install_toolchain(toolchain: str) -> subprocess.CompletedProcess:
     )
 
 
+def install_toolchain(toolchain: str) -> subprocess.CompletedProcess:
+    """Install an allowlisted toolchain on the host and select it.
+
+    The name is argv, not a shell string. ``lake`` and ``lean`` still run
+    only inside bwrap, which does not need to write ``~/.elan``.
+    """
+    if TOOLCHAIN_RE.fullmatch(toolchain) is None:
+        raise SystemExit("refusing to install a toolchain that failed the allowlist")
+    if not (toolchain_bin(toolchain) / "lean").is_file():
+        installed = _elan(["toolchain", "install", toolchain])
+        if installed.returncode != 0:
+            return installed
+    return _elan(["default", toolchain])
+
+
+def install_pinned_toolchain(checker: Path, candidate: Path, package_rel: str) -> str:
+    """Install the checker's toolchain. The candidate must name the same release."""
+    separated(checker, candidate)
+    trusted = read_toolchain((checker / package_rel).resolve())
+    proposed = read_toolchain((candidate / package_rel).resolve())
+    if proposed != trusted:
+        raise SystemExit(
+            f"candidate lean-toolchain {proposed!r} does not match the trusted checker {trusted!r}"
+        )
+    installed = install_toolchain(trusted)
+    if installed.returncode != 0:
+        detail = (installed.stderr or installed.stdout or "").strip()
+        raise SystemExit(detail or "elan toolchain install failed")
+    print(f"HOST_TOOLCHAIN {trusted}")
+    return trusted
+
+
 def sandboxed_build(checker: Path, candidate: Path, package_rel: str) -> dict:
     separated(checker, candidate)
     reject_symlinks(candidate, checker)
     package = (candidate / package_rel).resolve()
-    toolchain = read_toolchain(package)
     pin = pin_checker.checker_digest(checker)
     if pin["missing"]:
         raise SystemExit("pinned checker is incomplete: " + ", ".join(pin["missing"]))
-    installed = install_toolchain(toolchain)
-    if installed.returncode != 0:
-        return {
-            "cmd": installed.args,
-            "exit_code": installed.returncode,
-            "stdout": installed.stdout,
-            "stderr": installed.stderr,
-            "checker_sha256": pin["sha256"],
-        }
+    toolchain = install_pinned_toolchain(checker, candidate, package_rel)
     lake = toolchain_bin(toolchain) / "lake"
     cmd = sandbox_build.bwrap_command(
         package,
@@ -825,9 +835,13 @@ def self_test() -> int:
         if any(path.name in {"lakefile.toml", "lakefile.lean"} for path in opened):
             failures.append("host read a lakefile")
         (package / "lakefile.toml").unlink()
+        cand_root = Path(tmp) / "candidate"
+        rel = "quorum/honest"
+        (cand_root / rel).mkdir(parents=True)
+        (cand_root / rel / "lean-toolchain").write_bytes((ROOT / rel / "lean-toolchain").read_bytes())
         subprocess.run = fake_run
         try:
-            sandboxed_build(ROOT, Path(tmp), "pkg")
+            sandboxed_build(ROOT, cand_root, rel)
         except SystemExit as exc:
             failures.append(f"sandboxed_build refused an allowlisted toolchain: {exc}")
         finally:
@@ -836,12 +850,13 @@ def self_test() -> int:
             failures.append("sandboxed_build did not record a command")
         for cmd in seen:
             if Path(cmd[0]).name == "elan":
-                allowed = (
+                install = (
                     len(cmd) == 4
                     and cmd[1:3] == ["toolchain", "install"]
                     and TOOLCHAIN_RE.fullmatch(cmd[3]) is not None
                 )
-                if not allowed:
+                default = len(cmd) == 3 and cmd[1] == "default" and TOOLCHAIN_RE.fullmatch(cmd[2]) is not None
+                if not (install or default):
                     failures.append(f"host elan command is not an allowlisted install: {cmd}")
                 continue
             if Path(cmd[0]).name != "bwrap":
@@ -926,6 +941,19 @@ def self_test() -> int:
         failures.append("a pull request editing an allowlisted workflow was accepted")
     if gate_block_reason("pull_request_target", "admin", ["README.md"], []):
         failures.append("an ordinary file was treated as a protected path")
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        checker = root / "checker" / "pkg"
+        candidate = root / "candidate" / "pkg"
+        for tree, text in ((checker, "leanprover/lean4:v4.37.0\n"), (candidate, "leanprover/lean4:v4.1.0\n")):
+            tree.mkdir(parents=True)
+            (tree / "lean-toolchain").write_text(text, encoding="utf-8")
+        try:
+            install_pinned_toolchain(checker.parent, candidate.parent, "pkg")
+            failures.append("a candidate toolchain that differs from the checker was installed")
+        except SystemExit as exc:
+            if "does not match" not in str(exc):
+                failures.append(f"toolchain mismatch was refused for the wrong reason: {exc}")
     if not override_allowed("workflow_dispatch", "admin"):
         failures.append("admin workflow_dispatch was not an override")
     if override_allowed("workflow_dispatch", "write") or override_allowed("pull_request_target", "admin"):
@@ -962,12 +990,18 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--guard", action="store_true")
     parser.add_argument("--resolve-dispatch", action="store_true")
     parser.add_argument("--report-app-status", action="store_true")
+    parser.add_argument("--install-toolchain", action="store_true")
     parser.add_argument("--checker", type=Path)
     parser.add_argument("--candidate", type=Path)
     parser.add_argument("--package", default="quorum/honest")
     args = parser.parse_args(argv)
     if args.self_test:
         return self_test()
+    if args.install_toolchain:
+        if args.checker is None or args.candidate is None:
+            raise SystemExit("--checker and --candidate are required")
+        install_pinned_toolchain(args.checker, args.candidate, args.package)
+        return 0
     if args.resolve_dispatch:
         return resolve_dispatch()
     if args.report_app_status:
