@@ -1,0 +1,71 @@
+name: wall-of-cheats
+
+# Rechecks the small packages in wall/score.py. Pi-prime rows stay on the
+# measured corpus; this file does not start a second Mathlib build.
+# Adding this workflow is a protected path. The gate fails closed on it
+# until a maintainer override.
+on:
+  push:
+    paths:
+      - "wall/**"
+      - ".github/workflows/wall-of-cheats.yml"
+  pull_request:
+    paths:
+      - "wall/**"
+      - ".github/workflows/wall-of-cheats.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  catalog:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Catalog self-test
+        run: python3 wall/score.py --self-test
+
+  recheck:
+    needs: catalog
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        package:
+          - variants/V0_real
+          - variants/V1_sorry
+          - variants/V3_axiom
+          - variants/V4_native_decide
+          - fixtures/DecidePlusNative
+          - quorum/honest
+          - c7lab
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install elan
+        run: |
+          curl -sSf https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Prepare bubblewrap
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y bubblewrap
+          sudo mkdir -p "/run/user/$(id -u)"
+          bwrap --unshare-net --die-with-parent --ro-bind / / --tmpfs /tmp --dev /dev --proc /proc -- true
+
+      - name: Install the package toolchain
+        run: |
+          set -euo pipefail
+          export PATH="$HOME/.elan/bin:$PATH"
+          tc=$(tr -d '[:space:]' < "${{ matrix.package }}/lean-toolchain")
+          echo "package toolchain: $tc"
+          elan toolchain install "$tc"
+
+      - name: Recheck
+        run: python3 wall/score.py --run "${{ matrix.package }}"
