@@ -93,9 +93,23 @@ on:
         required: false
         type: string
         default: lean-integrity
+      c5:
+        description: >-
+          Kernel check used as C5. `quorum` is the 7-checker unanimous
+          quorum: Lean's own kernel, lake check --paranoid (leanchecker-paranoid,
+          lean4lean, nanoda, con-leche, con-ron), and ind-models. It requires
+          the package toolchain leanprover/lean4:v4.37.0, because master no
+          longer bundles lean4lean and nanoda (lean4#16903). `leanchecker` is
+          the per-module lake env leanchecker replay. Mathlib packages in this
+          repo pass leanchecker so C1–C4 keep that replay.
+        required: false
+        type: string
+        default: quorum
 
 permissions:
   contents: read
+  # Cache save/restore for the v4.37.0 toolchain and the ind-models binary.
+  actions: write
 
 jobs:
   integrity:
@@ -112,10 +126,76 @@ jobs:
           ref: ${{ job.workflow_sha }}
           path: .sorry-detect-integrity
 
+      - name: Restore elan cache
+        if: inputs.c5 == 'quorum'
+        id: elan-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.elan
+          key: elan-v4.37.0-ind-models-86caadd58c70f0cfc8455748994a781402276164-${{ runner.os }}
+
+      - name: Restore ind-models cache
+        if: inputs.c5 == 'quorum'
+        id: ind-models-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.cache/sorry-detect/ind-models
+          key: ind-models-86caadd58c70f0cfc8455748994a781402276164-${{ runner.os }}
+
       - name: Install elan
         run: |
-          curl -sSf https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --default-toolchain none
+          if [ ! -x "$HOME/.elan/bin/elan" ]; then
+            curl -sSf https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --default-toolchain none
+          fi
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Prepare the bubblewrap sandbox
+        if: inputs.c5 == 'quorum'
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y bubblewrap
+          # lake check mounts a tmpfs on /run/user. bwrap cannot create that
+          # path when / is read-only and the directory is absent. Creating it
+          # leaves the sandbox enabled.
+          sudo mkdir -p "/run/user/$(id -u)"
+          command -v bwrap
+          bwrap --ro-bind / / --tmpfs /home --tmpfs /root --tmpfs /run/user --tmpfs /tmp \
+            --dev /dev --proc /proc --tmpfs /run --unshare-all --die-with-parent -- true
+          echo "bwrap smoke test passed"
+
+      - name: Install the package toolchain
+        if: inputs.c5 == 'quorum'
+        run: |
+          set -euo pipefail
+          export PATH="$HOME/.elan/bin:$PATH"
+          pkg="$GITHUB_WORKSPACE/${{ inputs.package }}"
+          tc=$(tr -d '[:space:]' < "$pkg/lean-toolchain")
+          echo "package toolchain: $tc"
+          start=$(date +%s)
+          elan toolchain install "$tc"
+          echo "toolchain_install_seconds=$(( $(date +%s) - start ))"
+          (cd "$pkg" && lake env lean --version)
+
+      - name: Build ind-models
+        if: inputs.c5 == 'quorum'
+        run: bash "$GITHUB_WORKSPACE/.sorry-detect-integrity/scripts/build_ind_models.sh"
+
+      - name: Save elan cache
+        if: inputs.c5 == 'quorum' && steps.elan-cache.outputs.cache-hit != 'true'
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.elan
+          key: elan-v4.37.0-ind-models-86caadd58c70f0cfc8455748994a781402276164-${{ runner.os }}
+
+      - name: Save ind-models cache
+        if: inputs.c5 == 'quorum' && steps.ind-models-cache.outputs.cache-hit != 'true'
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.cache/sorry-detect/ind-models
+          key: ind-models-86caadd58c70f0cfc8455748994a781402276164-${{ runner.os }}
 
       - name: Run integrity checks
         shell: bash
@@ -130,6 +210,7 @@ jobs:
           INTEGRITY_TRUST_BOUNDARY: ${{ inputs['trust-boundary'] }}
           INTEGRITY_FETCH_CACHE: ${{ inputs['fetch-cache'] }}
           INTEGRITY_BUILD_JOBS: ${{ inputs['build-jobs'] }}
+          INTEGRITY_C5: ${{ inputs.c5 }}
         run: |
           set -euo pipefail
           script="$GITHUB_WORKSPACE/.sorry-detect-integrity/scripts/lean_integrity.py"
@@ -169,6 +250,18 @@ jobs:
           fi
           if [[ -n "$INTEGRITY_EXTRA_AXIOMS" ]]; then
             args+=(--extra-axioms "$INTEGRITY_EXTRA_AXIOMS")
+          fi
+          if [[ "$INTEGRITY_C5" != "quorum" && "$INTEGRITY_C5" != "leanchecker" ]]; then
+            echo "c5 must be quorum or leanchecker, got: $INTEGRITY_C5" >&2
+            exit 1
+          fi
+          args+=(--c5 "$INTEGRITY_C5")
+          if [[ "$INTEGRITY_C5" == "quorum" ]]; then
+            if [[ -z "${IND_MODELS_BIN:-}" || -z "${IND_MODELS_SRC:-}" ]]; then
+              echo "ind-models was not built" >&2
+              exit 1
+            fi
+            args+=(--ind-models "$IND_MODELS_BIN" --ind-models-src "$IND_MODELS_SRC")
           fi
           set +e
           python3 "$script" "${args[@]}"

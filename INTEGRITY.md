@@ -11,7 +11,7 @@ the Mathlib pin. The workflow does not override either one.
 | C2 | `lake env lean -DwarningAsError=true` on each selected source, plus that package's `[leanOptions]` |
 | C3 | tokens `sorry` and `admit` in source. Comments and string literals are removed first, so a doc comment may mention the words. A `sorry` inside a syntax quotation is still a token |
 | C4 | every constant defined in the selected modules, including private ones, via `collectAxioms` |
-| C5 | `lake env leanchecker` on each selected module |
+| C5 | `c5: quorum` runs the 7-checker unanimous quorum (below). `c5: leanchecker` keeps `lake env leanchecker` on each selected module |
 
 C4 passes a declaration only when its axioms are a subset of
 
@@ -42,6 +42,54 @@ scoreboard in `pi_primes/INTEGRITY.md` (legitimate flags 0/18, planted cheats
 7/7, witness flags 0/30, statement spoofs accepted by C1–C5 12/12). The reusable
 check does not compile the planted fixtures or the spoofs; those stay on the
 asymmetry job.
+
+## C5: 7-checker unanimous quorum
+
+`c5: quorum` (the workflow default) replaces the per-module `leanchecker` replay
+with seven checkers. PASS means every checker accepts. The package
+`lean-toolchain` must be `leanprover/lean4:v4.37.0`.
+
+The pin is load-bearing. [lean4#16903](https://github.com/leanprover/lean4/pull/16903)
+removed the bundled `lean4lean` and `nanoda` checkers on master. v4.37.0 still
+ships them, so `lake check --paranoid` runs leanchecker-paranoid, lean4lean,
+nanoda, con-leche, and con-ron, and Lake also runs Lean's own kernel. A
+package on any other toolchain is INCONCLUSIVE and those checkers are not
+started. This repo's Mathlib jobs (`pi_primes`, `pi_primes/witnesses`) pass
+`c5: leanchecker` so C1–C4 stay on the per-module replay.
+
+The seventh checker is ind-models, [nomeata/lean-inductive-models](https://github.com/nomeata/lean-inductive-models)
+at `86caadd58c70f0cfc8455748994a781402276164` (the revision in
+lean-kernel-arena `checkers/ind-models.yaml`). CI builds that commit and caches
+the binary. It reads `leanexport` NDJSON (`--type-check-input --no-output`).
+Exit 0 is accept.
+
+ind-models is built on the official Lean kernel. The arena page says it is not
+an independent kernel implementation. It replays the export through Lean's
+kernel and checks inductive models. Of this quorum, lean4lean and ind-models
+are the two that rejected the August 2026 `isProp` soundness bug. The official
+kernel and nanoda accepted it (Leo de Moura's postmortem, 2026-08-24). The fix
+shipped in v4.33.1.
+
+Each checker is accept, reject, or inconclusive. A crash, OOM, timeout,
+missing binary, or a lake failure with no output is inconclusive
+([lean4#16290](https://github.com/leanprover/lean4/issues/16290) recorded
+resource stops as rejections). Any reject is FAIL (exit 1 from `quorum.py`).
+Any inconclusive, with no reject, is INCONCLUSIVE (exit 2). That is not a
+pass. The workflow still exits non-zero. `quorum.json` in the report artifact
+is the per-checker record.
+
+`lake check --paranoid --json` uses its bubblewrap sandbox. The runner does
+not disable it. GitHub-hosted `ubuntu-latest` sometimes has no `/run/user`,
+and bwrap then cannot mount the sandbox's tmpfs there. The workflow creates
+that directory and smoke-tests bwrap before the check.
+
+The honest fixture is `quorum/honest` (`theorem two_add_two : 2 + 2 = 4 := by decide`).
+`.github/workflows/quorum.yml` calls this workflow with `c5: quorum`.
+Details and the local command are in [quorum/README.md](quorum/README.md).
+
+`c5: leanchecker`, and the script default, remain the previous C5. C1–C4 are
+unchanged. C6, the statement comparison in the frozen experiment, is not part
+of this workflow.
 
 ## Pin the caller to a commit
 

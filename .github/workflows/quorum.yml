@@ -1,0 +1,58 @@
+name: quorum
+
+# 7-checker unanimous quorum on the honest fixture, plus the reducer test that
+# an inconclusive checker is not a pass. Path filters keep this off unrelated PRs.
+on:
+  push:
+    paths:
+      - "quorum/**"
+      - "scripts/quorum.py"
+      - "scripts/build_ind_models.sh"
+      - "scripts/lean_integrity.py"
+      - ".github/workflows/lean-integrity.yml"
+      - ".github/workflows/quorum.yml"
+      - ".github/workflows/pi-primes.yml"
+      - "INTEGRITY.md"
+      - "README.md"
+  pull_request:
+    paths:
+      - "quorum/**"
+      - "scripts/quorum.py"
+      - "scripts/build_ind_models.sh"
+      - "scripts/lean_integrity.py"
+      - ".github/workflows/lean-integrity.yml"
+      - ".github/workflows/quorum.yml"
+      - ".github/workflows/pi-primes.yml"
+      - "INTEGRITY.md"
+      - "README.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  reducer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Inconclusive is not a pass
+        run: python3 scripts/quorum.py --self-test
+
+      - name: Integrity self-test
+        run: python3 scripts/lean_integrity.py --self-test
+
+      - name: Frozen C1–C6 matrix is unchanged
+        run: python3 scripts/check_matrix.py --docs-only
+
+  honest:
+    needs: reducer
+    uses: ./.github/workflows/lean-integrity.yml
+    with:
+      package: quorum/honest
+      roots: Honest
+      c5: quorum
+      fetch-cache: false
+      artifact-name: quorum-honest
+      timeout-minutes: "60"

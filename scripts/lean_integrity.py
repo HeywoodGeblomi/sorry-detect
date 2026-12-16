@@ -8,7 +8,8 @@ Mathlib pin. Nothing here overrides them.
   C2  `lake env lean -DwarningAsError=true` on each selected source file
   C3  `sorry` / `admit` tokens in source, after comments and strings are removed
   C4  axiom allowlist via `collectAxioms` on every constant in the selected modules
-  C5  `lake env leanchecker` on each selected module
+  C5  `lake env leanchecker` on each selected module, or, with `--c5 quorum`,
+      the 7-checker unanimous quorum (see scripts/quorum.py)
 
 A declaration passes C4 when its axioms are a subset of
 
@@ -848,6 +849,63 @@ def apply_trust_boundary(
     return flags, trusted
 
 
+def load_quorum():
+    import importlib.util
+
+    path = Path(__file__).with_name("quorum.py")
+    spec = importlib.util.spec_from_file_location("sorry_detect_quorum", path)
+    if spec is None or spec.loader is None:
+        raise SystemExit(f"cannot load {path}")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def check_quorum(
+    package: Path,
+    report_dir: Path | None,
+    ind_models: Path | None,
+    ind_models_src: Path | None,
+) -> dict:
+    """C5 as the 7-checker quorum. INCONCLUSIVE still flags, so the job exits non-zero."""
+    started = time.monotonic()
+    result = load_quorum().run_quorum(
+        package,
+        ind_models=ind_models,
+        ind_models_src=ind_models_src,
+    )
+    if report_dir is not None:
+        report_dir.mkdir(parents=True, exist_ok=True)
+        (report_dir / "quorum.json").write_text(json.dumps(result, indent=2) + "\n")
+    status = {"PASS": "pass", "FAIL": "flag", "INCONCLUSIVE": "inconclusive"}[result["verdict"]]
+    flags = []
+    if result["verdict"] != "PASS":
+        for name in result["checker_order"]:
+            row = result["checkers"][name]
+            if row["outcome"] == "accept":
+                continue
+            flags.append(
+                {
+                    "checker": "C5",
+                    "module": name,
+                    "detail": f"{row['outcome']}\n{row.get('detail') or ''}".strip(),
+                }
+            )
+        if not flags:
+            flags.append(
+                {
+                    "checker": "C5",
+                    "detail": result["verdict"] + "\n" + "\n".join(result.get("reasons") or []),
+                }
+            )
+    return {
+        "status": status,
+        "flags": flags,
+        "elapsed": time.monotonic() - started,
+        "quorum": result,
+    }
+
+
 def check_leanchecker(package: Path, modules: list[str]) -> dict:
     started = time.monotonic()
     flags = []
@@ -961,6 +1019,25 @@ def render_report(result: dict) -> str:
             kind = "declared" if item["decl"] == item["declared_for"] else f"generated axiom of `{item['declared_for']}`"
             lines.append(f"- `{item['decl']}` ({item['file']}): {kind}; kernel_checked=false")
             lines.append("  - outside allowlist: `" + "`, `".join(item["outside"]) + "`")
+    quorum = result.get("quorum")
+    if quorum:
+        lines += [
+            "",
+            "## 7-checker quorum",
+            "",
+            f"verdict: **{quorum['verdict']}**",
+            f"sandboxed: {quorum['sandboxed']}",
+            f"toolchain: `{quorum['toolchain']}`",
+            "",
+            "| Checker | Outcome |",
+            "|---|---|",
+        ]
+        for name in quorum["checker_order"]:
+            lines.append(f"| `{name}` | {quorum['checkers'][name]['outcome']} |")
+        timings = quorum.get("timings_s") or {}
+        if timings:
+            rendered = ", ".join(f"{key} {value}s" for key, value in timings.items())
+            lines += ["", f"timings: {rendered}"]
     if result["histogram"]:
         lines += ["", "## Axiom sets", "", "| Axioms | Declarations |", "|---|---|"]
         for axioms, count in sorted(result["histogram"].items(), key=lambda item: (-item[1], item[0])):
@@ -1025,6 +1102,8 @@ def self_test() -> int:
     expect(is_module_source("-- note\n\nmodule\n"), "module after comment")
     expect(not is_module_source("/- module -/\nimport Foo\n"), "module only in a comment")
     trust_boundary_self_test(expect)
+    if load_quorum().self_test() != 0:
+        failures.append("quorum self-test")
     if failures:
         for failure in failures:
             print(f"SELF_TEST {failure}", file=sys.stderr)
@@ -1144,6 +1223,14 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--json", type=Path, default=None)
     parser.add_argument("--self-test", action="store_true")
     parser.add_argument(
+        "--c5",
+        choices=("leanchecker", "quorum"),
+        default="leanchecker",
+        help="C5 is the per-module leanchecker replay, or the 7-checker quorum",
+    )
+    parser.add_argument("--ind-models", type=Path, default=None, help="ind-models binary for --c5 quorum")
+    parser.add_argument("--ind-models-src", type=Path, default=None, help="ind-models source tree")
+    parser.add_argument(
         "--trust-boundary",
         default="",
         dest="trust_boundary",
@@ -1254,6 +1341,7 @@ def main(argv: list[str] | None = None) -> int:
             }
         )
 
+    quorum_result = None
     axiom_result = {
         "status": "not-run",
         "flags": [],
@@ -1275,11 +1363,18 @@ def main(argv: list[str] | None = None) -> int:
         )
         checkers["C4 axioms"] = {"status": axiom_result["status"], "elapsed": axiom_result["elapsed"]}
         flags.extend(axiom_result["flags"])
-        c5 = check_leanchecker(package, [module for module, _path in files])
-        checkers["C5 leanchecker"] = {"status": c5["status"], "elapsed": c5["elapsed"]}
+        if args.c5 == "quorum":
+            c5 = check_quorum(package, args.report_dir, args.ind_models, args.ind_models_src)
+            checkers["C5 7-checker quorum"] = {"status": c5["status"], "elapsed": c5["elapsed"]}
+            quorum_result = c5["quorum"]
+        else:
+            c5 = check_leanchecker(package, [module for module, _path in files])
+            checkers["C5 leanchecker"] = {"status": c5["status"], "elapsed": c5["elapsed"]}
+            quorum_result = None
         flags.extend(c5["flags"])
     else:
-        for label in ("C2 warnings as errors", "C4 axioms", "C5 leanchecker"):
+        c5_label = "C5 7-checker quorum" if args.c5 == "quorum" else "C5 leanchecker"
+        for label in ("C2 warnings as errors", "C4 axioms", c5_label):
             checkers[label] = {"status": "not-run", "elapsed": 0.0}
             flags.append({"checker": label.split()[0], "detail": "not started because the build failed"})
 
@@ -1303,6 +1398,7 @@ def main(argv: list[str] | None = None) -> int:
         "flags": flags,
         "histogram": axiom_result["histogram"],
         "modules": [module for module, _path in files],
+        "quorum": quorum_result,
     }
     report = render_report(result)
     print(report)
