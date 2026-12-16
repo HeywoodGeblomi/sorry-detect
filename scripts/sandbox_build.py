@@ -147,15 +147,21 @@ def elan_sandbox_args() -> list[str]:
     """
     home = Path(os.environ.get("ELAN_HOME", Path.home() / ".elan"))
     toolchains = home / "toolchains"
+    bindir = home / "bin"
     if not toolchains.is_dir():
         return []
-    return [
+    # ``lake`` on PATH is ``~/.elan/bin/lake``. The tmpfs hides that directory,
+    # so the proxies have to be mounted back read-only next to the compilers.
+    args = [
         "--tmpfs",
         str(home),
         "--ro-bind",
         str(toolchains),
         str(toolchains),
     ]
+    if bindir.is_dir():
+        args += ["--ro-bind", str(bindir), str(bindir)]
+    return args
 
 
 def bwrap_command(
