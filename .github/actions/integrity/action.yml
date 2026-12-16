@@ -1,0 +1,36 @@
+name: Integrity
+description: >
+  Hash the pinned sorry-detect checker, workflow, and spec, then reject a
+  checker that lives inside the candidate tree. Callers pin this action to a
+  full commit SHA. The action cannot run if a pull request deletes the job
+  that calls it.
+
+inputs:
+  package:
+    description: Candidate Lake package, relative to the caller workspace.
+    required: false
+    default: "."
+  spec:
+    description: Spec file or directory to hash and mount read-only.
+    required: false
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    - name: Hash the pinned checker
+      shell: bash
+      env:
+        PACKAGE: ${{ inputs.package }}
+        SPEC: ${{ inputs.spec }}
+      run: |
+        set -euo pipefail
+        root="$(cd "$GITHUB_ACTION_PATH/../../.." && pwd)"
+        candidate="$GITHUB_WORKSPACE/$PACKAGE"
+        args=(python3 "$root/scripts/pin_checker.py" --checker "$root" --candidate "$candidate")
+        if [[ -n "$SPEC" ]]; then
+          args+=(--spec "$GITHUB_WORKSPACE/$SPEC")
+        fi
+        args+=(--json "$RUNNER_TEMP/checker-pin.json")
+        "${args[@]}"
+        echo "checker_pin=$RUNNER_TEMP/checker-pin.json" >> "$GITHUB_ENV"

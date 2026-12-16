@@ -499,6 +499,7 @@ def run_quorum(
     export_sha256 = ""
     export_bound = False
     export_bound_reason = ""
+    tamper_path = ""
 
     if not pin_ok:
         detail = (
@@ -522,29 +523,57 @@ def run_quorum(
         else:
             sandboxed = as_bool(report.get("sandboxed"))
             checkers = kernels_from_lake(report)
+        digest_failed = False
+        if report is not None and not lake["timeout"]:
+            build_state = load_build_state()
+            olean_sha256, olean_count = build_state.olean_tree_sha256(package)
+            # Mutate after the post-check digest and before export or C7.
+            # Re-hash before export so a rebuild cannot restore the old bytes.
+            tamper = os.environ.get("SORRY_DETECT_TAMPER", "").strip()
+            if tamper in {"candidate", "dependency"}:
+                tamper_path = str(build_state.mutate_one_olean(package, tamper))
+            mid_sha, mid_count = build_state.olean_tree_sha256(package)
+            export_bound, export_bound_reason = build_state.same_build_state(
+                olean_sha256, mid_sha, olean_count, mid_count
+            )
+            if not export_bound:
+                detail = export_bound_reason
+                if tamper_path:
+                    detail += f"\ntampered: {tamper_path}"
+                checkers["ind-models"] = missing_ind_models(detail)
+                timings["export"] = 0.0
+                timings["ind_models"] = 0.0
+                digest_failed = True
         binary, source, ind_error = resolve_ind_models(ind_models, ind_models_src)
-        if ind_error:
+        if digest_failed:
+            pass
+        elif ind_error:
             checkers["ind-models"] = missing_ind_models(ind_error)
             timings["export"] = 0.0
             timings["ind_models"] = 0.0
         else:
             assert binary is not None and source is not None
             build_state = load_build_state()
-            olean_sha256, olean_count = build_state.olean_tree_sha256(package)
-            export_env = base_env()
-            export_env["LAKE_CHECK_EXPORT"] = "1"
-            exported = run_cmd(
-                ["lake", "check"],
-                package,
-                export_env,
-                export_timeout,
-                stdout_path=export_path,
-            )
-            timings["export"] = round(exported["elapsed"], 3)
-            after_sha, after_count = build_state.olean_tree_sha256(package)
-            export_bound, export_bound_reason = build_state.same_build_state(
-                olean_sha256, after_sha, olean_count, after_count
-            )
+            if not olean_sha256:
+                olean_sha256, olean_count = build_state.olean_tree_sha256(package)
+            exported = {"timeout": False, "exit_code": 0, "stderr": ""}
+            if export_bound:
+                export_env = base_env()
+                export_env["LAKE_CHECK_EXPORT"] = "1"
+                exported = run_cmd(
+                    ["lake", "check"],
+                    package,
+                    export_env,
+                    export_timeout,
+                    stdout_path=export_path,
+                )
+                timings["export"] = round(exported["elapsed"], 3)
+                after_sha, after_count = build_state.olean_tree_sha256(package)
+                export_bound, export_bound_reason = build_state.same_build_state(
+                    olean_sha256, after_sha, olean_count, after_count
+                )
+            else:
+                timings["export"] = 0.0
             size = export_path.stat().st_size if export_path.is_file() else 0
             export_sha256 = ""
             if size:
@@ -608,6 +637,7 @@ def run_quorum(
         "export_sha256": export_sha256,
         "export_bound": export_bound,
         "export_bound_reason": export_bound_reason,
+        "tamper_path": tamper_path,
     }
 
 

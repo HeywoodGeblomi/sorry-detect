@@ -410,7 +410,7 @@ def build_modules(package: Path, order: list[str], jobs: int) -> dict:
                 flush=True,
             )
             active[nxt] = subprocess.Popen(
-                ["lake", "build", f"+{nxt}"],
+                sandboxed_build_cmd(package, nxt),
                 cwd=package,
                 env=ENV,
                 stdout=subprocess.PIPE,
@@ -511,9 +511,11 @@ def check_warnings(package: Path, files: list[tuple[str, Path]]) -> dict:
     for index, (module, path) in enumerate(files, start=1):
         relative = rel_display(package, path)
         print(f"C2 {index}/{len(files)} {relative}", file=sys.stderr, flush=True)
+        dest = package / ".lake" / "build" / "c2" / f"{module}.olean"
+        dest.parent.mkdir(parents=True, exist_ok=True)
         rec = run_at(
             package,
-            ["lake", "env", "lean", *options, relative],
+            sandboxed_lean_cmd(package, [*options, "-o", str(dest), relative]),
             timeout=3600,
         )
         if rec["timeout"] or rec["exit_code"] != 0:
@@ -549,14 +551,39 @@ def check_tokens(package: Path, files: list[tuple[str, Path]]) -> dict:
     return {"status": "flag" if flags else "pass", "flags": flags}
 
 
+def sandboxed_lean_cmd(package: Path, lean_args: list[str]) -> list[str]:
+    return _sandboxed_inner(package, ["lake", "env", "lean", *lean_args])
+
+
+def _sandboxed_inner(package: Path, inner: list[str]) -> list[str]:
+    import sandbox_build
+
+    require = os.environ.get("SORRY_DETECT_REQUIRE_SANDBOX") == "1"
+    if shutil.which("bwrap") is None:
+        if require:
+            raise SystemExit("bwrap is required for candidate compilation")
+        return inner
+    checker = Path(os.environ["SORRY_DETECT_CHECKER"]) if os.environ.get("SORRY_DETECT_CHECKER") else Path(__file__).resolve().parent
+    spec = Path(os.environ["SORRY_DETECT_SPEC"]) if os.environ.get("SORRY_DETECT_SPEC") else None
+    cmd = sandbox_build.bwrap_command(package, inner, checker=checker, spec=spec)
+    sandbox_build.require_containment(cmd)
+    return cmd
+
+
+def sandboxed_build_cmd(package: Path, module: str) -> list[str]:
+    """``lake build`` inside bwrap when the runner requires a sandbox."""
+    return _sandboxed_inner(package, ["lake", "build", f"+{module}"])
+
+
 def run_dump(package: Path, kind: str, modules: list[str], work: Path) -> dict:
-    out_rel = f".lake/integrity/axioms-{kind}.tsv"
+    out_rel = f".lake/build/integrity/axioms-{kind}.tsv"
     dump_path = work / f"Dump-{kind}.lean"
     dump_path.write_text(render_dump(kind, modules, out_rel))
+    (package / out_rel).parent.mkdir(parents=True, exist_ok=True)
     print(f"C4 elaborating {kind} dump ({len(modules)} modules)", file=sys.stderr, flush=True)
     rec = run_at(
         package,
-        ["lake", "env", "lean", dump_path.relative_to(package).as_posix()],
+        sandboxed_lean_cmd(package, [dump_path.relative_to(package).as_posix()]),
         timeout=7200,
     )
     tsv_path = package / out_rel

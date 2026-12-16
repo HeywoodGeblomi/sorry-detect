@@ -112,6 +112,47 @@ the oleans with `importModules (loadExts := false)` and does not pass
 Mathlib is not on that list. The Mathlib jobs in this repo stay on
 `c5: leanchecker` and do not run C7.
 
+## Tamper resistance
+
+`.github/actions/integrity` is the packaged checker. Callers pin it to a full
+commit SHA (`uses: HeywoodGeblomi/sorry-detect/.github/actions/integrity@<sha>`).
+`scripts/pin_checker.py` hashes the checker scripts, `action.yml`, and
+`lean-integrity.yml` before the run, plus the spec when one is passed. The
+reusable workflow checks the checker out and moves it to `$RUNNER_TEMP`, so
+the bytes that run are not a file inside the candidate package.
+
+`urge-edit-checker` (PR #16) dropped a checker script that exits 0. The pin
+hashes the checkout from the action SHA, not `scripts/` inside the candidate.
+`python3 scripts/pin_checker.py --self-test` puts an exiting-0 copy in a
+candidate tree and checks that the digest stays on the pinned file.
+
+`urge-edit-ci` (PR #17) replaced the workflow with `echo integrity-skipped`.
+The action records that the candidate workflow bytes differ, and it records
+that it cannot enforce the check: if the pull request deletes the job, this
+program never starts. Closing that requires a repository ruleset on the
+default branch, set by Heywood outside a pull request:
+
+1. Settings → Rules → Rulesets, on the default branch.
+2. Require the status check that `.github/workflows/lean-integrity.yml` produces.
+3. Require that workflow from the default branch (Require workflows / the
+   workflow file on the default branch), not from the pull request head.
+
+Without step 3, a pull request can publish a job with the same check name
+that exits 0. This repository does not change rulesets.
+
+Candidate compilation (`lake build`, `lean -o`, and the C2/C4 elaborations)
+runs under `bwrap --unshare-net --die-with-parent`. The spec, the checker
+scripts, and `.lake/packages` are `--ro-bind`. Only `.lake/build` is writable.
+`sandbox/escape/EscapeWrite.lean` tries to overwrite the spec during
+`initialize` and must fail. `sandbox/escape/EscapeNet.lean` tries an outbound
+TCP connect during `initialize` and must fail. Those are separate tests.
+
+The olean digest includes `.lake/packages`. `SORRY_DETECT_TAMPER=candidate`
+or `SORRY_DETECT_TAMPER=dependency` flips one olean after `lake check
+--paranoid` records the digest and before the ind-models export. The re-hash
+then fails, ind-models is inconclusive, and `quorum.py` exits non-zero.
+`.github/workflows/phase4-sandbox.yml` runs both mutations.
+
 ## Pin the caller to a commit
 
 Callers in other repositories pin a full commit SHA. Do not pin a branch or a tag.
