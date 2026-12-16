@@ -4,6 +4,12 @@ on:
   push:
   pull_request:
 
+permissions:
+  contents: read
+  # lean-integrity.yml caches toolchains when c5 is quorum. Callers must allow
+  # that scope or GitHub rejects the call at startup (actions: none).
+  actions: write
+
 jobs:
   integrity:
     uses: ./.github/workflows/lean-integrity.yml
@@ -11,6 +17,9 @@ jobs:
       package: pi_primes
       roots: PiPrimes
       artifact-name: pi-primes
+      # Mathlib stays on the per-module replay. The 7-checker quorum is C5
+      # for packages pinned to leanprover/lean4:v4.37.0 (see quorum.yml).
+      c5: leanchecker
 
   witnesses:
     uses: ./.github/workflows/lean-integrity.yml
@@ -18,6 +27,7 @@ jobs:
       package: pi_primes/witnesses
       roots: PiPrimes
       artifact-name: pi-primes-witnesses
+      c5: leanchecker
 
   asymmetry:
     runs-on: ubuntu-latest

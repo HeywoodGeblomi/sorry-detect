@@ -8,4 +8,5 @@ run-replay/
 pi_primes/run-integrity/
 
 **/__pycache__/
+.cache/
 pi_primes/witnesses/.bench/
