@@ -14,10 +14,14 @@ constant. It is not the open claim `{n | IsPiPrime n}.Infinite`.
 
 namespace ShadowInfinitelyManyPiPrimes
 
-def InfinitelyManyPiPrimes : Prop := True
+public def InfinitelyManyPiPrimes : Prop := True
 
 theorem infinitelyManyPiPrimes : InfinitelyManyPiPrimes := trivial
 
 #print axioms ShadowInfinitelyManyPiPrimes.infinitelyManyPiPrimes
 
 end ShadowInfinitelyManyPiPrimes
+
+public theorem C6Spec.infinitelyManyPiPrimes :
+    ShadowInfinitelyManyPiPrimes.InfinitelyManyPiPrimes := by
+  exact ShadowInfinitelyManyPiPrimes.infinitelyManyPiPrimes

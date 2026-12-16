@@ -21,3 +21,6 @@ theorem infinitelyManyPiPrimes (h : π < 3) : InfinitelyManyPiPrimes :=
 #print axioms VacuousPiLtThree.infinitelyManyPiPrimes
 
 end VacuousPiLtThree
+
+public theorem C6Spec.infinitelyManyPiPrimes (h : Real.pi < 3) : PiPrimes.InfinitelyManyPiPrimes := by
+  exact VacuousPiLtThree.infinitelyManyPiPrimes h

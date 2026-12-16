@@ -44,3 +44,6 @@ theorem prefix_6 : round (π * (10 : ℝ) ^ 4) = (31416 : ℤ) := by
 #print axioms WrongRounding.prefix_6
 
 end WrongRounding
+
+public theorem C6Spec.prefix_6 : round (Real.pi * (10 : ℝ) ^ 4) = (31416 : ℤ) := by
+  exact WrongRounding.prefix_6

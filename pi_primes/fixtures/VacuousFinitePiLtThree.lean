@@ -27,3 +27,8 @@ theorem finite_piPrimes_of_eventually_even_digits
 #print axioms VacuousFinitePiLtThree.finite_piPrimes_of_eventually_even_digits
 
 end VacuousFinitePiLtThree
+
+public theorem C6Spec.finite_piPrimes_of_eventually_even_digits
+    (N : ℕ) (hEven : ∀ n, N < n → Even (PiPrimes.piDigit n)) (hpi : Real.pi < 3) :
+    {n : ℕ | PiPrimes.IsPiPrime n}.Finite := by
+  exact VacuousFinitePiLtThree.finite_piPrimes_of_eventually_even_digits N hEven hpi

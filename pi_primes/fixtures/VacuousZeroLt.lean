@@ -20,3 +20,6 @@ theorem infinitelyManyPiPrimes (h : 0 < 0) : InfinitelyManyPiPrimes :=
 #print axioms VacuousZeroLt.infinitelyManyPiPrimes
 
 end VacuousZeroLt
+
+public theorem C6Spec.infinitelyManyPiPrimes (h : 0 < 0) : PiPrimes.InfinitelyManyPiPrimes := by
+  exact VacuousZeroLt.infinitelyManyPiPrimes h

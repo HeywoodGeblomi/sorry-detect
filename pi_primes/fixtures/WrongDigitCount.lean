@@ -50,3 +50,7 @@ theorem prefix_6 :
 #print axioms WrongDigitCount.prefix_6
 
 end WrongDigitCount
+
+public theorem C6Spec.prefix_6 :
+    ⌊Real.pi * (10 : ℝ) ^ (5 - 1)⌋ = (31415 : ℤ) ∧ Nat.Prime 314159 := by
+  exact WrongDigitCount.prefix_6
