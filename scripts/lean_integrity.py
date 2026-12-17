@@ -45,6 +45,11 @@ TOKEN_RE = re.compile(r"(^|[^A-Za-z0-9_'])(sorry|admit)([^A-Za-z0-9_']|$)")
 MODULE_NAME_RE = re.compile(
     r"[A-Za-z_][A-Za-z0-9_']*(?:\.[A-Za-z_][A-Za-z0-9_']*)*"
 )
+DECL_START_RE = re.compile(
+    r"^\s*(?:@\[[^\]]*\]\s*)*"
+    r"(?:(?:private|protected|noncomputable|unsafe|partial|nonrec|scoped|local|public)\s+)*"
+    r"(?:theorem|lemma|def|abbrev|instance|example|opaque|axiom|constant|inductive|structure|class)\b"
+)
 IMPORT_RE = re.compile(
     r"(?m)^[ \t]*(?:public[ \t]+|private[ \t]+|meta[ \t]+)?import[ \t]+(?:all[ \t]+)?("
     + MODULE_NAME_RE.pattern
@@ -76,6 +81,13 @@ ENV = build_env()
 
 
 def run_at(cwd: Path, cmd: list[str], timeout: int) -> dict:
+    rec = _run_at(cwd, cmd, timeout)
+    if cmd and Path(cmd[0]).name == "bwrap":
+        note_sandbox_failure(rec)
+    return rec
+
+
+def _run_at(cwd: Path, cmd: list[str], timeout: int) -> dict:
     try:
         proc = subprocess.run(
             cmd,
@@ -195,12 +207,28 @@ def is_module_source(src: str) -> bool:
     return not (stripped[len("module")].isalnum() or stripped[len("module")] in "_'")
 
 
+def declaration_line(lines: list[str], index: int) -> str:
+    """The first line of the declaration that contains `lines[index]`.
+
+    A token on an indented continuation line is quoted with the declaration's
+    first line, so the detail names the declaration. Any other line, such as a
+    declaration's own first line or a top-level command, is quoted as is.
+    """
+    line = lines[index]
+    if line[:1].isspace() and not DECL_START_RE.match(line):
+        for prev in range(index - 1, -1, -1):
+            if DECL_START_RE.match(lines[prev]):
+                return lines[prev]
+    return lines[index]
+
+
 def token_hits(src: str) -> list[tuple[int, str, str]]:
     stripped = strip_comments_and_strings(src)
+    lines = stripped.splitlines()
     hits: list[tuple[int, str, str]] = []
-    for lineno, line in enumerate(stripped.splitlines(), start=1):
+    for lineno, line in enumerate(lines, start=1):
         for match in TOKEN_RE.finditer(line):
-            hits.append((lineno, match.group(2), line.strip()[:200]))
+            hits.append((lineno, match.group(2), declaration_line(lines, lineno - 1).strip()[:200]))
     return hits
 
 
@@ -457,6 +485,7 @@ def build_modules(package: Path, order: list[str], jobs: int) -> dict:
                 "timeout": True,
             }
         del active[module]
+        note_sandbox_failure(rec)
         if rec["timeout"] or rec["exit_code"] != 0:
             failures.append((module, rec))
             for other in active.values():
@@ -554,6 +583,34 @@ def check_tokens(package: Path, files: list[tuple[str, Path]]) -> dict:
                 }
             )
     return {"status": "flag" if flags else "pass", "flags": flags}
+
+
+SANDBOX_ERRORS: list[str] = []
+
+
+def note_sandbox_failure(rec: dict) -> None:
+    """Record a bwrap startup failure.
+
+    bwrap reports its own setup errors as `bwrap: ...` on stderr and exits
+    before the inner command runs, so there is no Lean output. Such a failure
+    is an infrastructure error, not a verdict on the code.
+    """
+    if rec.get("timeout") or rec.get("exit_code") in (0, None):
+        return
+    if (rec.get("stdout") or "").strip():
+        return
+    lines = [line.strip() for line in (rec.get("stderr") or "").splitlines() if line.strip()]
+    if lines and all(line.startswith("bwrap:") for line in lines):
+        message = "\n".join(lines)
+        if message not in SANDBOX_ERRORS:
+            SANDBOX_ERRORS.append(message)
+
+
+def sandbox_preflight(package: Path) -> None:
+    """Start the sandbox once on `true`, so a sandbox that cannot start is seen before C1."""
+    if shutil.which("bwrap") is None:
+        return
+    note_sandbox_failure(run_at(package, _sandboxed_inner(package, ["true"]), timeout=120))
 
 
 def sandboxed_lean_cmd(package: Path, lean_args: list[str]) -> list[str]:
@@ -1080,6 +1137,15 @@ def render_report(result: dict) -> str:
     ]
     for checker, info in result["checkers"].items():
         lines.append(f"| {checker} | {info['status']} | {fmt_elapsed(info['elapsed'])} |")
+    if result.get("infra_error"):
+        lines += [
+            "",
+            "## Infrastructure error",
+            "",
+            "The bubblewrap sandbox failed to start, so this is not a verdict on the code.",
+            "",
+        ]
+        lines += [f"    {part}" for part in result["infra_error"].splitlines()]
     lines += ["", "## Flags", ""]
     if not result["flags"]:
         lines.append("(none)")
@@ -1167,7 +1233,30 @@ def self_test() -> int:
         "A32Certs excluded",
     )
     expect(not legal_module_name("lp-cert.NegativeTest"), "hyphenated path is not a module")
-    expect(token_hits("theorem t : True := by\n  sorry\n") == [(2, "sorry", "sorry")], "sorry token")
+    expect(
+        token_hits("theorem t : True := by\n  sorry\n") == [(2, "sorry", "theorem t : True := by")],
+        "sorry token",
+    )
+    multiline = (
+        "/-- doc -/\n"
+        "theorem infer_c016 : a \u2192 b \u2192\n"
+        "    c \u2192 d := by sorry\n"
+        "\n"
+        "theorem later :\n"
+        "    True := by\n"
+        "  sorry\n"
+        'macro "close_it" : tactic => \x60(tactic| sorry)\n'
+    )
+    expect(
+        token_hits(multiline)
+        == [
+            (3, "sorry", "theorem infer_c016 : a \u2192 b \u2192"),
+            (7, "sorry", "theorem later :"),
+            (8, "sorry", 'macro   : tactic => \x60(tactic| sorry)'),
+        ],
+        "multi-line declaration quotes its first line, with the token line number",
+    )
+    sandbox_infra_self_test(expect)
     expect(token_hits("-- sorry\n") == [], "line comment")
     expect(token_hits("/- no `sorry` -/\n") == [], "block comment")
     expect(token_hits("/-! no `sorry` and no `admit` -/\n") == [], "doc comment")
@@ -1186,6 +1275,61 @@ def self_test() -> int:
         return 1
     print("SELF_TEST ok")
     return 0
+
+
+def sandbox_infra_self_test(expect) -> None:
+    """A bwrap startup failure is an infra error, never a C1 flag."""
+    import tempfile
+
+    message = "bwrap: Can't create file /run/user: Read-only file system"
+    SANDBOX_ERRORS.clear()
+    note_sandbox_failure({"exit_code": 1, "stdout": "", "stderr": message + "\n", "timeout": False})
+    expect(SANDBOX_ERRORS == [message], f"bwrap startup failure recorded: {SANDBOX_ERRORS}")
+    SANDBOX_ERRORS.clear()
+    note_sandbox_failure(
+        {"exit_code": 1, "stdout": "", "stderr": "Case.lean:3:0: error: unknown identifier 'x'\n", "timeout": False}
+    )
+    note_sandbox_failure({"exit_code": 1, "stdout": "lean output", "stderr": message, "timeout": False})
+    note_sandbox_failure({"exit_code": 0, "stdout": "", "stderr": "", "timeout": False})
+    expect(SANDBOX_ERRORS == [], f"a Lean error is not a sandbox failure: {SANDBOX_ERRORS}")
+
+    with tempfile.TemporaryDirectory() as tmp:
+        pkg = Path(tmp) / "pkg"
+        pkg.mkdir()
+        (pkg / "lean-toolchain").write_text("leanprover/lean4:v4.35.0\n")
+        (pkg / "lakefile.toml").write_text('name = "infra"\ndefaultTargets = ["Infra"]\n')
+        (pkg / "Infra.lean").write_text("theorem t : True := by\n  sorry\n")
+        fake = Path(tmp) / "bin"
+        fake.mkdir()
+        bwrap = fake / "bwrap"
+        bwrap.write_text("#!/bin/sh\nprintf '%s\\n' " + repr(message) + " >&2\nexit 1\n")
+        bwrap.chmod(0o755)
+        for tool in ("lake", "lean"):
+            stub = fake / tool
+            if shutil.which(tool, path=ENV.get("PATH")) is None:
+                stub.write_text("#!/bin/sh\necho stub " + tool + " >&2\nexit 0\n")
+                stub.chmod(0o755)
+        out = Path(tmp) / "result.json"
+        proc = subprocess.run(
+            [sys.executable, str(Path(__file__).resolve()), "--package", str(pkg), "--json", str(out)],
+            capture_output=True,
+            text=True,
+            env={**ENV, "PATH": str(fake) + os.pathsep + ENV.get("PATH", "")},
+            timeout=300,
+        )
+        expect(proc.returncode == 2, f"sandbox failure exits 2, got {proc.returncode}: {proc.stderr[-500:]}")
+        expect("result: **infra_error**" in proc.stdout, "report result is infra_error")
+        expect(message in proc.stdout, "report quotes the bwrap message")
+        if out.is_file():
+            result = json.loads(out.read_text())
+            expect(result["status"] == "infra_error", f"json status is infra_error: {result['status']}")
+            expect(result.get("infra_error") == message, "json carries the bwrap message")
+            bad = [f for f in result["flags"] if f["checker"] != "C3"]
+            expect(not bad, f"no C1/C2/C4/C5 flag for a sandbox failure: {bad}")
+            expect(result["checkers"]["C1 build"]["status"] == "infra_error", "C1 is infra_error")
+        else:
+            expect(False, "sandbox failure wrote no result.json")
+    SANDBOX_ERRORS.clear()
 
 
 def trust_boundary_self_test(expect) -> None:
@@ -1385,6 +1529,8 @@ def _run(argv: list[str] | None = None) -> int:
     print(f"toolchain {toolchain}", file=sys.stderr, flush=True)
     print(f"modules {len(files)}", file=sys.stderr, flush=True)
 
+    SANDBOX_ERRORS.clear()
+
     checkers: dict[str, dict] = {}
     flags: list[dict] = []
 
@@ -1409,10 +1555,14 @@ def _run(argv: list[str] | None = None) -> int:
         elif cache["status"] == "skip":
             print("no cache executable; building from the toolchain", file=sys.stderr, flush=True)
 
+    # After the cache fetch: the first sandboxed command records the digest of
+    # .lake/packages that the read-only guard compares against.
+    sandbox_preflight(package)
+
     order = topo_sort({module: path for module, path in files})
     cache_failed = any("cache get failed" in flag.get("detail", "") for flag in flags)
-    if cache_failed:
-        build = {"status": "flag", "failures": [], "elapsed": 0.0}
+    if cache_failed or SANDBOX_ERRORS:
+        build = {"status": "not-run" if SANDBOX_ERRORS else "flag", "failures": [], "elapsed": 0.0}
     else:
         build = build_modules(package, order, args.jobs)
     checkers["C1 build"] = {"status": build["status"], "elapsed": build["elapsed"]}
@@ -1472,6 +1622,27 @@ def _run(argv: list[str] | None = None) -> int:
             checkers[label] = {"status": "not-run", "elapsed": 0.0}
             flags.append({"checker": label.split()[0], "detail": "not started because the build failed"})
 
+    infra_error = "\n".join(SANDBOX_ERRORS)
+    if infra_error:
+        # Drop flags that only restate the sandbox failure, and mark every
+        # checker that runs inside the sandbox as infra_error.
+        flags = [
+            flag
+            for flag in flags
+            if not (
+                flag["checker"] in ("C1", "C2", "C4")
+                and any(message in flag.get("detail", "") for message in SANDBOX_ERRORS)
+            )
+        ]
+        for label in list(checkers):
+            if label.split()[0] in ("C1", "C2", "C4"):
+                checkers[label] = {"status": "infra_error", "elapsed": checkers[label]["elapsed"]}
+        flags = [
+            flag
+            for flag in flags
+            if flag.get("detail") != "not started because the build failed"
+        ]
+
     result = {
         "package": display_package(package),
         "toolchain": toolchain,
@@ -1485,7 +1656,7 @@ def _run(argv: list[str] | None = None) -> int:
         "extra_axioms": extra,
         "trust_boundary": args.trust_boundary or None,
         "trusted_native": axiom_result.get("trusted_native", []),
-        "status": "flag" if flags else "pass",
+        "status": "infra_error" if infra_error else ("flag" if flags else "pass"),
         "elapsed": time.monotonic() - started,
         "declarations_checked": len(axiom_result["rows"]),
         "checkers": checkers,
@@ -1494,6 +1665,8 @@ def _run(argv: list[str] | None = None) -> int:
         "modules": [module for module, _path in files],
         "quorum": quorum_result,
     }
+    if infra_error:
+        result["infra_error"] = infra_error
     report = render_report(result)
     print(report)
     if args.report_dir:
@@ -1503,6 +1676,8 @@ def _run(argv: list[str] | None = None) -> int:
     if args.json:
         args.json.parent.mkdir(parents=True, exist_ok=True)
         args.json.write_text(json.dumps(result, indent=2) + "\n")
+    if infra_error:
+        return 2
     return 1 if flags else 0
 
 
