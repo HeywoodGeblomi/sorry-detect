@@ -1304,6 +1304,11 @@ def sandbox_infra_self_test(expect) -> None:
         bwrap = fake / "bwrap"
         bwrap.write_text("#!/bin/sh\nprintf '%s\\n' " + repr(message) + " >&2\nexit 1\n")
         bwrap.chmod(0o755)
+        for tool in ("lake", "lean"):
+            stub = fake / tool
+            if shutil.which(tool, path=ENV.get("PATH")) is None:
+                stub.write_text("#!/bin/sh\necho stub " + tool + " >&2\nexit 0\n")
+                stub.chmod(0o755)
         out = Path(tmp) / "result.json"
         proc = subprocess.run(
             [sys.executable, str(Path(__file__).resolve()), "--package", str(pkg), "--json", str(out)],
@@ -1525,7 +1530,6 @@ def _run(argv: list[str] | None = None) -> int:
     print(f"modules {len(files)}", file=sys.stderr, flush=True)
 
     SANDBOX_ERRORS.clear()
-    sandbox_preflight(package)
 
     checkers: dict[str, dict] = {}
     flags: list[dict] = []
@@ -1550,6 +1554,10 @@ def _run(argv: list[str] | None = None) -> int:
             )
         elif cache["status"] == "skip":
             print("no cache executable; building from the toolchain", file=sys.stderr, flush=True)
+
+    # After the cache fetch: the first sandboxed command records the digest of
+    # .lake/packages that the read-only guard compares against.
+    sandbox_preflight(package)
 
     order = topo_sort({module: path for module, path in files})
     cache_failed = any("cache get failed" in flag.get("detail", "") for flag in flags)
