@@ -35,6 +35,11 @@ import time
 import tomllib
 from pathlib import Path
 
+# Per-module limit for the C2 warnings-as-errors build. Heavy native_decide certs
+# (A32Certs.best646) take about an hour on hosted runners, so the default is 90 min;
+# LEAN_INTEGRITY_C2_TIMEOUT overrides it.
+C2_TIMEOUT = int(os.environ.get("LEAN_INTEGRITY_C2_TIMEOUT", "5400"))
+
 BASE_ALLOWLIST = ("propext", "Classical.choice", "Quot.sound")
 TOKEN_RE = re.compile(r"(^|[^A-Za-z0-9_'])(sorry|admit)([^A-Za-z0-9_']|$)")
 MODULE_NAME_RE = re.compile(
@@ -433,7 +438,7 @@ def build_modules(package: Path, order: list[str], jobs: int) -> dict:
             break
         module, proc = next(iter(active.items()))
         try:
-            stdout, stderr = proc.communicate(timeout=3600)
+            stdout, stderr = proc.communicate(timeout=C2_TIMEOUT)
             rec = {
                 "cmd": ["lake", "build", f"+{module}"],
                 "exit_code": proc.returncode,
@@ -448,7 +453,7 @@ def build_modules(package: Path, order: list[str], jobs: int) -> dict:
                 "cmd": ["lake", "build", f"+{module}"],
                 "exit_code": None,
                 "stdout": stdout or "",
-                "stderr": (stderr or "") + "\nTIMEOUT after 3600s",
+                "stderr": (stderr or "") + f"\nTIMEOUT after {C2_TIMEOUT}s",
                 "timeout": True,
             }
         del active[module]
@@ -516,7 +521,7 @@ def check_warnings(package: Path, files: list[tuple[str, Path]]) -> dict:
         rec = run_at(
             package,
             sandboxed_lean_cmd(package, [*options, "-o", str(dest), relative]),
-            timeout=3600,
+            timeout=C2_TIMEOUT,
         )
         if rec["timeout"] or rec["exit_code"] != 0:
             flags.append(
