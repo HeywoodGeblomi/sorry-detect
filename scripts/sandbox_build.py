@@ -164,6 +164,18 @@ def elan_sandbox_args() -> list[str]:
     return args
 
 
+def runtime_dir_args() -> list[str]:
+    """Hide the host runtime directory from the sandbox.
+
+    ``--tmpfs /run/user`` needs ``/run/user`` on the host, because bwrap cannot
+    create that mount point under the read-only root bind. When it is missing,
+    a tmpfs on ``/run`` hides ``/run/user`` as well, and more of ``/run``.
+    """
+    if Path("/run/user").is_dir() or not Path("/run").is_dir():
+        return ["--tmpfs", "/run/user"]
+    return ["--tmpfs", "/run"]
+
+
 def bwrap_command(
     package: Path,
     inner: list[str],
@@ -184,8 +196,7 @@ def bwrap_command(
         "/",
         "--tmpfs",
         "/tmp",
-        "--tmpfs",
-        "/run/user",
+        *runtime_dir_args(),
         "--dev",
         "/dev",
         "--proc",
