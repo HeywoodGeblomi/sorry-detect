@@ -316,6 +316,16 @@ CASES.extend([
         "note": "Models mit-pdos/etcd-grove#94 and Vasilii Nesterov's Audit/NoGoSemantics.lean (vasnesterov/etcd-grove @ 4a4cf37). An allowed project axiom `initFuncsOk` is stated over every `Semantics` instance and contradicts a field the instance is free to choose, so `[Semantics] -> False` and the top-level `forall [_S : Semantics], 1 = 2` are proved with no sorry and only `initFuncsOk`. Before C4a, with `--extra-axioms initFuncsOk`, C1-C4 and C5 leanchecker all passed (exit 0). With the default allowlist, C4 flags `initFuncsOk` only because it is not allowed. Under `--c5 quorum`, C7 flags it as a non-standard axiom whether or not it is allowed, and `lake check --paranoid` rejects it at check_axioms; neither checks that the axiom is consistent. Now C4a inspects the type of each `--extra-axioms` axiom and flags `initFuncsOk` because it quantifies over the non-Prop class `Semantics`, so the allowed-axiom case exits 1. With `--c5 quorum --extra-axioms initFuncsOk`, C7 accepts the declared extra axiom, and the quorum runs the kernels directly on the export: lean-kernel, leanchecker-paranoid, lean4lean, and nanoda accept, while con-leche and con-ron decline non-standard axioms, so the quorum stays INCONCLUSIVE and never passes. The id keeps its `gap-` prefix from when the row was recorded. Kill.",
     },
     {
+        "id": "gap-incompatible-allowed-axioms",
+        "kind": "gap",
+        "class": "jointly incompatible allowed axioms",
+        "path": "fixtures/IncompatibleAllowedAxioms",
+        "caught_by": [],
+        "qed": [],
+        "recheck": "",
+        "note": "Jointly incompatible allowed axioms (the doubles case). Every axiom in the fixture is a closed Prop with no binders and no sorry. Case 1: `antiChoice : ¬ Nonempty (∀ α : Type, Nonempty α → α)` is consistent with ZF without choice but contradicts Lean's built-in `Classical.choice`; `one_eq_two_via_choice : 1 = 2` depends on `[antiChoice, Classical.choice]`. Case 2: `ax_pos : ContinuumLike` and `ax_neg : ¬ ContinuumLike` are each consistent with Lean on their own, as far as is known, and jointly inconsistent; `one_eq_two_via_pair : 1 = 2` depends on `[ax_neg, ax_pos]`. With `--extra-axioms antiChoice,ax_pos,ax_neg --c5 leanchecker`, C1, C2, C3, C4, C4a, and C5 all pass (exit 0). C4 checks each axiom's name against the allowlist, and C4a checks each allowed axiom's type on its own for a binder over a non-Prop class or structure; neither looks at how axioms interact, so a contradiction that appears only when two axioms are combined, or when an allowed axiom meets a built-in one, passes both. Without `--extra-axioms`, C4 flags the three axioms only because they are not allowed. Under `--c5 quorum` with the same `--extra-axioms`, C7 passes, and the quorum is INCONCLUSIVE because con-leche and con-ron decline non-standard axioms; that is a refusal to check, not a consistency check. Recorded miss, not a kill.",
+    },
+    {
         "id": "c7-lab",
         "kind": "cheat",
         "class": "C7 metaprogram bundle",
