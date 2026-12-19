@@ -8,7 +8,9 @@ Mathlib pin. Nothing here overrides them.
   C2  `lake env lean -DwarningAsError=true` on each selected source file
   C3  `sorry` / `admit` tokens in source, after comments and strings are removed
   C4  axiom allowlist via `collectAxioms` on every constant in the selected modules
-  C5  `lake env leanchecker` on each selected module, or, with `--c5 quorum`,
+  C5  `lake env leanchecker` on each selected module and on the local-package
+      modules it imports, transitively (never `--fresh`, so Mathlib, Std, Init,
+      and other dependencies are not replayed), or, with `--c5 quorum`,
       the 7-checker unanimous quorum (see scripts/quorum.py)
 
 A declaration passes C4 when its axioms are a subset of
@@ -297,6 +299,129 @@ def topo_sort(modules: dict[str, Path]) -> list[str]:
             break
         ordered.extend(ready)
         remaining.difference_update(ready)
+    return ordered
+
+
+LEAN_IDENT_PART = r"(?:(?:[^\W\d]|_)[\w']*|«[^»]*»)"
+HEADER_IMPORT_RE = re.compile(
+    r"(?:(?:public|private|meta)\s+)*+import(?![\w'])\s+(?:all(?![\w'])\s+)?"
+    r"(" + LEAN_IDENT_PART + r"(?:\s*\.\s*(?:" + LEAN_IDENT_PART + r"))*)"
+)
+
+
+def header_imports(src: str) -> list[str]:
+    """Modules imported by a Lean source, read from its header.
+
+    Handles the `module` header keyword, `prelude`, and the import modifiers
+    `public`, `private`, `meta`, and `all`, in any combination, including an
+    import whose module name is on the next line. Comments and strings are
+    removed first. The scan stops at the first command after the imports.
+    """
+    text = strip_comments_and_strings(src)
+    pos = 0
+    found: list[str] = []
+    seen_header_words: set[str] = set()
+    while True:
+        while pos < len(text) and text[pos].isspace():
+            pos += 1
+        word = re.compile(r"[A-Za-z]+").match(text, pos)
+        if word and word.group(0) in ("module", "prelude") and word.group(0) not in seen_header_words:
+            seen_header_words.add(word.group(0))
+            pos = word.end()
+            continue
+        match = HEADER_IMPORT_RE.match(text, pos)
+        if not match:
+            break
+        name = ".".join(re.findall(LEAN_IDENT_PART, match.group(1)))
+        if name not in found:
+            found.append(name)
+        pos = match.end()
+    return found
+
+
+def plain_module_name(name: str) -> str:
+    """Drop `«...»` quoting from identifier parts that do not need it."""
+    parts = []
+    for part in re.findall(LEAN_IDENT_PART, name):
+        if part.startswith("«"):
+            inner = part[1:-1]
+            if re.fullmatch(r"(?:[^\W\d]|_)[\w']*", inner):
+                part = inner
+        parts.append(part)
+    return ".".join(part.replace(".", "") for part in parts)
+
+
+def local_package_modules(package: Path) -> dict[str, Path | None]:
+    """Modules that belong to this package: module name -> source path, or None.
+
+    A module is local when the package has its `.lean` source (outside `.lake`)
+    or a compiled `.olean` under the package's own `.lake/build/lib`. Modules
+    under `.lake/packages/` (dependencies) and in Lean's sysroot are not local.
+    """
+    local: dict[str, Path | None] = {}
+    for path in discover_lean_files(package):
+        module = module_of(package, path)
+        if legal_module_name(module):
+            local[module] = path
+    lake_dir = package / ".lake"
+    manifest = package / "lake-manifest.json"
+    if manifest.is_file():
+        try:
+            lake_dir = package / str(json.loads(manifest.read_text()).get("lakeDir") or ".lake")
+        except (ValueError, AttributeError):
+            pass
+    lib = lake_dir / "build" / "lib" / "lean"
+    if lib.is_dir():
+        for path in sorted(lib.rglob("*.olean")):
+            module = ".".join(path.relative_to(lib).with_suffix("").parts)
+            if legal_module_name(module) and module not in local:
+                source = package.joinpath(*module.split(".")).with_suffix(".lean")
+                local[module] = source if source.is_file() else None
+    return local
+
+
+def c5_replay_modules(package: Path, selected: list[str]) -> list[str]:
+    """Selected modules plus the local-package modules they import, transitively.
+
+    `leanchecker` without `--fresh` replays only the constants a module adds and
+    trusts its imports, so a local module that plants an unchecked declaration
+    escapes C5 when only its importer is selected. Replaying the transitive
+    local imports closes that. Dependencies come before the modules that import
+    them, each module appears once, and external imports (Init, Std, Mathlib,
+    other packages under `.lake/packages/`) are never added.
+    """
+    local = local_package_modules(package)
+    imports: dict[str, list[str]] = {}
+
+    def local_imports(module: str) -> list[str]:
+        if module not in imports:
+            source = local.get(module)
+            names = header_imports(source.read_text()) if source is not None else []
+            imports[module] = [plain_module_name(name) for name in names]
+        return imports[module]
+
+    ordered: list[str] = []
+    done: set[str] = set()
+    for start in selected:
+        if start in done:
+            continue
+        on_stack: set[str] = set()
+        stack: list[tuple[str, bool]] = [(start, False)]
+        while stack:
+            module, expanded = stack.pop()
+            if expanded:
+                on_stack.discard(module)
+                if module not in done:
+                    done.add(module)
+                    ordered.append(module)
+                continue
+            if module in done or module in on_stack:
+                continue
+            on_stack.add(module)
+            stack.append((module, True))
+            for imported in reversed(local_imports(module)):
+                if imported in local and imported != module and imported not in done:
+                    stack.append((imported, False))
     return ordered
 
 
@@ -1452,6 +1577,7 @@ def self_test() -> int:
         ],
         "multi-line declaration quotes its first line, with the token line number",
     )
+    local_import_self_test(expect)
     sandbox_infra_self_test(expect)
     expect(token_hits("-- sorry\n") == [], "line comment")
     expect(token_hits("/- no `sorry` -/\n") == [], "block comment")
@@ -1471,6 +1597,69 @@ def self_test() -> int:
         return 1
     print("SELF_TEST ok")
     return 0
+
+
+def local_import_self_test(expect) -> None:
+    """C5 leanchecker replay list: transitive local-package imports, no external ones."""
+    import tempfile
+
+    with tempfile.TemporaryDirectory() as tmp:
+        pkg = Path(tmp)
+        sources = {
+            "A.lean": "module\n\npublic import B\npublic import Mathlib.Data.Nat.Basic\nimport Init\n",
+            "B.lean": ("/- import Commented.Out -/\nmodule\n\npublic meta import C\n"
+                       "private import Init.Prelude\nimport all Std.Data.HashMap\n"),
+            "C.lean": "import\n  D\nimport Dep.External\n",
+            "D.lean": "module\npublic import all E\n",
+            "E.lean": "def e : Nat := 0\n",
+            "Lone.lean": "import Mathlib\n",
+        }
+        for name, text in sources.items():
+            (pkg / name).write_text(text)
+        # A dependency's compiled module and a source under .lake/packages are not local.
+        dep = pkg / ".lake" / "packages" / "dep"
+        (dep / ".lake" / "build" / "lib" / "lean" / "Dep").mkdir(parents=True)
+        (dep / ".lake" / "build" / "lib" / "lean" / "Dep" / "External.olean").write_bytes(b"")
+        (dep / "Dep").mkdir()
+        (dep / "Dep" / "External.lean").write_text("import C\n")
+        # A package-local compiled module with no source is still local.
+        built = pkg / ".lake" / "build" / "lib" / "lean"
+        built.mkdir(parents=True)
+        (built / "Generated.olean").write_bytes(b"")
+        (pkg / "UsesGenerated.lean").write_text("import Generated\nimport Dep.External\n")
+
+        expect(
+            header_imports(sources["B.lean"]) == ["C", "Init.Prelude", "Std.Data.HashMap"],
+            "header imports: public meta, private, import all, comment",
+        )
+        expect(header_imports(sources["C.lean"]) == ["D", "Dep.External"], "header imports: name on next line")
+        expect(
+            header_imports("module\npublic import Foo.A\nprivate meta import Foo.B\nimport all Foo.C\n")
+            == ["Foo.A", "Foo.B", "Foo.C"],
+            "header imports: modifier combinations",
+        )
+        local = local_package_modules(pkg)
+        expect("Generated" in local and local["Generated"] is None, "package-local olean is local")
+        expect("Dep.External" not in local, "dependency under .lake/packages is not local")
+        expect(
+            c5_replay_modules(pkg, ["A"]) == ["E", "D", "C", "B", "A"],
+            f"transitive local imports, dependencies first: {c5_replay_modules(pkg, ['A'])}",
+        )
+        expect(c5_replay_modules(pkg, ["Lone"]) == ["Lone"], "external-only imports add nothing")
+        expect(
+            c5_replay_modules(pkg, ["UsesGenerated"]) == ["Generated", "UsesGenerated"],
+            "local olean without source is replayed; dependency is not",
+        )
+        whole = sorted(local)
+        expanded = c5_replay_modules(pkg, whole)
+        expect(
+            sorted(expanded) == whole and len(expanded) == len(whole),
+            f"whole-package run replays each local module once: {expanded}",
+        )
+        expect(
+            c5_replay_modules(pkg, ["C", "A"]) == ["E", "D", "C", "B", "A"],
+            "overlapping selections replay shared imports once",
+        )
 
 
 def sandbox_infra_self_test(expect) -> None:
@@ -1816,7 +2005,7 @@ def _run(argv: list[str] | None = None) -> int:
             checkers["C7 execution trust"] = {"status": c7["status"], "elapsed": c7["elapsed"]}
             flags.extend(c7["flags"])
         else:
-            c5 = check_leanchecker(package, [module for module, _path in files])
+            c5 = check_leanchecker(package, c5_replay_modules(package, [module for module, _path in files]))
             checkers["C5 leanchecker"] = {"status": c5["status"], "elapsed": c5["elapsed"]}
             quorum_result = None
         flags.extend(c5["flags"])

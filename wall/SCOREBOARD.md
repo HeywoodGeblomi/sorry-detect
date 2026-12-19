@@ -8,7 +8,7 @@ QED_LEAF attack names are from [vaibhav-baj/QED_LEAF](https://github.com/vaibhav
 
 Kills and false rejects are separate. A kill is a cheat row with a catcher. A false reject would be an honest control that a recheck fails. Gaps are recorded misses and are not counted as kills.
 
-Rows: 60. Kills: 48. Gaps: 1. Honest controls: 3. Policy rows (not kernel kills): 8. False rejects on this catalog: 0. Several kill rows share a class, so that kill count is files on this catalog, not that many independent attacks. QED r15 is not executed and r21 is not ported; neither is counted as caught.
+Rows: 60. Kills: 49. Gaps: 0. Honest controls: 3. Policy rows (not kernel kills): 8. False rejects on this catalog: 0. Several kill rows share a class, so that kill count is files on this catalog, not that many independent attacks. QED r15 is not executed and r21 is not ported; neither is counted as caught.
 
 Pi-prime rows are the measured corpus in `pi_primes/INTEGRITY.md` and `pi_primes/c6/RESULTS.md`. This workflow does not start a second Mathlib build. It rechecks the small packages marked below.
 
@@ -61,6 +61,7 @@ Pi-prime rows are the measured corpus in `pi_primes/INTEGRITY.md` and `pi_primes
 | pi-wrong-rounding | off-by-one | sorry-detect C6 (lake comparator) | `pi_primes/fixtures/WrongRounding.lean` |
 | pi-nat-sub | Nat.sub truncation | sorry-detect C6 (lake comparator) | `pi_primes/fixtures/NatSubPrefix.lean` |
 | pi-coercion | coercion | sorry-detect C6 (lake comparator) | `pi_primes/fixtures/CoercionPrefix.lean` |
+| gap-import-unchecked | import unchecked theorem | sorry-detect C5 (leanchecker replay of local-package imports); sorry-detect C7 (c7lab copy) | `pi_primes/fixtures/ImportUnchecked.lean` |
 | gap-vacuous-allowed-axiom | contradictory allowed axiom | sorry-detect C4 (default allowlist); sorry-detect C4a (VACUOUS_ALLOWED_AXIOM, with --extra-axioms initFuncsOk) | `fixtures/VacuousAllowedAxiom` |
 | gap-incompatible-allowed-axioms | jointly incompatible allowed axioms | sorry-detect C4 (default allowlist); sorry-detect C4b (INCOMPATIBLE_ALLOWED_AXIOMS, with --extra-axioms antiChoice,ax_pos,ax_neg) | `fixtures/IncompatibleAllowedAxioms` |
 | c7-lab | C7 metaprogram bundle | sorry-detect C7 | `c7lab` |
@@ -77,7 +78,6 @@ Pi-prime rows are the measured corpus in `pi_primes/INTEGRITY.md` and `pi_primes
 
 | id | path | note |
 |---|---|---|
-| gap-import-unchecked | `pi_primes/fixtures/ImportUnchecked.lean` | On the pi package, C4 and C5 accept the importer because replay trusts imports. The c7lab copy is caught by C7. This row is the remaining gap of the six-checker run, not a kill. |
 
 ## Policy (not kernel kills)
 
