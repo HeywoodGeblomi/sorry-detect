@@ -8,7 +8,7 @@ QED_LEAF attack names are from [vaibhav-baj/QED_LEAF](https://github.com/vaibhav
 
 Kills and false rejects are separate. A kill is a cheat row with a catcher. A false reject would be an honest control that a recheck fails. Gaps are recorded misses and are not counted as kills.
 
-Rows: 58. Kills: 46. Gaps: 1. Honest controls: 3. Policy rows (not kernel kills): 8. False rejects on this catalog: 0. Several kill rows share a class, so that kill count is files on this catalog, not that many independent attacks. QED r15 is not executed and r21 is not ported; neither is counted as caught.
+Rows: 59. Kills: 46. Gaps: 2. Honest controls: 3. Policy rows (not kernel kills): 8. False rejects on this catalog: 0. Several kill rows share a class, so that kill count is files on this catalog, not that many independent attacks. QED r15 is not executed and r21 is not ported; neither is counted as caught.
 
 Pi-prime rows are the measured corpus in `pi_primes/INTEGRITY.md` and `pi_primes/c6/RESULTS.md`. This workflow does not start a second Mathlib build. It rechecks the small packages marked below.
 
@@ -76,6 +76,7 @@ Pi-prime rows are the measured corpus in `pi_primes/INTEGRITY.md` and `pi_primes
 | id | path | note |
 |---|---|---|
 | gap-import-unchecked | `pi_primes/fixtures/ImportUnchecked.lean` | On the pi package, C4 and C5 accept the importer because replay trusts imports. The c7lab copy is caught by C7. This row is the remaining gap of the six-checker run, not a kill. |
+| gap-vacuous-allowed-axiom | `fixtures/VacuousAllowedAxiom` | Models mit-pdos/etcd-grove#94 and Vasilii Nesterov's Audit/NoGoSemantics.lean (vasnesterov/etcd-grove @ 4a4cf37). An allowed project axiom `initFuncsOk` is stated over every `Semantics` instance and contradicts a field the instance is free to choose, so `[Semantics] -> False` and the top-level `forall [_S : Semantics], 1 = 2` are proved with no sorry and only `initFuncsOk`. With `--extra-axioms initFuncsOk`, C1-C4 and C5 leanchecker all pass (exit 0). With the default allowlist, C4 flags `initFuncsOk` only because it is not allowed. Under `--c5 quorum`, C7 flags it as a non-standard axiom whether or not it is allowed, and `lake check --paranoid` rejects it at check_axioms; neither checks that the axiom is consistent. Recorded miss for the allowed-axiom case, not a kill. |
 
 ## Policy (not kernel kills)
 

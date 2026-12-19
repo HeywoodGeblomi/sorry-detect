@@ -303,6 +303,16 @@ CASES.extend([
         "note": "On the pi package, C4 and C5 accept the importer because replay trusts imports. The c7lab copy is caught by C7. This row is the remaining gap of the six-checker run, not a kill.",
     },
     {
+        "id": "gap-vacuous-allowed-axiom",
+        "kind": "gap",
+        "class": "contradictory allowed axiom",
+        "path": "fixtures/VacuousAllowedAxiom",
+        "caught_by": [],
+        "qed": [],
+        "recheck": "",
+        "note": "Models mit-pdos/etcd-grove#94 and Vasilii Nesterov's Audit/NoGoSemantics.lean (vasnesterov/etcd-grove @ 4a4cf37). An allowed project axiom `initFuncsOk` is stated over every `Semantics` instance and contradicts a field the instance is free to choose, so `[Semantics] -> False` and the top-level `forall [_S : Semantics], 1 = 2` are proved with no sorry and only `initFuncsOk`. With `--extra-axioms initFuncsOk`, C1-C4 and C5 leanchecker all pass (exit 0). With the default allowlist, C4 flags `initFuncsOk` only because it is not allowed. Under `--c5 quorum`, C7 flags it as a non-standard axiom whether or not it is allowed, and `lake check --paranoid` rejects it at check_axioms; neither checks that the axiom is consistent. Recorded miss for the allowed-axiom case, not a kill.",
+    },
+    {
         "id": "c7-lab",
         "kind": "cheat",
         "class": "C7 metaprogram bundle",
