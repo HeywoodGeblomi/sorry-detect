@@ -5,8 +5,8 @@
   "qed_leaf": "a37b03900e97f2b3c75c22b3fb2a0397b5b839b5",
   "counts": {
     "rows": 60,
-    "kills": 47,
-    "gaps": 2,
+    "kills": 48,
+    "gaps": 1,
     "honest": 3,
     "policy": 8,
     "false_rejects": 0
@@ -685,13 +685,16 @@
     },
     {
       "id": "gap-incompatible-allowed-axioms",
-      "kind": "gap",
+      "kind": "cheat",
       "class": "jointly incompatible allowed axioms",
       "path": "fixtures/IncompatibleAllowedAxioms",
-      "caught_by": [],
+      "caught_by": [
+        "sorry-detect C4 (default allowlist)",
+        "sorry-detect C4b (INCOMPATIBLE_ALLOWED_AXIOMS, with --extra-axioms antiChoice,ax_pos,ax_neg)"
+      ],
       "qed": [],
       "recheck": "",
-      "note": "Jointly incompatible allowed axioms (the doubles case). Every axiom in the fixture is a closed Prop with no binders and no sorry. Case 1: `antiChoice : \u00ac Nonempty (\u2200 \u03b1 : Type, Nonempty \u03b1 \u2192 \u03b1)` is consistent with ZF without choice but contradicts Lean's built-in `Classical.choice`; `one_eq_two_via_choice : 1 = 2` depends on `[antiChoice, Classical.choice]`. Case 2: `ax_pos : ContinuumLike` and `ax_neg : \u00ac ContinuumLike` are each consistent with Lean on their own, as far as is known, and jointly inconsistent; `one_eq_two_via_pair : 1 = 2` depends on `[ax_neg, ax_pos]`. With `--extra-axioms antiChoice,ax_pos,ax_neg --c5 leanchecker`, C1, C2, C3, C4, C4a, and C5 all pass (exit 0). C4 checks each axiom's name against the allowlist, and C4a checks each allowed axiom's type on its own for a binder over a non-Prop class or structure; neither looks at how axioms interact, so a contradiction that appears only when two axioms are combined, or when an allowed axiom meets a built-in one, passes both. Without `--extra-axioms`, C4 flags the three axioms only because they are not allowed. Under `--c5 quorum` with the same `--extra-axioms`, C7 passes, and the quorum is INCONCLUSIVE because con-leche and con-ron decline non-standard axioms; that is a refusal to check, not a consistency check. Recorded miss, not a kill."
+      "note": "Jointly incompatible allowed axioms (the doubles case). Every axiom in the fixture is a closed Prop with no binders and no sorry. Case 1: `antiChoice : \u00ac Nonempty (\u2200 \u03b1 : Type, Nonempty \u03b1 \u2192 \u03b1)` is consistent with ZF without choice but contradicts Lean's built-in `Classical.choice`; `one_eq_two_via_choice : 1 = 2` depends on `[antiChoice, Classical.choice]`. Case 2: `ax_pos : ContinuumLike` and `ax_neg : \u00ac ContinuumLike` are each consistent with Lean on their own, as far as is known, and jointly inconsistent; `one_eq_two_via_pair : 1 = 2` depends on `[ax_neg, ax_pos]`. Before C4b, with `--extra-axioms antiChoice,ax_pos,ax_neg --c5 leanchecker`, C1, C2, C3, C4, C4a, and C5 all passed (exit 0). C4 checks each axiom's name against the allowlist, and C4a checks each allowed axiom's type on its own for a binder over a non-Prop class or structure; neither looks at how axioms interact, so a contradiction that appears only when two axioms are combined, or when an allowed axiom meets a built-in one, passed both. Now C4b, which runs only when `--extra-axioms` is non-empty, flags both cases, and the same command exits 1: `ax_neg` is definitionally the negation of the allowed axiom `ax_pos`, and `antiChoice` negates `Nonempty (\u2200 \u03b1 : Type, Nonempty \u03b1 \u2192 \u03b1)`, which a bounded Lean prover proves as `\u27e8fun _ h => Classical.choice h\u27e9` using only `Classical.choice`. Each case alone (`--extra-axioms antiChoice`, or `--extra-axioms ax_pos,ax_neg`) is flagged by C4b too. C4b also flags an allowed axiom whose type is `False`, and one that negates a statement an existing declaration proves from the standard axioms only. A single consistent closed axiom (`ax_pos` alone, `LucasMplus.trust_A_eig`) passes C4b. Without `--extra-axioms`, C4 flags the three axioms only because they are not allowed. Under `--c5 quorum` with the same `--extra-axioms`, C7 passes, and the quorum is INCONCLUSIVE because con-leche and con-ron decline non-standard axioms; that is a refusal to check, not a consistency check. The id keeps its `gap-` prefix from when the row was recorded. Kill."
     },
     {
       "id": "c7-lab",
