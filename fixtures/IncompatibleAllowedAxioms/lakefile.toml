@@ -1,0 +1,5 @@
+name = "incompatibleAllowedAxioms"
+defaultTargets = ["IncompatibleAllowedAxioms"]
+
+[[lean_lib]]
+name = "IncompatibleAllowedAxioms"
