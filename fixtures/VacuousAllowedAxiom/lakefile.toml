@@ -1,0 +1,5 @@
+name = "vacuousAllowedAxiom"
+defaultTargets = ["VacuousAllowedAxiom"]
+
+[[lean_lib]]
+name = "VacuousAllowedAxiom"
