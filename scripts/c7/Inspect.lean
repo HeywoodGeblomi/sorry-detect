@@ -22,6 +22,7 @@ private structure Config where
   modules : Array Name := #[]
   extraExtern : Std.HashSet Name := {}
   extraImpl : Std.HashSet Name := {}
+  extraAxioms : Std.HashSet Name := {}
   out : System.FilePath := "/tmp/c7-findings.tsv"
 
 private def parseConfig (text : String) : Config := Id.run do
@@ -36,6 +37,8 @@ private def parseConfig (text : String) : Config := Id.run do
       cfg := { cfg with extraExtern := cfg.extraExtern.insert (parseName name) }
     | ["extra-impl", name] =>
       cfg := { cfg with extraImpl := cfg.extraImpl.insert (parseName name) }
+    | ["extra-axiom", name] =>
+      cfg := { cfg with extraAxioms := cfg.extraAxioms.insert (parseName name) }
     | ["out", path] => cfg := { cfg with out := path }
     | _ => pure ()
   cfg
@@ -45,8 +48,8 @@ private def isDefaultTrusted (mod : Name) : Bool :=
   let root := mod.getRoot
   root == `Init || root == `Lean || root == `Std
 
-private def axiomAllowed (n : Name) : Bool :=
-  n == `propext || n == `Classical.choice || n == `Quot.sound
+private def axiomAllowed (cfg : Config) (n : Name) : Bool :=
+  n == `propext || n == `Classical.choice || n == `Quot.sound || cfg.extraAxioms.contains n
 
 private def moduleImports (env : Environment) (mod : Name) : Array Name := Id.run do
   let some idx := env.getModuleIdx? mod | return #[]
@@ -127,11 +130,11 @@ def main (args : List String) : IO UInt32 := do
     if !trusted then
       let mut outside : Array Name := #[]
       if let .axiomInfo _ := info then
-        if !axiomAllowed name then
+        if !axiomAllowed cfg name then
           outside := outside.push name
       for c in directConsts info do
         if let some (.axiomInfo _) := env.find? c then
-          if (!axiomAllowed c) && c != name then
+          if (!axiomAllowed cfg c) && c != name then
             outside := outside.push c
       if !outside.isEmpty then
         let shown := ", ".intercalate (outside.toList.map Name.toString)

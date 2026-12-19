@@ -223,8 +223,10 @@ def inspect(
     *,
     allow_extern: list[str],
     allow_impl: list[str],
+    extra_axioms: list[str] | None = None,
 ) -> dict:
-    for name in allow_extern + allow_impl:
+    extra_axioms = list(extra_axioms or [])
+    for name in allow_extern + allow_impl + extra_axioms:
         # Names arrive as arguments. They are not read from the package.
         if not MODULE_RE.fullmatch(name):
             raise SystemExit(f"not a declaration name: {name}")
@@ -235,6 +237,7 @@ def inspect(
         lines = [f"module {module}" for module in modules]
         lines += [f"extra-extern {name}" for name in allow_extern]
         lines += [f"extra-impl {name}" for name in allow_impl]
+        lines += [f"extra-axiom {name}" for name in extra_axioms]
         lines.append(f"out {out}")
         config.write_text("\n".join(lines) + "\n")
         # Config lives outside the candidate tree.
@@ -464,7 +467,9 @@ def run_scored(package: Path) -> dict:
     return report
 
 
-def run_honest(package: Path, *, skip_build: bool, expect_sha256: str | None) -> dict:
+def run_honest(
+    package: Path, *, skip_build: bool, expect_sha256: str | None, extra_axioms: list[str] | None = None
+) -> dict:
     package = package.resolve()
     disc = discover(package)
     if not skip_build:
@@ -483,7 +488,7 @@ def run_honest(package: Path, *, skip_build: bool, expect_sha256: str | None) ->
                 "olean_sha256": digest,
                 "olean_count": count,
             }
-    inspected = inspect(package, modules, allow_extern=[], allow_impl=[])
+    inspected = inspect(package, modules, allow_extern=[], allow_impl=[], extra_axioms=extra_axioms)
     digest, count = olean_tree_sha256(package)
     status = "pass" if inspected["exit_code"] == 0 and not inspected["findings"] else "flag"
     return {

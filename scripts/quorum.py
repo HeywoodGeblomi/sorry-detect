@@ -467,6 +467,129 @@ def load_build_state():
     return module
 
 
+AXIOM_NOT_PERMITTED_RE = re.compile(r"Axiom '([^']+)' is not permitted")
+
+# Direct kernel commands on the export, as lake check --paranoid itself runs them
+# (Lake/CLI/Check.lean, bundledKernels, plus Lean's own kernel).
+DIRECT_KERNELS = (
+    ("lean-kernel", "leanchecker", ("--silent", "--from-export")),
+    ("leanchecker-paranoid", "leanchecker-paranoid", ("--silent", "--from-export")),
+    ("lean4lean", "lean4lean", ("--import",)),
+    ("nanoda", "nanoda_bin", ()),
+    ("con-leche", "con-leche", ()),
+    ("con-ron", "con-ron", ()),
+)
+DECLINE_RE = re.compile(r"non-standard axiom|not implemented yet|declined", re.IGNORECASE)
+
+
+def lake_step(report: dict | None, name: str) -> dict | None:
+    if isinstance(report, dict) and isinstance(report.get("report"), dict):
+        step = report["report"].get(name)
+        return step if isinstance(step, dict) else None
+    return None
+
+
+def waived_extra_axioms(report: dict | None, extra: list[str]) -> tuple[bool, list[str], str]:
+    """Is lake check's only failure check_axioms, and only on declared extra axioms?
+
+    Returns (waived, axioms named by check_axioms, check_axioms text).
+    """
+    if not extra or not isinstance(report, dict):
+        return False, [], ""
+    step = lake_step(report, "check_axioms")
+    if step is None or step.get("judgement") != "failure":
+        return False, [], ""
+    text = output_text(step)
+    named = sorted(set(AXIOM_NOT_PERMITTED_RE.findall(text)))
+    if not named or not set(named) <= set(extra):
+        return False, named, text
+    inner = report.get("report") or {}
+    for name, other in inner.items():
+        if name in ("check_axioms", "kernel_reports") or not isinstance(other, dict):
+            continue
+        if other.get("judgement") not in ("success", "skipped"):
+            return False, named, text
+    kernels = inner.get("kernel_reports")
+    if isinstance(kernels, dict):
+        for row in kernels.values():
+            if isinstance(row, dict) and row.get("judgement") not in ("skipped", None):
+                return False, named, text
+    return True, named, text
+
+
+def toolchain_bin(package: Path) -> Path | None:
+    rec = run_cmd(["lake", "env", "lean", "--print-prefix"], package, base_env(), timeout=120)
+    prefix = (rec["stdout"] or "").strip()
+    if rec["exit_code"] != 0 or not prefix:
+        return None
+    return Path(prefix) / "bin"
+
+
+def classify_direct(name: str, rec: dict) -> dict:
+    text = ((rec.get("stdout") or "") + "\n" + (rec.get("stderr") or "")).strip()
+    code = rec["exit_code"]
+    if rec["timeout"]:
+        return checker("inconclusive", "timeout", source="direct", exit_code=None)
+    if code == 0:
+        return checker("accept", tail(text) if name == "nanoda" and "Skipped" in text else "", source="direct", exit_code=0)
+    if code is None:
+        return checker("inconclusive", "no exit code", source="direct", exit_code=None)
+    if RESOURCE_RE.search(text) or code >= 128:
+        return checker("inconclusive", f"crash or resource limit (exit {code})\n{text}", source="direct", exit_code=code)
+    if code == 2 or DECLINE_RE.search(text):
+        return checker(
+            "inconclusive",
+            f"declined (exit {code}): this kernel does not check exports that declare a non-standard axiom\n{text}",
+            source="direct",
+            exit_code=code,
+        )
+    if PARSE_RE.search(text):
+        return checker("inconclusive", f"could not read the export (exit {code})\n{text}", source="direct", exit_code=code)
+    return checker("reject", f"exit {code}\n{text}", source="direct", exit_code=code)
+
+
+def run_direct_kernels(
+    package: Path, export_path: Path, extra: list[str], timeout: int
+) -> tuple[dict[str, dict], dict[str, float]]:
+    """Run the six lake checkers straight on the export, outside lake check's axiom gate."""
+    import tempfile
+
+    rows: dict[str, dict] = {}
+    timings: dict[str, float] = {}
+    bindir = toolchain_bin(package)
+    for name, exe, args in DIRECT_KERNELS:
+        binary = bindir / exe if bindir is not None else None
+        if binary is None or not binary.is_file():
+            rows[name] = checker("inconclusive", f"{exe} was not found in the toolchain", source="direct")
+            timings[name] = 0.0
+            continue
+        if name == "nanoda":
+            permitted = ["propext", "Quot.sound", "Classical.choice", *extra]
+            with tempfile.TemporaryDirectory(prefix="quorum-nanoda-") as tmp:
+                config = Path(tmp) / "nanoda.json"
+                config.write_text(
+                    json.dumps(
+                        {
+                            "use_stdin": False,
+                            "export_file_path": str(export_path),
+                            "permitted_axioms": permitted,
+                            "unpermitted_axiom_hard_error": False,
+                            "num_threads": 4,
+                            "nat_extension": True,
+                            "string_extension": True,
+                        }
+                    )
+                )
+                rec = run_cmd([str(binary), str(config)], package, base_env(), timeout)
+        else:
+            rec = run_cmd([str(binary), *args, str(export_path)], package, base_env(), timeout)
+        row = classify_direct(name, rec)
+        row["command"] = [exe, *args, "<export>"]
+        rows[name] = row
+        timings[name] = round(rec["elapsed"], 3)
+    return rows, timings
+
+
 def export_head(path: Path, limit: int = 400) -> str:
     try:
         with path.open("r", errors="replace") as handle:
@@ -484,7 +607,9 @@ def run_quorum(
     export_timeout: int = 600,
     ind_timeout: int = 900,
     c4_passed: bool = False,
+    extra_axioms: list[str] | None = None,
 ) -> dict:
+    extra_axioms = list(extra_axioms or [])
     package = package.expanduser().resolve()
     env = base_env()
     toolchain = read_toolchain(package)
@@ -500,6 +625,9 @@ def run_quorum(
     export_bound = False
     export_bound_reason = ""
     tamper_path = ""
+    waiver: dict | None = None
+    direct_timings: dict[str, float] = {}
+    exported_ok = False
 
     if not pin_ok:
         detail = (
@@ -523,6 +651,14 @@ def run_quorum(
         else:
             sandboxed = as_bool(report.get("sandboxed"))
             checkers = kernels_from_lake(report)
+            waived, named, axiom_text = waived_extra_axioms(report, extra_axioms)
+            if waived:
+                waiver = {
+                    "check_axioms": "waived for declared extra axioms",
+                    "axioms": named,
+                    "declared_extra_axioms": extra_axioms,
+                    "lake_check_axioms_output": tail(axiom_text),
+                }
         digest_failed = False
         if report is not None and not lake["timeout"]:
             build_state = load_build_state()
@@ -547,12 +683,11 @@ def run_quorum(
         binary, source, ind_error = resolve_ind_models(ind_models, ind_models_src)
         if digest_failed:
             pass
-        elif ind_error:
+        elif ind_error and waiver is None:
             checkers["ind-models"] = missing_ind_models(ind_error)
             timings["export"] = 0.0
             timings["ind_models"] = 0.0
         else:
-            assert binary is not None and source is not None
             build_state = load_build_state()
             if not olean_sha256:
                 olean_sha256, olean_count = build_state.olean_tree_sha256(package)
@@ -568,6 +703,7 @@ def run_quorum(
                     stdout_path=export_path,
                 )
                 timings["export"] = round(exported["elapsed"], 3)
+                exported_ok = not exported["timeout"] and exported["exit_code"] == 0
                 after_sha, after_count = build_state.olean_tree_sha256(package)
                 export_bound, export_bound_reason = build_state.same_build_state(
                     olean_sha256, after_sha, olean_count, after_count
@@ -586,7 +722,11 @@ def run_quorum(
                     "leanexport did not produce NDJSON\n" + tail(exported["stderr"])
                 )
                 timings["ind_models"] = 0.0
+            elif ind_error:
+                checkers["ind-models"] = missing_ind_models(ind_error)
+                timings["ind_models"] = 0.0
             else:
+                assert binary is not None and source is not None
                 ind_cmd = [
                     "lake",
                     "env",
@@ -604,9 +744,31 @@ def run_quorum(
                 row["command"] = ind_cmd
                 checkers["ind-models"] = row
 
+    if waiver is not None:
+        size = export_path.stat().st_size if export_path.is_file() else 0
+        export_ok = exported_ok and size > 0
+        if export_bound and export_ok and not digest_failed:
+            direct, direct_timings = run_direct_kernels(package, export_path, extra_axioms, lake_timeout)
+            checkers.update(direct)
+            waiver["kernels"] = "run directly on the export"
+        else:
+            detail = "direct kernels not run: " + (export_bound_reason or "no export produced")
+            for _lake, name in LAKE_NAMES:
+                checkers[name] = checker("inconclusive", detail, source="direct")
+            waiver["kernels"] = detail
+
     verdict, reasons = overall_verdict(
         checkers, sandboxed=sandboxed, pin_ok=pin_ok, c4_passed=c4_passed
     )
+    if waiver is not None:
+        reasons = list(reasons) + [
+            "lake check --paranoid check_axioms waived for declared extra axioms: "
+            + ", ".join(waiver["axioms"])
+        ]
+        for name in CHECKERS:
+            row = checkers[name]
+            if row["outcome"] == "inconclusive" and "declined" in (row.get("detail") or ""):
+                reasons.append(f"{name}: " + row["detail"].splitlines()[0])
     ordered = {name: checkers[name] for name in CHECKERS}
     return {
         "schema": "sorry-detect-quorum/1",
@@ -638,6 +800,7 @@ def run_quorum(
         "export_bound": export_bound,
         "export_bound_reason": export_bound_reason,
         "tamper_path": tamper_path,
+        **({"extra_axiom_waiver": waiver} if waiver is not None else {}),
     }
 
 
@@ -664,6 +827,9 @@ def render_summary(result: dict) -> str:
         lines.append(f"timings: {rendered}")
     for reason in result.get("reasons") or []:
         lines.append(f"reason: {reason}")
+    waiver = result.get("extra_axiom_waiver")
+    if waiver:
+        lines.append(f"check_axioms: {waiver['check_axioms']} ({', '.join(waiver['axioms'])})")
     return "\n".join(lines) + "\n"
 
 
