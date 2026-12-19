@@ -308,7 +308,7 @@ def outside_allowlist(axioms: list[str], allowed: set[str]) -> list[str]:
     return [axiom for axiom in axioms if axiom not in allowed]
 
 
-def render_dump(kind: str, modules: list[str], out_rel: str) -> str:
+def render_dump(kind: str, modules: list[str], out_rel: str, extra: list[str] | None = None) -> str:
     quoted = ", ".join(f"`{name}" for name in modules)
     if kind == "module":
         header = "module\n\npublic import Lean\n" + "\n".join(
@@ -339,6 +339,60 @@ elab "integrity_axiom_dump" : command => withoutExporting do
   IO.println s!"INTEGRITY_DECLS {{lines.size}}"
 
 integrity_axiom_dump
+""" + render_c4a(extra or [], c4a_out_rel(out_rel))
+
+
+def c4a_out_rel(out_rel: str) -> str:
+    return out_rel[: -len(".tsv")] + "-c4a.tsv" if out_rel.endswith(".tsv") else out_rel + "-c4a"
+
+
+def render_c4a(extra: list[str], out_rel: str) -> str:
+    """C4a: shape of each `--extra-axioms` axiom. Empty when no extra axiom is named.
+
+    For every named constant that is an axiom, walk the `forallE` telescope of
+    its type. A binder is reported when the head constant of its type is a
+    class or structure and the binder type is not a Prop, whatever the binder
+    info (`[S : Semantics]` or `(S : Semantics)`). Such an axiom asserts its
+    body of every instance, including instances the package can build to
+    contradict it (mit-pdos/etcd-grove#94).
+    """
+    if not extra:
+        return ""
+    names = ", ".join(json.dumps(name) for name in extra)
+    path_lit = json.dumps(out_rel)
+    return f"""
+elab "integrity_c4a_dump" : command => withoutExporting do
+  let env ← getEnv
+  let mut lines : Array String := #[]
+  for raw in ([{names}] : List String) do
+    let name := raw.splitOn "." |>.foldl (init := Name.anonymous) fun acc part =>
+      if part.isEmpty then acc else Name.mkStr acc part
+    match env.find? name with
+    | some (.axiomInfo info) =>
+      let mod := match env.getModuleIdxFor? name with
+        | some idx => env.header.moduleNames[idx]!.toString
+        | none => ""
+      let hits ← Lean.Elab.Command.liftTermElabM <| Meta.MetaM.run' <|
+        Meta.forallTelescope info.type fun xs _body => do
+          let mut hits : Array String := #[]
+          for x in xs do
+            let d ← x.fvarId!.getDecl
+            let ty ← Meta.whnf d.type
+            let some head := ty.getAppFn.constName? | continue
+            if Lean.isClass env head || Lean.isStructure env head then
+              let prop ← Meta.isProp d.type
+              if !prop then
+                let bi := if d.binderInfo.isInstImplicit then "instance" else "explicit"
+                hits := hits.push s!"{{d.userName}}:{{head}}:{{bi}}"
+          return hits
+      let status := if hits.isEmpty then "ok" else "flag"
+      lines := lines.push s!"{{status}}\t{{name}}\t{{mod}}\t{{String.intercalate ";" hits.toList}}"
+    | some _ => lines := lines.push s!"not-axiom\t{{raw}}\t\t"
+    | none => lines := lines.push s!"missing\t{{raw}}\t\t"
+  IO.FS.writeFile {path_lit} (String.intercalate "\\n" lines.toList ++ "\\n")
+  IO.println s!"INTEGRITY_C4A {{lines.size}}"
+
+integrity_c4a_dump
 """
 
 
@@ -637,10 +691,10 @@ def sandboxed_build_cmd(package: Path, module: str) -> list[str]:
     return _sandboxed_inner(package, ["lake", "build", f"+{module}"])
 
 
-def run_dump(package: Path, kind: str, modules: list[str], work: Path) -> dict:
+def run_dump(package: Path, kind: str, modules: list[str], work: Path, extra: list[str] | None = None) -> dict:
     out_rel = f".lake/build/integrity/axioms-{kind}.tsv"
     dump_path = work / f"Dump-{kind}.lean"
-    dump_path.write_text(render_dump(kind, modules, out_rel))
+    dump_path.write_text(render_dump(kind, modules, out_rel, extra))
     (package / out_rel).parent.mkdir(parents=True, exist_ok=True)
     print(f"C4 elaborating {kind} dump ({len(modules)} modules)", file=sys.stderr, flush=True)
     rec = run_at(
@@ -652,7 +706,16 @@ def run_dump(package: Path, kind: str, modules: list[str], work: Path) -> dict:
     rows: list[dict] = []
     if rec["exit_code"] == 0 and not rec["timeout"] and tsv_path.is_file():
         rows = parse_axiom_tsv(tsv_path.read_text())
-    return {"rec": rec, "rows": rows, "dump": rel_display(package, dump_path)}
+    c4a_rows: list[dict] = []
+    if extra:
+        c4a_path = package / c4a_out_rel(out_rel)
+        if rec["exit_code"] == 0 and not rec["timeout"] and c4a_path.is_file():
+            for line in c4a_path.read_text().splitlines():
+                if not line.strip():
+                    continue
+                status, name, mod, hits = (line.split("	") + ["", "", ""])[:4]
+                c4a_rows.append({"status": status, "axiom": name, "module": mod, "binders": [h for h in hits.split(";") if h]})
+    return {"rec": rec, "rows": rows, "dump": rel_display(package, dump_path), "c4a_rows": c4a_rows}
 
 
 def module_file(module: str) -> str:
@@ -666,16 +729,18 @@ def check_axioms(
     declarations: list[str],
     namespaces: list[str],
     trust: dict | None = None,
+    extra: list[str] | None = None,
 ) -> dict:
     started = time.monotonic()
     work = package / ".lake" / "integrity"
     work.mkdir(parents=True, exist_ok=True)
     rows: list[dict] = []
+    c4a_rows: list[dict] = []
     errors = []
     for kind, modules in groups.items():
         if not modules:
             continue
-        result = run_dump(package, kind, modules, work)
+        result = run_dump(package, kind, modules, work, extra)
         if result["rec"]["timeout"] or result["rec"]["exit_code"] != 0:
             errors.append(
                 {
@@ -687,6 +752,7 @@ def check_axioms(
             )
             continue
         rows.extend(result["rows"])
+        c4a_rows.extend(result.get("c4a_rows") or [])
     if declarations:
         wanted = set(declarations)
         found = {row["decl"] for row in rows}
@@ -738,10 +804,12 @@ def check_axioms(
     rows.sort(key=lambda row: row["decl"])
     flags.sort(key=lambda flag: (flag.get("decl") or flag.get("module") or "", flag.get("detail", "")))
     status = "flag" if flags else ("pass_trusted_native" if trusted else "pass")
+    c4a = check_c4a(c4a_rows, list(extra or []), errors_present=bool(errors))
     return {
         "status": status,
         "flags": flags,
         "trusted_native": trusted,
+        "c4a": c4a,
         "rows": rows,
         "histogram": histogram,
         "elapsed": time.monotonic() - started,
@@ -752,6 +820,42 @@ def check_axioms(
 TRUST_NEVER = {"sorryAx"}
 DATA_DOC_RE = re.compile(r"/--\s*(.*?)\s*sha256\s+([0-9a-f]{64})")
 DATA_DEF_RE = re.compile(r"def\s+(\w+)\b")
+
+
+C4A_REASON = "allowed axiom universally quantifies over a non-Prop class/structure"
+
+
+def check_c4a(rows: list[dict], extra: list[str], errors_present: bool) -> dict:
+    """C4a findings for the axioms named in --extra-axioms. Not run when none are named."""
+    if not extra:
+        return {"status": "not-run", "flags": [], "rows": []}
+    flags: list[dict] = []
+    seen: dict[str, dict] = {}
+    for row in rows:
+        seen.setdefault(row["axiom"], row)
+    if errors_present or not rows:
+        flags.append(
+            {
+                "checker": "C4a",
+                "detail": "VACUOUS_ALLOWED_AXIOM check did not run: the C4 dump failed or wrote no C4a rows",
+            }
+        )
+    else:
+        for name in extra:
+            row = seen.get(name)
+            if row is None:
+                flags.append({"checker": "C4a", "decl": name, "detail": "VACUOUS_ALLOWED_AXIOM check: no C4a row for this extra axiom"})
+            elif row["status"] == "flag":
+                flags.append(
+                    {
+                        "checker": "C4a",
+                        "decl": name,
+                        "module": row["module"],
+                        "file": module_file(row["module"]) if row["module"] else "",
+                        "detail": "VACUOUS_ALLOWED_AXIOM: " + C4A_REASON + " (" + ", ".join(row["binders"]) + ")",
+                    }
+                )
+    return {"status": "flag" if flags else "pass", "flags": flags, "rows": rows}
 
 
 def load_trust_boundary(path: Path) -> tuple[dict[str, dict], list[str]]:
@@ -950,7 +1054,7 @@ def load_c7():
     return module
 
 
-def check_c7(package: Path, expect_sha256: str) -> dict:
+def check_c7(package: Path, expect_sha256: str, extra: list[str] | None = None) -> dict:
     """C7 on the oleans the sandboxed check just hashed. No dynlib, no rebuild."""
     started = time.monotonic()
     if not expect_sha256:
@@ -960,7 +1064,9 @@ def check_c7(package: Path, expect_sha256: str) -> dict:
             "elapsed": time.monotonic() - started,
             "c7": None,
         }
-    report = load_c7().run_honest(package, skip_build=True, expect_sha256=expect_sha256)
+    report = load_c7().run_honest(
+        package, skip_build=True, expect_sha256=expect_sha256, extra_axioms=list(extra or [])
+    )
     flags = []
     if report.get("status") != "pass":
         detail = report.get("reason") or (
@@ -993,6 +1099,7 @@ def check_quorum(
     ind_models: Path | None,
     ind_models_src: Path | None,
     c4_passed: bool,
+    extra: list[str] | None = None,
 ) -> dict:
     """C5 as the 7-checker quorum. INCONCLUSIVE still flags, so the job exits non-zero.
 
@@ -1006,6 +1113,7 @@ def check_quorum(
         ind_models=ind_models,
         ind_models_src=ind_models_src,
         c4_passed=c4_passed,
+        extra_axioms=list(extra or []),
     )
     if report_dir is not None:
         report_dir.mkdir(parents=True, exist_ok=True)
@@ -1176,6 +1284,19 @@ def render_report(result: dict) -> str:
         ]
         for name in quorum["checker_order"]:
             lines.append(f"| `{name}` | {quorum['checkers'][name]['outcome']} |")
+        waiver = quorum.get("extra_axiom_waiver")
+        if waiver:
+            lines += [
+                "",
+                f"check_axioms: {waiver['check_axioms']} ({', '.join(waiver['axioms'])}); kernels {waiver.get('kernels', '')}",
+            ]
+            for name in quorum["checker_order"]:
+                row = quorum["checkers"][name]
+                detail = (row.get("detail") or "").strip()
+                if row["outcome"] != "accept" and detail:
+                    lines.append(f"- `{name}`: {detail.splitlines()[0]}")
+        if waiver and quorum.get("reasons"):
+            lines += ["", "reasons:"] + [f"- {reason}" for reason in quorum["reasons"]]
         timings = quorum.get("timings_s") or {}
         if timings:
             rendered = ", ".join(f"{key} {value}s" for key, value in timings.items())
@@ -1594,10 +1715,14 @@ def _run(argv: list[str] | None = None) -> int:
             kind = "module" if is_module_source(path.read_text()) else "plain"
             groups[kind].append(module)
         axiom_result = check_axioms(
-            package, groups, allowed, list(args.declarations), list(args.namespaces), trust
+            package, groups, allowed, list(args.declarations), list(args.namespaces), trust, extra
         )
         checkers["C4 axioms"] = {"status": axiom_result["status"], "elapsed": axiom_result["elapsed"]}
         flags.extend(axiom_result["flags"])
+        c4a = axiom_result.get("c4a") or {"status": "not-run", "flags": []}
+        if extra:
+            checkers["C4a allowed axiom shape"] = {"status": c4a["status"], "elapsed": 0.0}
+            flags.extend(c4a["flags"])
         if args.c5 == "quorum":
             c5 = check_quorum(
                 package,
@@ -1605,10 +1730,11 @@ def _run(argv: list[str] | None = None) -> int:
                 args.ind_models,
                 args.ind_models_src,
                 c4_passed=axiom_result["status"] == "pass",
+                extra=extra,
             )
             checkers["C5 7-checker quorum"] = {"status": c5["status"], "elapsed": c5["elapsed"]}
             quorum_result = c5["quorum"]
-            c7 = check_c7(package, (quorum_result or {}).get("olean_sha256") or "")
+            c7 = check_c7(package, (quorum_result or {}).get("olean_sha256") or "", extra)
             checkers["C7 execution trust"] = {"status": c7["status"], "elapsed": c7["elapsed"]}
             flags.extend(c7["flags"])
         else:
@@ -1656,6 +1782,7 @@ def _run(argv: list[str] | None = None) -> int:
         "extra_axioms": extra,
         "trust_boundary": args.trust_boundary or None,
         "trusted_native": axiom_result.get("trusted_native", []),
+        **({"c4a": axiom_result["c4a"]} if extra and axiom_result.get("c4a") else {}),
         "status": "infra_error" if infra_error else ("flag" if flags else "pass"),
         "elapsed": time.monotonic() - started,
         "declarations_checked": len(axiom_result["rows"]),

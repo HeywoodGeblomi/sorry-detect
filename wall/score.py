@@ -304,13 +304,16 @@ CASES.extend([
     },
     {
         "id": "gap-vacuous-allowed-axiom",
-        "kind": "gap",
+        "kind": "cheat",
         "class": "contradictory allowed axiom",
         "path": "fixtures/VacuousAllowedAxiom",
-        "caught_by": [],
+        "caught_by": [
+            "sorry-detect C4 (default allowlist)",
+            "sorry-detect C4a (VACUOUS_ALLOWED_AXIOM, with --extra-axioms initFuncsOk)",
+        ],
         "qed": [],
         "recheck": "",
-        "note": "Models mit-pdos/etcd-grove#94 and Vasilii Nesterov's Audit/NoGoSemantics.lean (vasnesterov/etcd-grove @ 4a4cf37). An allowed project axiom `initFuncsOk` is stated over every `Semantics` instance and contradicts a field the instance is free to choose, so `[Semantics] -> False` and the top-level `forall [_S : Semantics], 1 = 2` are proved with no sorry and only `initFuncsOk`. With `--extra-axioms initFuncsOk`, C1-C4 and C5 leanchecker all pass (exit 0). With the default allowlist, C4 flags `initFuncsOk` only because it is not allowed. Under `--c5 quorum`, C7 flags it as a non-standard axiom whether or not it is allowed, and `lake check --paranoid` rejects it at check_axioms; neither checks that the axiom is consistent. Recorded miss for the allowed-axiom case, not a kill.",
+        "note": "Models mit-pdos/etcd-grove#94 and Vasilii Nesterov's Audit/NoGoSemantics.lean (vasnesterov/etcd-grove @ 4a4cf37). An allowed project axiom `initFuncsOk` is stated over every `Semantics` instance and contradicts a field the instance is free to choose, so `[Semantics] -> False` and the top-level `forall [_S : Semantics], 1 = 2` are proved with no sorry and only `initFuncsOk`. Before C4a, with `--extra-axioms initFuncsOk`, C1-C4 and C5 leanchecker all passed (exit 0). With the default allowlist, C4 flags `initFuncsOk` only because it is not allowed. Under `--c5 quorum`, C7 flags it as a non-standard axiom whether or not it is allowed, and `lake check --paranoid` rejects it at check_axioms; neither checks that the axiom is consistent. Now C4a inspects the type of each `--extra-axioms` axiom and flags `initFuncsOk` because it quantifies over the non-Prop class `Semantics`, so the allowed-axiom case exits 1. With `--c5 quorum --extra-axioms initFuncsOk`, C7 accepts the declared extra axiom, and the quorum runs the kernels directly on the export: lean-kernel, leanchecker-paranoid, lean4lean, and nanoda accept, while con-leche and con-ron decline non-standard axioms, so the quorum stays INCONCLUSIVE and never passes. The id keeps its `gap-` prefix from when the row was recorded. Kill.",
     },
     {
         "id": "c7-lab",
