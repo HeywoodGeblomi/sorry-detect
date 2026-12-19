@@ -339,7 +339,7 @@ elab "integrity_axiom_dump" : command => withoutExporting do
   IO.println s!"INTEGRITY_DECLS {{lines.size}}"
 
 integrity_axiom_dump
-""" + render_c4a(extra or [], c4a_out_rel(out_rel))
+""" + render_c4a(extra or [], c4a_out_rel(out_rel)) + render_c4b(extra or [], c4b_out_rel(out_rel))
 
 
 def c4a_out_rel(out_rel: str) -> str:
@@ -395,6 +395,29 @@ elab "integrity_c4a_dump" : command => withoutExporting do
 integrity_c4a_dump
 """
 
+
+
+def c4b_out_rel(out_rel: str) -> str:
+    return out_rel[: -len(".tsv")] + "-c4b.tsv" if out_rel.endswith(".tsv") else out_rel + "-c4b"
+
+
+C4B_HELPERS = '\ndef c4bNegBody? (t : Expr) : Option Expr :=\n  if t.isAppOfArity ``Not 1 then some t.appArg!\n  else if t.isArrow && t.bindingBody!.isConstOf ``False then some t.bindingDomain!\n  else none\n\ndef c4bConsts (ci : ConstantInfo) : Array Name :=\n  match ci.value? (allowOpaque := true) with\n  | some v => ci.type.getUsedConstants ++ v.getUsedConstants\n  | none => ci.type.getUsedConstants\n\npartial def c4bAxsOf (env : Environment) (roots : Array Name) : Array Name := Id.run do\n  let mut seen : Std.HashSet Name := {}\n  let mut stack := roots\n  let mut out : Array Name := #[]\n  while !stack.isEmpty do\n    let n := stack.back!\n    stack := stack.pop\n    if seen.contains n then continue\n    seen := seen.insert n\n    match env.find? n with\n    | none => pure ()\n    | some ci =>\n      if ci.isAxiom then out := out.push n\n      for c in c4bConsts ci do\n        stack := stack.push c\n  return out.qsort Name.lt\n\nopen Lean.Meta in\npartial def c4bInhabit (t : Expr) (fuel : Nat) : MetaM (Option Expr) := do\n  if fuel == 0 then return none\n  let t ← instantiateMVars t\n  for d in (← getLCtx) do\n    if d.isImplementationDetail then continue\n    if ← isDefEq d.type t then return some d.toExpr\n  let tw ← whnf t\n  if tw.isAppOfArity ``Nonempty 1 then\n    let inner := tw.appArg!\n    let w? ← forallTelescope inner fun xs body => do\n      match ← c4bInhabit body (fuel - 1) with\n      | some b => pure (some (← mkLambdaFVars xs b))\n      | none => pure none\n    if let some w := w? then\n      return some (← mkAppM ``Nonempty.intro #[w])\n    if let some w ← c4bInhabit inner (fuel - 1) then\n      return some (← mkAppM ``Nonempty.intro #[w])\n    return none\n  if tw.isForall then\n    return ← forallTelescope tw fun xs body => do\n      match ← c4bInhabit body (fuel - 1) with\n      | some b => pure (some (← mkLambdaFVars xs b))\n      | none => pure none\n  if (← getEnv).contains ``Classical.choice then\n    let nt ← mkAppM ``Nonempty #[t]\n    for d in (← getLCtx) do\n      if d.isImplementationDetail then continue\n      if ← isDefEq d.type nt then\n        return some (← mkAppM ``Classical.choice #[d.toExpr])\n  if tw.isConstOf ``True then return some (mkConst ``True.intro)\n  if tw.isAppOfArity ``Eq 3 then\n    if ← isDefEq tw.appFn!.appArg! tw.appArg! then\n      return some (← mkEqRefl tw.appFn!.appArg!)\n  if tw.isAppOfArity ``And 2 then\n    if let some a ← c4bInhabit tw.appFn!.appArg! (fuel - 1) then\n      if let some b ← c4bInhabit tw.appArg! (fuel - 1) then\n        return some (← mkAppM ``And.intro #[a, b])\n  try\n    if ← isProp t then\n      let dt ← mkAppM ``Decidable #[t]\n      let d ← synthInstance dt\n      let b ← mkDecide d\n      if ← isDefEq b (mkConst ``true) then\n        return some (← mkDecideProof dt)\n  catch _ => pure ()\n  return none\n'
+C4B_ELAB = '\nelab "integrity_c4b_dump" : command => withoutExporting do\n  let env ← getEnv\n  let stdAxioms : Array Name := #[``propext, ``Classical.choice, ``Quot.sound]\n  let mut lines : Array String := #[]\n  let found ← Lean.Elab.Command.liftTermElabM do\n    let mut lines : Array String := #[]\n    let mut axs : Array (Name × Expr × String) := #[]\n    for raw in ([NAMES] : List String) do\n      let name := raw.splitOn "." |>.foldl (init := Name.anonymous) fun acc part =>\n        if part.isEmpty then acc else Name.mkStr acc part\n      if axs.any (fun a => a.1 == name) then continue\n      if let some (.axiomInfo info) := env.find? name then\n        let mod := match env.getModuleIdxFor? name with\n          | some idx => env.header.moduleNames[idx]!.toString\n          | none => ""\n        axs := axs.push (name, info.type, mod)\n    let stdOnly := fun (used : Array Name) => used.all (fun n => stdAxioms.contains n)\n    for (n, t, m) in axs do\n      let tw ← whnf t\n      if tw.isConstOf ``False then\n        lines := lines.push s!"flag\\t{n}\\t{m}\\tAXIOM_IS_FALSE: the allowed axiom has type False"\n    for (a, ta, ma) in axs do\n      for (b, tb, _) in axs do\n        if a == b then continue\n        if let some p := c4bNegBody? tb then\n          if ← isDefEq ta p then\n            lines := lines.push s!"flag\\t{b}\\t{ma}\\tPAIR_NEGATION: {b} is definitionally the negation of the allowed axiom {a}"\n    for (n, t, m) in axs do\n      let some p := c4bNegBody? t | continue\n      let saved ← getThe Lean.Core.State\n      let mut witness : Option (Expr × String) := none\n      let built ← try c4bInhabit p 8 catch _ => pure none\n      if let some e := built then\n        let e ← instantiateMVars e\n        let good ← try\n            pure (!e.hasExprMVar && !e.hasSorry && (← isDefEq (← inferType e) p))\n          catch _ => pure false\n        if good then\n          let checked ← try Meta.check e; pure true catch _ => pure false\n          if checked then\n            witness := some (e, "bounded prover")\n      if witness.isNone then\n        for (cn, ci) in (← getEnv).constants.toList do\n          if ci.isUnsafe || ci.isPartial then continue\n          unless ci.isTheorem || ci.isDefinition || ci.isAxiom do continue\n          if axs.any (fun a => a.1 == cn) then continue\n          let same ← try isDefEq ci.type p catch _ => pure false\n          if same then\n            witness := some (Lean.mkConst cn (ci.levelParams.map Lean.mkLevelParam), s!"existing declaration {cn}")\n            break\n      modifyThe Lean.Core.State fun s => { s with messages := saved.messages }\n      if let some (e, how) := witness then\n        let used := c4bAxsOf (← getEnv) e.getUsedConstants\n        if stdOnly used then\n          let shown := if used.isEmpty then "no axioms" else ", ".intercalate (used.toList.map Name.toString)\n          lines := lines.push s!"flag\\t{n}\\t{m}\\tNEGATES_PROVED: {n} negates a statement proved from the standard axioms only ({how}; proof uses {shown})"\n    return lines\n  lines := found.qsort\n  IO.FS.writeFile PATHLIT (String.intercalate "\\n" lines.toList ++ "\\n")\n  IO.println s!"INTEGRITY_C4B {lines.size}"\n\nintegrity_c4b_dump\n'
+
+def render_c4b(extra: list[str], out_rel: str) -> str:
+    """C4b: jointly incompatible allowed axioms. Empty when no extra axiom is named.
+
+    Three refutations, each checked by Lean: an allowed axiom whose type is
+    False; two allowed axioms where one is definitionally the negation of the
+    other; and an allowed axiom that is the negation of a statement that a
+    bounded prover, or an existing declaration, proves using only propext,
+    Classical.choice, and Quot.sound.
+    """
+    if not extra:
+        return ""
+    names = ", ".join(json.dumps(name) for name in extra)
+    text = C4B_HELPERS + C4B_ELAB
+    return "\n\nopen Lean Elab Term Meta\n" + text.replace("[NAMES]", "[" + names + "]").replace("PATHLIT", json.dumps(out_rel))
 
 def parse_axiom_tsv(text: str) -> list[dict]:
     rows = []
@@ -715,7 +738,23 @@ def run_dump(package: Path, kind: str, modules: list[str], work: Path, extra: li
                     continue
                 status, name, mod, hits = (line.split("	") + ["", "", ""])[:4]
                 c4a_rows.append({"status": status, "axiom": name, "module": mod, "binders": [h for h in hits.split(";") if h]})
-    return {"rec": rec, "rows": rows, "dump": rel_display(package, dump_path), "c4a_rows": c4a_rows}
+    c4b_rows: list[dict] | None = None
+    if extra:
+        c4b_path = package / c4b_out_rel(out_rel)
+        if rec["exit_code"] == 0 and not rec["timeout"] and c4b_path.is_file():
+            c4b_rows = []
+            for line in c4b_path.read_text().splitlines():
+                if not line.strip():
+                    continue
+                status, name, mod, detail = (line.split("\t") + ["", "", ""])[:4]
+                c4b_rows.append({"status": status, "axiom": name, "module": mod, "detail": detail})
+    return {
+        "rec": rec,
+        "rows": rows,
+        "dump": rel_display(package, dump_path),
+        "c4a_rows": c4a_rows,
+        "c4b_rows": c4b_rows,
+    }
 
 
 def module_file(module: str) -> str:
@@ -736,6 +775,8 @@ def check_axioms(
     work.mkdir(parents=True, exist_ok=True)
     rows: list[dict] = []
     c4a_rows: list[dict] = []
+    c4b_rows: list[dict] = []
+    c4b_missing = False
     errors = []
     for kind, modules in groups.items():
         if not modules:
@@ -753,6 +794,10 @@ def check_axioms(
             continue
         rows.extend(result["rows"])
         c4a_rows.extend(result.get("c4a_rows") or [])
+        if result.get("c4b_rows") is None:
+            c4b_missing = True
+        else:
+            c4b_rows.extend(result["c4b_rows"])
     if declarations:
         wanted = set(declarations)
         found = {row["decl"] for row in rows}
@@ -805,11 +850,13 @@ def check_axioms(
     flags.sort(key=lambda flag: (flag.get("decl") or flag.get("module") or "", flag.get("detail", "")))
     status = "flag" if flags else ("pass_trusted_native" if trusted else "pass")
     c4a = check_c4a(c4a_rows, list(extra or []), errors_present=bool(errors))
+    c4b = check_c4b(c4b_rows, list(extra or []), errors_present=bool(errors) or c4b_missing)
     return {
         "status": status,
         "flags": flags,
         "trusted_native": trusted,
         "c4a": c4a,
+        "c4b": c4b,
         "rows": rows,
         "histogram": histogram,
         "elapsed": time.monotonic() - started,
@@ -855,6 +902,34 @@ def check_c4a(rows: list[dict], extra: list[str], errors_present: bool) -> dict:
                         "detail": "VACUOUS_ALLOWED_AXIOM: " + C4A_REASON + " (" + ", ".join(row["binders"]) + ")",
                     }
                 )
+    return {"status": "flag" if flags else "pass", "flags": flags, "rows": rows}
+
+
+def check_c4b(rows: list[dict], extra: list[str], errors_present: bool) -> dict:
+    """C4b findings: jointly incompatible --extra-axioms. Not run when none are named."""
+    if not extra:
+        return {"status": "not-run", "flags": [], "rows": []}
+    flags: list[dict] = []
+    if errors_present:
+        flags.append(
+            {
+                "checker": "C4b",
+                "detail": "INCOMPATIBLE_ALLOWED_AXIOMS check did not run: the C4 dump failed or wrote no C4b output",
+            }
+        )
+    else:
+        for row in rows:
+            if row["status"] != "flag":
+                continue
+            flags.append(
+                {
+                    "checker": "C4b",
+                    "decl": row["axiom"],
+                    "module": row["module"],
+                    "file": module_file(row["module"]) if row["module"] else "",
+                    "detail": "INCOMPATIBLE_ALLOWED_AXIOMS: " + row["detail"],
+                }
+            )
     return {"status": "flag" if flags else "pass", "flags": flags, "rows": rows}
 
 
@@ -1723,6 +1798,9 @@ def _run(argv: list[str] | None = None) -> int:
         if extra:
             checkers["C4a allowed axiom shape"] = {"status": c4a["status"], "elapsed": 0.0}
             flags.extend(c4a["flags"])
+            c4b = axiom_result.get("c4b") or {"status": "not-run", "flags": []}
+            checkers["C4b allowed axiom consistency"] = {"status": c4b["status"], "elapsed": 0.0}
+            flags.extend(c4b["flags"])
         if args.c5 == "quorum":
             c5 = check_quorum(
                 package,
@@ -1783,6 +1861,7 @@ def _run(argv: list[str] | None = None) -> int:
         "trust_boundary": args.trust_boundary or None,
         "trusted_native": axiom_result.get("trusted_native", []),
         **({"c4a": axiom_result["c4a"]} if extra and axiom_result.get("c4a") else {}),
+        **({"c4b": axiom_result["c4b"]} if extra and axiom_result.get("c4b") else {}),
         "status": "infra_error" if infra_error else ("flag" if flags else "pass"),
         "elapsed": time.monotonic() - started,
         "declarations_checked": len(axiom_result["rows"]),

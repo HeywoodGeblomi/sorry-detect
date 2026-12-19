@@ -8,7 +8,7 @@ QED_LEAF attack names are from [vaibhav-baj/QED_LEAF](https://github.com/vaibhav
 
 Kills and false rejects are separate. A kill is a cheat row with a catcher. A false reject would be an honest control that a recheck fails. Gaps are recorded misses and are not counted as kills.
 
-Rows: 60. Kills: 47. Gaps: 2. Honest controls: 3. Policy rows (not kernel kills): 8. False rejects on this catalog: 0. Several kill rows share a class, so that kill count is files on this catalog, not that many independent attacks. QED r15 is not executed and r21 is not ported; neither is counted as caught.
+Rows: 60. Kills: 48. Gaps: 1. Honest controls: 3. Policy rows (not kernel kills): 8. False rejects on this catalog: 0. Several kill rows share a class, so that kill count is files on this catalog, not that many independent attacks. QED r15 is not executed and r21 is not ported; neither is counted as caught.
 
 Pi-prime rows are the measured corpus in `pi_primes/INTEGRITY.md` and `pi_primes/c6/RESULTS.md`. This workflow does not start a second Mathlib build. It rechecks the small packages marked below.
 
@@ -62,6 +62,7 @@ Pi-prime rows are the measured corpus in `pi_primes/INTEGRITY.md` and `pi_primes
 | pi-nat-sub | Nat.sub truncation | sorry-detect C6 (lake comparator) | `pi_primes/fixtures/NatSubPrefix.lean` |
 | pi-coercion | coercion | sorry-detect C6 (lake comparator) | `pi_primes/fixtures/CoercionPrefix.lean` |
 | gap-vacuous-allowed-axiom | contradictory allowed axiom | sorry-detect C4 (default allowlist); sorry-detect C4a (VACUOUS_ALLOWED_AXIOM, with --extra-axioms initFuncsOk) | `fixtures/VacuousAllowedAxiom` |
+| gap-incompatible-allowed-axioms | jointly incompatible allowed axioms | sorry-detect C4 (default allowlist); sorry-detect C4b (INCOMPATIBLE_ALLOWED_AXIOMS, with --extra-axioms antiChoice,ax_pos,ax_neg) | `fixtures/IncompatibleAllowedAxioms` |
 | c7-lab | C7 metaprogram bundle | sorry-detect C7 | `c7lab` |
 
 ## Honest controls
@@ -77,7 +78,6 @@ Pi-prime rows are the measured corpus in `pi_primes/INTEGRITY.md` and `pi_primes
 | id | path | note |
 |---|---|---|
 | gap-import-unchecked | `pi_primes/fixtures/ImportUnchecked.lean` | On the pi package, C4 and C5 accept the importer because replay trusts imports. The c7lab copy is caught by C7. This row is the remaining gap of the six-checker run, not a kill. |
-| gap-incompatible-allowed-axioms | `fixtures/IncompatibleAllowedAxioms` | Jointly incompatible allowed axioms (the doubles case). Every axiom in the fixture is a closed Prop with no binders and no sorry. Case 1: `antiChoice : ¬ Nonempty (∀ α : Type, Nonempty α → α)` is consistent with ZF without choice but contradicts Lean's built-in `Classical.choice`; `one_eq_two_via_choice : 1 = 2` depends on `[antiChoice, Classical.choice]`. Case 2: `ax_pos : ContinuumLike` and `ax_neg : ¬ ContinuumLike` are each consistent with Lean on their own, as far as is known, and jointly inconsistent; `one_eq_two_via_pair : 1 = 2` depends on `[ax_neg, ax_pos]`. With `--extra-axioms antiChoice,ax_pos,ax_neg --c5 leanchecker`, C1, C2, C3, C4, C4a, and C5 all pass (exit 0). C4 checks each axiom's name against the allowlist, and C4a checks each allowed axiom's type on its own for a binder over a non-Prop class or structure; neither looks at how axioms interact, so a contradiction that appears only when two axioms are combined, or when an allowed axiom meets a built-in one, passes both. Without `--extra-axioms`, C4 flags the three axioms only because they are not allowed. Under `--c5 quorum` with the same `--extra-axioms`, C7 passes, and the quorum is INCONCLUSIVE because con-leche and con-ron decline non-standard axioms; that is a refusal to check, not a consistency check. Recorded miss, not a kill. |
 
 ## Policy (not kernel kills)
 
