@@ -12,7 +12,12 @@ Mathlib pin. Nothing here overrides them.
       modules it imports, transitively (never `--fresh`, so Mathlib, Std, Init,
       and other dependencies are not replayed), each under an optional
       `--replay-mem-mb` physical-RAM cap (a /proc process-group VmRSS watchdog)
-      and a `--replay-timeout` limit, or, with `--c5 quorum`,
+      and a `--replay-timeout` limit. When `--replay-mem-mb` is not given, the
+      cap defaults to the memory this process may use (the smallest cgroup
+      limit, or MemAvailable) minus headroom, so a replay that would exhaust
+      the machine is stopped and reported as not_reached instead of letting the
+      kernel OOM killer take down the run; `--replay-mem-mb 0` restores no cap.
+      or, with `--c5 quorum`,
       the 7-checker unanimous quorum (see scripts/quorum.py)
 
 A declaration passes C4 when its axioms are a subset of
@@ -160,6 +165,107 @@ def _proc_vmrss_kb(pid: str) -> int:
     except (OSError, ValueError, IndexError):
         return 0
     return 0
+
+
+# Default C5 replay cap: headroom kept free below the memory this process may
+# use, so the watchdog stops a growing replay before the kernel OOM killer does.
+AUTO_REPLAY_HEADROOM_FRACTION = 0.20
+AUTO_REPLAY_MIN_HEADROOM_MB = 1024
+AUTO_REPLAY_FLOOR_MB = 256
+
+
+def _read_text(path: Path) -> str | None:
+    try:
+        return path.read_text()
+    except OSError:
+        return None
+
+
+def _cgroup_memory_limits_kb(proc: Path = PROC, sys_fs: Path = Path("/sys/fs/cgroup")) -> list[int]:
+    """Finite cgroup memory limits (KiB) that apply to this process, v2 and v1."""
+    limits: list[int] = []
+    text = _read_text(proc / "self" / "cgroup") or ""
+    for line in text.splitlines():
+        parts = line.split(":", 2)
+        if len(parts) != 3:
+            continue
+        _hid, controllers, rel = parts
+        if controllers == "":
+            base = sys_fs
+            names = ("memory.max",)
+        elif "memory" in controllers.split(","):
+            base = sys_fs / "memory"
+            names = ("memory.limit_in_bytes",)
+        else:
+            continue
+        node = base / rel.lstrip("/")
+        # The limit applies at every level from this cgroup up to the mount root.
+        while True:
+            for name in names:
+                raw = (_read_text(node / name) or "").strip()
+                if raw.isdigit():
+                    value = int(raw)
+                    # v1 reports "unlimited" as a huge page-rounded number.
+                    if value < (1 << 60):
+                        limits.append(value // 1024)
+            if node == base or base not in node.parents:
+                break
+            node = node.parent
+    return limits
+
+
+def _meminfo_kb(key: str) -> int | None:
+    for line in (_read_text(PROC / "meminfo") or "").splitlines():
+        if line.startswith(key + ":"):
+            try:
+                return int(line.split()[1])
+            except (IndexError, ValueError):
+                return None
+    return None
+
+
+def auto_replay_mem_mb() -> tuple[int, dict]:
+    """Default C5 replay cap in MiB, and how it was derived.
+
+    usable = min(smallest finite cgroup memory limit, MemAvailable + this
+    process's own VmRSS). The cap is usable minus max(20% of usable, 1 GiB),
+    never below 256 MiB. Returns 0 (no cap) only when no memory figure can be
+    read, which on Linux does not happen.
+    """
+    total_kb = _meminfo_kb("MemTotal")
+    avail_kb = _meminfo_kb("MemAvailable")
+    cgroups = _cgroup_memory_limits_kb()
+    candidates: list[tuple[int, str]] = []
+    if cgroups:
+        candidates.append((min(cgroups), "cgroup"))
+    if avail_kb is not None:
+        candidates.append((avail_kb + _proc_vmrss_kb("self"), "MemAvailable"))
+    elif total_kb is not None:
+        candidates.append((total_kb, "MemTotal"))
+    info: dict = {
+        "mem_total_mb": round(total_kb / 1024) if total_kb is not None else None,
+        "mem_available_mb": round(avail_kb / 1024) if avail_kb is not None else None,
+        "cgroup_limit_mb": round(min(cgroups) / 1024) if cgroups else None,
+    }
+    if not candidates:
+        info["basis"] = "unknown"
+        return 0, info
+    usable_kb, basis = min(candidates)
+    usable_mb = usable_kb / 1024
+    headroom_mb = max(AUTO_REPLAY_HEADROOM_FRACTION * usable_mb, AUTO_REPLAY_MIN_HEADROOM_MB)
+    cap = max(AUTO_REPLAY_FLOOR_MB, int(usable_mb - headroom_mb))
+    info.update({"basis": basis, "usable_mb": round(usable_mb), "headroom_mb": round(headroom_mb)})
+    return cap, info
+
+
+def resolve_replay_mem_mb(requested: int | None) -> tuple[int, str, dict | None]:
+    """(cap MiB, source, auto detail). None = auto default, 0 = explicitly no cap."""
+    if requested is None:
+        cap, info = auto_replay_mem_mb()
+        return cap, ("auto" if cap > 0 else "auto-unavailable"), info
+    if requested == 0:
+        return 0, "uncapped", None
+    return requested, "explicit", None
 
 
 def process_group_rss_kb(pgid: int) -> int:
@@ -1585,6 +1691,8 @@ def check_leanchecker(
     selected: list[str] | None = None,
     mem_mb: int = 0,
     timeout: int = C5_REPLAY_TIMEOUT,
+    mem_source: str | None = None,
+    mem_auto: dict | None = None,
 ) -> dict:
     """Replay each module with leanchecker.
 
@@ -1664,7 +1772,13 @@ def check_leanchecker(
         "elapsed": time.monotonic() - started,
         "replayed": replayed,
         "not_reached": not_reached,
-        "limits": {"memory_mb": mem_mb or None, "timeout_s": timeout, "memory_limit": memory_limit_kind()},
+        "limits": {
+            "memory_mb": mem_mb or None,
+            "timeout_s": timeout,
+            "memory_limit": memory_limit_kind(),
+            **({"memory_mb_source": mem_source} if mem_source is not None else {}),
+            **({"memory_mb_auto": mem_auto} if mem_auto is not None else {}),
+        },
         "order": list(modules),
     }
 
@@ -1896,6 +2010,7 @@ def self_test() -> int:
     )
     local_import_self_test(expect)
     bounded_replay_self_test(expect)
+    auto_replay_cap_self_test(expect)
     sandbox_infra_self_test(expect)
     expect(token_hits("-- sorry\n") == [], "line comment")
     expect(token_hits("/- no `sorry` -/\n") == [], "block comment")
@@ -1980,6 +2095,51 @@ def local_import_self_test(expect) -> None:
         )
 
 
+
+
+def auto_replay_cap_self_test(expect) -> None:
+    """Default C5 replay cap: derived from host/cgroup memory; explicit values win."""
+    import tempfile
+
+    cap, source, info = resolve_replay_mem_mb(None)
+    if proc_rss_available() and _meminfo_kb("MemTotal") is not None:
+        total_mb = _meminfo_kb("MemTotal") / 1024
+        expect(source == "auto" and cap > 0, f"default --replay-mem-mb is an auto cap: {cap} {source} {info}")
+        expect(cap < total_mb, f"auto cap stays below MemTotal: cap={cap} total={total_mb}")
+        expect(
+            cap <= info["usable_mb"] - min(info["usable_mb"], AUTO_REPLAY_MIN_HEADROOM_MB) + 1,
+            f"auto cap keeps headroom: {cap} {info}",
+        )
+    expect(resolve_replay_mem_mb(0) == (0, "uncapped", None), "--replay-mem-mb 0 disables the cap")
+    expect(resolve_replay_mem_mb(4096) == (4096, "explicit", None), "explicit --replay-mem-mb N is used as given")
+
+    with tempfile.TemporaryDirectory(dir="/var/tmp" if Path("/var/tmp").is_dir() else None) as tmp:
+        root = Path(tmp)
+        proc = root / "proc"
+        (proc / "self").mkdir(parents=True)
+        sys_fs = root / "cgroup"
+        # cgroup v2: a limit on an ancestor applies; "max" does not.
+        (proc / "self" / "cgroup").write_text("0::/job/step\n")
+        (sys_fs / "job" / "step").mkdir(parents=True)
+        (sys_fs / "job" / "memory.max").write_text(str(6 * 1024**3) + "\n")
+        (sys_fs / "job" / "step" / "memory.max").write_text("max\n")
+        (sys_fs / "memory.max").write_text("max\n")
+        expect(
+            _cgroup_memory_limits_kb(proc, sys_fs) == [6 * 1024**2],
+            f"cgroup v2 ancestor limit is read: {_cgroup_memory_limits_kb(proc, sys_fs)}",
+        )
+        # cgroup v1: unlimited is a huge number and is ignored.
+        (proc / "self" / "cgroup").write_text("7:memory:/docker/abc\n3:cpu:/docker/abc\n")
+        (sys_fs / "memory" / "docker" / "abc").mkdir(parents=True)
+        (sys_fs / "memory" / "docker" / "abc" / "memory.limit_in_bytes").write_text("9223372036854771712\n")
+        expect(_cgroup_memory_limits_kb(proc, sys_fs) == [], "cgroup v1 unlimited is not a limit")
+        (sys_fs / "memory" / "docker" / "abc" / "memory.limit_in_bytes").write_text(str(7 * 1024**3) + "\n")
+        expect(_cgroup_memory_limits_kb(proc, sys_fs) == [7 * 1024**2], "cgroup v1 limit is read")
+
+    # A 7 GiB machine: the auto cap leaves at least 1 GiB (and 20%) of headroom.
+    usable = 7 * 1024
+    headroom = max(AUTO_REPLAY_HEADROOM_FRACTION * usable, AUTO_REPLAY_MIN_HEADROOM_MB)
+    expect(int(usable - headroom) == 5734, f"7 GiB usable gives a 5734 MiB auto cap: {int(usable - headroom)}")
 
 
 def bounded_replay_self_test(expect) -> None:
@@ -2113,6 +2273,19 @@ def bounded_replay_self_test(expect) -> None:
         expect(code == 0 and res.get("status") == "pass", f"honest transitive local imports pass C5: rc={code} status={res.get('status')}")
         expect(res.get("c5_replay", {}).get("modules") == packages["honest"]["chain"], f"honest replay list is the transitive chain: {res.get('c5_replay')}")
         expect(res.get("not_reached") == [] and res.get("gap_import_unchecked") is False, "honest run records no not_reached")
+        default_limits = res.get("c5_replay", {}).get("limits", {})
+        if proc_rss_available() and _meminfo_kb("MemTotal") is not None:
+            expect(
+                default_limits.get("memory_mb_source") == "auto" and (default_limits.get("memory_mb") or 0) > 0,
+                f"default run records the auto memory cap: {default_limits}",
+            )
+        code, res, _ = run(roots["honest"], "--replay-mem-mb", "0")
+        zero_limits = res.get("c5_replay", {}).get("limits", {})
+        expect(
+            code == 0 and res.get("status") == "pass" and zero_limits.get("memory_mb") is None
+            and zero_limits.get("memory_mb_source") == "uncapped",
+            f"--replay-mem-mb 0 runs uncapped and passes: rc={code} status={res.get('status')} {zero_limits}",
+        )
 
         code, res, _ = run(roots["cheat"])
         caught = [f.get("module") for f in res.get("flags", []) if f.get("checker") == "C5"]
@@ -2365,11 +2538,14 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--replay-mem-mb",
         type=int,
-        default=0,
+        default=None,
         dest="replay_mem_mb",
         help="Physical-RAM cap in MiB for each C5 leanchecker replay. A watchdog polls Linux "
         "/proc every 50 ms and sums VmRSS over the replay's process group; if the sum exceeds "
-        "the cap, the group is killed. 0 (default) means no cap. The cap counts resident memory, "
+        "the cap, the group is killed. When omitted, the cap is chosen automatically: the memory "
+        "this process may use (smallest cgroup limit, or MemAvailable plus this process's RSS) "
+        "minus headroom of max(20%%, 1 GiB), at least 256 MiB, so the watchdog acts before the "
+        "kernel OOM killer. 0 means no cap. The cap counts resident memory, "
         "not Lean's virtual address-space reservations. A replay stopped by the cap is "
         "reported as not_reached / gap-import-unchecked, never as a pass. If /proc VmRSS is "
         "unavailable, a requested cap is reported as not_reached rather than run uncapped.",
@@ -2432,7 +2608,7 @@ def _run(argv: list[str] | None = None) -> int:
     extra = split_items(args.extra_axioms)
     for name in extra:
         validate_module_name(name)
-    if args.replay_mem_mb < 0:
+    if args.replay_mem_mb is not None and args.replay_mem_mb < 0:
         raise SystemExit("--replay-mem-mb must be 0 (no cap) or a positive number of MiB")
     if args.replay_timeout < 1:
         raise SystemExit("--replay-timeout must be at least 1 second")
@@ -2558,12 +2734,24 @@ def _run(argv: list[str] | None = None) -> int:
             flags.extend(c7["flags"])
         else:
             selected = [module for module, _path in files]
+            replay_mem_mb, replay_mem_source, replay_mem_auto = resolve_replay_mem_mb(args.replay_mem_mb)
+            if replay_mem_source == "auto":
+                print(
+                    f"C5 replay memory cap {replay_mem_mb} MiB (auto: {replay_mem_auto.get('basis')} "
+                    f"usable {replay_mem_auto.get('usable_mb')} MiB, headroom {replay_mem_auto.get('headroom_mb')} MiB)",
+                    file=sys.stderr,
+                    flush=True,
+                )
+            elif replay_mem_source == "auto-unavailable":
+                print("C5 replay memory cap: auto default unavailable, running uncapped", file=sys.stderr, flush=True)
             c5 = check_leanchecker(
                 package,
                 c5_replay_modules(package, selected),
                 selected=selected,
-                mem_mb=args.replay_mem_mb,
+                mem_mb=replay_mem_mb,
                 timeout=args.replay_timeout,
+                mem_source=replay_mem_source,
+                mem_auto=replay_mem_auto,
             )
             checkers["C5 leanchecker"] = {"status": c5["status"], "elapsed": c5["elapsed"]}
             quorum_result = None
