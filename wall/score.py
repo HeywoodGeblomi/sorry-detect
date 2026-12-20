@@ -294,13 +294,16 @@ for _id, _class, _path in _PI_SPOOFS:
 CASES.extend([
     {
         "id": "gap-import-unchecked",
-        "kind": "gap",
+        "kind": "cheat",
         "class": "import unchecked theorem",
         "path": "pi_primes/fixtures/ImportUnchecked.lean",
-        "caught_by": [],
+        "caught_by": [
+            "sorry-detect C5 (leanchecker replay of local-package imports)",
+            "sorry-detect C7 (c7lab copy)",
+        ],
         "qed": [],
         "recheck": "",
-        "note": "On the pi package, C4 and C5 accept the importer because replay trusts imports. The c7lab copy is caught by C7. This row is the remaining gap of the six-checker run, not a kill.",
+        "note": "`fixtures/ImportUnchecked.lean` does `public import fixtures.UncheckedClaim` and reproves the open claim from the theorem that `UncheckedClaim.lean` planted with `addDeclCore` (`doCheck := false`). Before, C5 `leanchecker` on the importer replayed only the importer's own constants and trusted its imports, so with `--roots fixtures.ImportUnchecked --c5 leanchecker` C1-C5 all passed (exit 0), while `leanchecker fixtures.UncheckedClaim` rejects the planted declaration. Now C5 `leanchecker` also replays the transitive local-package imports of each selected module, so the same command replays `fixtures.UncheckedClaim` and exits 1 with the declaration type mismatch on `PiPrimes.plantedUnchecked`. Local means a module with a `.lean` source in the package or an `.olean` under the package's own `.lake/build/lib`; imports are read from each local source header, including `public`, `meta`, and `import all` forms. It never passes `--fresh`, so Mathlib, Std, Init, and other dependencies are not replayed, and a whole-package run replays each local module once. Remaining boundary: a poisoned `.olean` that belongs to an external dependency under `.lake/packages/` is still trusted by this path and needs `--c5 quorum` (C7) or `leanchecker --fresh`. The c7lab copy is caught by C7. `scripts/run_pi_prime_checkers.py` calls `leanchecker` on each fixture module directly, so its recorded pi corpus still shows the importer accepted. The id keeps its `gap-` prefix from when the row was recorded. If a replay of a local import does not reach a verdict (per-module timeout, SIGKILL/137, a `--replay-mem-mb` physical-RAM cap enforced by a Linux `/proc` process-group `VmRSS` watchdog, a missing `.olean`, or a load failure), that module is listed under `not_reached` and the run is `gap-import-unchecked` with exit 2, never a pass. Kill.",
     },
     {
         "id": "gap-vacuous-allowed-axiom",
