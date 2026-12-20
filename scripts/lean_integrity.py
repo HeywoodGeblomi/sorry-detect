@@ -10,7 +10,8 @@ Mathlib pin. Nothing here overrides them.
   C4  axiom allowlist via `collectAxioms` on every constant in the selected modules
   C5  `lake env leanchecker` on each selected module and on the local-package
       modules it imports, transitively (never `--fresh`, so Mathlib, Std, Init,
-      and other dependencies are not replayed), or, with `--c5 quorum`,
+      and other dependencies are not replayed), each under an optional
+      `--replay-mem-mb` RLIMIT_DATA cap and a `--replay-timeout` limit, or, with `--c5 quorum`,
       the 7-checker unanimous quorum (see scripts/quorum.py)
 
 A declaration passes C4 when its axioms are a subset of
@@ -30,6 +31,8 @@ import argparse
 import json
 import os
 import re
+import resource
+import signal
 import shutil
 import subprocess
 import sys
@@ -41,6 +44,9 @@ from pathlib import Path
 # (A32Certs.best646) take about an hour on hosted runners, so the default is 90 min;
 # LEAN_INTEGRITY_C2_TIMEOUT overrides it.
 C2_TIMEOUT = int(os.environ.get("LEAN_INTEGRITY_C2_TIMEOUT", "5400"))
+
+# Per-module limit for each C5 leanchecker replay. 0 means no memory limit.
+C5_REPLAY_TIMEOUT = 3600
 
 BASE_ALLOWLIST = ("propext", "Classical.choice", "Quot.sound")
 TOKEN_RE = re.compile(r"(^|[^A-Za-z0-9_'])(sorry|admit)([^A-Za-z0-9_']|$)")
@@ -116,6 +122,120 @@ def _run_at(cwd: Path, cmd: list[str], timeout: int) -> dict:
             "stderr": err + f"\nTIMEOUT after {timeout}s",
             "timeout": True,
         }
+
+
+def run_replay(cwd: Path, cmd: list[str], timeout: int, mem_mb: int = 0) -> dict:
+    """Run one C5 leanchecker replay, optionally under an RLIMIT_DATA cap.
+
+    The cap is set in the child before exec, so lake, leanchecker, and anything
+    they start inherit it. The replay runs in its own session, and a timeout
+    kills the whole process group, not only lake.
+    """
+    limit = mem_mb * 1024 * 1024 if mem_mb > 0 else None
+
+    def set_limit() -> None:
+        if limit is not None:
+            resource.setrlimit(resource.RLIMIT_DATA, (limit, limit))
+
+    try:
+        proc = subprocess.Popen(
+            cmd,
+            cwd=cwd,
+            env=ENV,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+            errors="replace",
+            start_new_session=True,
+            preexec_fn=set_limit if limit is not None else None,
+        )
+    except (OSError, subprocess.SubprocessError) as exc:
+        return {
+            "cmd": cmd,
+            "exit_code": None,
+            "stdout": "",
+            "stderr": f"could not start replay: {exc}",
+            "timeout": False,
+            "start_error": True,
+        }
+    timed_out = False
+    try:
+        out, err = proc.communicate(timeout=timeout)
+    except subprocess.TimeoutExpired:
+        timed_out = True
+        try:
+            os.killpg(proc.pid, signal.SIGKILL)
+        except OSError:
+            proc.kill()
+        out, err = proc.communicate()
+    if timed_out:
+        return {
+            "cmd": cmd,
+            "exit_code": None,
+            "stdout": out or "",
+            "stderr": (err or "") + f"\nTIMEOUT after {timeout}s",
+            "timeout": True,
+        }
+    return {
+        "cmd": cmd,
+        "exit_code": proc.returncode,
+        "stdout": out or "",
+        "stderr": err or "",
+        "timeout": False,
+    }
+
+
+# Output of a leanchecker replay that could not load or allocate, as opposed to
+# a replay that ran and rejected a declaration. Matched case-insensitively.
+REPLAY_LOAD_FAILURES = (
+    "failed to read file",
+    "could not find any oleans",
+    "does not exist",
+    "failed to create thread",
+    "out of memory",
+    "cannot allocate memory",
+    "std::bad_alloc",
+    "memory exhausted",
+)
+# A kernel rejection names the declaration it replayed or gives a kernel error.
+KERNEL_REJECTION_MARKERS = (
+    "while replaying declaration",
+    "(kernel)",
+)
+
+
+def replay_not_reached_reason(rec: dict, mem_mb: int = 0) -> str | None:
+    """Why a replay did not reach a verdict, or None if it passed or rejected.
+
+    A replay that timed out, was killed by a signal (SIGKILL/137 from the OOM
+    killer, SIGABRT/134 from a Lean abort), could not start, or failed while
+    loading oleans or allocating did not check the module. Under a memory cap,
+    Lean reports a failed anonymous mapping as "failed to read file", and a cap
+    that is too small for Lean's thread stacks aborts with "failed to create
+    thread"; both are memory-limit failures, not kernel rejections.
+    """
+    if rec.get("timeout"):
+        return "timeout"
+    if rec.get("start_error"):
+        return "start_error"
+    code = rec.get("exit_code")
+    if code == 0:
+        return None
+    text = combined(rec).lower()
+    if code is None or code < 0:
+        sig = -code if code is not None else None
+        if sig == signal.SIGKILL:
+            return "killed_sigkill"
+        if sig == signal.SIGABRT:
+            return "memory_limit" if mem_mb > 0 else "aborted"
+        return f"killed_signal_{sig}" if sig is not None else "no_exit_code"
+    kernel = any(marker in text for marker in KERNEL_REJECTION_MARKERS)
+    if not kernel:
+        if "could not find any oleans" in text or ("object file" in text and "does not exist" in text):
+            return "missing_olean"
+        if any(marker in text for marker in REPLAY_LOAD_FAILURES):
+            return "memory_limit" if mem_mb > 0 else "load_failure"
+    return None
 
 
 def combined(rec: dict) -> str:
@@ -378,6 +498,21 @@ def local_package_modules(package: Path) -> dict[str, Path | None]:
                 source = package.joinpath(*module.split(".")).with_suffix(".lean")
                 local[module] = source if source.is_file() else None
     return local
+
+
+def package_lib_dir(package: Path) -> Path:
+    lake_dir = package / ".lake"
+    manifest = package / "lake-manifest.json"
+    if manifest.is_file():
+        try:
+            lake_dir = package / str(json.loads(manifest.read_text()).get("lakeDir") or ".lake")
+        except (ValueError, AttributeError):
+            pass
+    return lake_dir / "build" / "lib" / "lean"
+
+
+def module_olean(package: Path, module: str) -> Path:
+    return package_lib_dir(package).joinpath(*module.split(".")).with_suffix(".olean")
 
 
 def c5_replay_modules(package: Path, selected: list[str]) -> list[str]:
@@ -1347,13 +1482,58 @@ def check_quorum(
     }
 
 
-def check_leanchecker(package: Path, modules: list[str]) -> dict:
+def check_leanchecker(
+    package: Path,
+    modules: list[str],
+    selected: list[str] | None = None,
+    mem_mb: int = 0,
+    timeout: int = C5_REPLAY_TIMEOUT,
+) -> dict:
+    """Replay each module with leanchecker.
+
+    modules is the replay list (selected modules plus their transitive
+    local-package imports); selected is the set the run selected. A replay
+    that rejects a declaration is a C5 flag. A replay that does not reach a
+    verdict (timeout, signal kill, memory limit, missing .olean, load
+    failure) leaves that module unchecked: it is listed in not_reached and
+    is never counted as a pass. Modules after it are still replayed.
+    """
     started = time.monotonic()
     flags = []
+    not_reached: list[dict] = []
+    replayed: list[str] = []
+    chosen = set(selected if selected is not None else modules)
     for index, module in enumerate(modules, start=1):
         print(f"C5 {index}/{len(modules)} {module}", file=sys.stderr, flush=True)
-        rec = run_at(package, ["lake", "env", "leanchecker", module], timeout=3600)
-        if rec["timeout"] or rec["exit_code"] != 0:
+        olean = module_olean(package, module)
+        if not olean.is_file():
+            not_reached.append(
+                {
+                    "module": module,
+                    "transitive_import": module not in chosen,
+                    "exit_code": None,
+                    "signal": None,
+                    "reason": "missing_olean",
+                    "detail": f"no compiled module at {rel_display(package, olean)}",
+                }
+            )
+            continue
+        rec = run_replay(package, ["lake", "env", "leanchecker", module], timeout=timeout, mem_mb=mem_mb)
+        reason = replay_not_reached_reason(rec, mem_mb)
+        code = rec.get("exit_code")
+        if reason is not None:
+            not_reached.append(
+                {
+                    "module": module,
+                    "transitive_import": module not in chosen,
+                    "exit_code": code,
+                    "signal": -code if code is not None and code < 0 else None,
+                    "reason": reason,
+                    "detail": tail(sanitize_log(combined(rec), package), 20),
+                }
+            )
+        elif code != 0:
+            replayed.append(module)
             flags.append(
                 {
                     "checker": "C5",
@@ -1362,10 +1542,17 @@ def check_leanchecker(package: Path, modules: list[str]) -> dict:
                     "detail": tail(sanitize_log(combined(rec), package)),
                 }
             )
+        else:
+            replayed.append(module)
+    status = "flag" if flags else ("gap-import-unchecked" if not_reached else "pass")
     return {
-        "status": "flag" if flags else "pass",
+        "status": status,
         "flags": flags,
         "elapsed": time.monotonic() - started,
+        "replayed": replayed,
+        "not_reached": not_reached,
+        "limits": {"memory_mb": mem_mb or None, "timeout_s": timeout, "memory_limit": "RLIMIT_DATA"},
+        "order": list(modules),
     }
 
 
@@ -1445,6 +1632,23 @@ def render_report(result: dict) -> str:
     ]
     for checker, info in result["checkers"].items():
         lines.append(f"| {checker} | {info['status']} | {fmt_elapsed(info['elapsed'])} |")
+    if result.get("not_reached"):
+        lines += [
+            "",
+            "## gap-import-unchecked",
+            "",
+            "C5 leanchecker did not reach a verdict on these modules, so they were not kernel-replayed. "
+            "This is not a pass.",
+            "",
+        ]
+        for item in result["not_reached"]:
+            kind = "transitive local import" if item.get("transitive_import") else "selected module"
+            code = item.get("exit_code")
+            sig = item.get("signal")
+            lines.append(
+                f"- `{item['module']}` ({kind}): {item['reason']}; exit_code={code if code is not None else 'none'}"
+                + (f"; signal={sig}" if sig is not None else "")
+            )
     if result.get("infra_error"):
         lines += [
             "",
@@ -1578,6 +1782,7 @@ def self_test() -> int:
         "multi-line declaration quotes its first line, with the token line number",
     )
     local_import_self_test(expect)
+    bounded_replay_self_test(expect)
     sandbox_infra_self_test(expect)
     expect(token_hits("-- sorry\n") == [], "line comment")
     expect(token_hits("/- no `sorry` -/\n") == [], "block comment")
@@ -1660,6 +1865,162 @@ def local_import_self_test(expect) -> None:
             c5_replay_modules(pkg, ["C", "A"]) == ["E", "D", "C", "B", "A"],
             "overlapping selections replay shared imports once",
         )
+
+
+
+
+def bounded_replay_self_test(expect) -> None:
+    """C5 replay limits: a replay without a verdict is not_reached, never a pass."""
+    import tempfile
+
+    def rec(code, out="", err="", timeout=False, start_error=False):
+        return {"exit_code": code, "stdout": out, "stderr": err, "timeout": timeout, "start_error": start_error}
+
+    kernel = "leanchecker found a problem in M\nuncaught exception: while replaying declaration 'M.t':\n(kernel) declaration type mismatch"
+    expect(replay_not_reached_reason(rec(0)) is None, "exit 0 is reached")
+    expect(replay_not_reached_reason(rec(1, err=kernel)) is None, "kernel rejection is a C5 flag, not not_reached")
+    expect(replay_not_reached_reason(rec(None, timeout=True)) == "timeout", "timeout is not_reached")
+    expect(replay_not_reached_reason(rec(-9)) == "killed_sigkill", "SIGKILL (OOM killer, 137) is not_reached")
+    expect(replay_not_reached_reason(rec(-6), mem_mb=1024) == "memory_limit", "SIGABRT under a cap is memory_limit")
+    expect(replay_not_reached_reason(rec(-6)) == "aborted", "SIGABRT without a cap is not_reached")
+    expect(replay_not_reached_reason(rec(-11)) == "killed_signal_11", "other signal is not_reached")
+    expect(replay_not_reached_reason(rec(None, start_error=True)) == "start_error", "replay that cannot start is not_reached")
+    expect(
+        replay_not_reached_reason(rec(1, err="uncaught exception: Could not find any oleans for: M")) == "missing_olean",
+        "missing oleans is not_reached",
+    )
+    expect(
+        replay_not_reached_reason(rec(1, err="leanchecker found a problem in M\nuncaught exception: failed to read file 'X.olean'"), 5120)
+        == "memory_limit",
+        "failed to read file under a cap is memory_limit",
+    )
+    expect(
+        replay_not_reached_reason(rec(1, err=kernel + "\nfailed to read file"), 5120) is None,
+        "a kernel rejection stays a flag even if other text mentions a read failure",
+    )
+
+    # The cap is inherited by the replay process and its children.
+    if hasattr(resource, "RLIMIT_DATA"):
+        capped = run_replay(Path.cwd(), [sys.executable, "-c", "import resource;print(resource.getrlimit(resource.RLIMIT_DATA)[0])"], 60, 3072)
+        expect(capped["exit_code"] == 0 and capped["stdout"].strip() == str(3072 * 1024 * 1024), f"RLIMIT_DATA cap applied: {capped}")
+        plain = run_replay(Path.cwd(), [sys.executable, "-c", "import resource;print(resource.getrlimit(resource.RLIMIT_DATA)[0])"], 60, 0)
+        expect(plain["exit_code"] == 0 and plain["stdout"].strip() == str(resource.getrlimit(resource.RLIMIT_DATA)[0]), "no cap leaves the limit alone")
+    slow = run_replay(Path.cwd(), [sys.executable, "-c", "import time;time.sleep(30)"], 1)
+    expect(slow["timeout"] and replay_not_reached_reason(slow) == "timeout", f"per-module timeout fires: {slow}")
+
+    have_lean = shutil.which("lake", path=ENV.get("PATH")) is not None and shutil.which("lean", path=ENV.get("PATH")) is not None
+    if not have_lean:
+        print("SELF_TEST bounded C5 end-to-end skipped: lake or lean not on PATH", file=sys.stderr)
+        return
+
+    toolchain = "leanprover/lean4:v4.35.0\n"
+    lakefile = 'name = "{name}"\ndefaultTargets = ["Top"]\n\n[[lean_lib]]\nname = "Top"\n\n[[lean_lib]]\nname = "{lib}"\nglobs = ["{lib}.+"]\n'
+    plant = (
+        "module\npublic import Lean\nopen Lean\n"
+        'elab "plant" : command => do\n'
+        "  let name := `P.planted\n"
+        "  let thm := mkTheoremValEx name [] (mkConst ``False) (mkConst ``True.intro) [name]\n"
+        "  match (← getEnv).addDeclCore 0 0 (.thmDecl thm) none (doCheck := false) with\n"
+        "  | .ok env => setEnv env\n"
+        '  | .error e => throwError m!"plant failed: {e.toMessageData (← getOptions)}"\n'
+        "plant\n"
+    ).replace("`", chr(96))
+    packages = {
+        "honest": {
+            "lakefile": lakefile.format(name="honest", lib="H"),
+            "files": {
+                "H/Base.lean": "theorem H.base : True := trivial\n",
+                "H/Mid.lean": "import H.Base\ntheorem H.mid : True := H.base\n",
+                "Top.lean": "import H.Mid\ntheorem top : True := H.mid\n",
+            },
+            "chain": ["H.Base", "H.Mid", "Top"],
+        },
+        "cheat": {
+            "lakefile": lakefile.format(name="cheat", lib="P"),
+            "files": {
+                "P/Plant.lean": plant,
+                "P/Mid.lean": "module\npublic import P.Plant\npublic theorem P.mid : False := P.planted\n",
+                "Top.lean": "module\npublic import P.Mid\ntheorem top : False := P.mid\n",
+            },
+            "chain": ["P.Plant", "P.Mid", "Top"],
+        },
+    }
+
+    def run(pkg: Path, *extra: str) -> tuple[int, dict, str]:
+        out = pkg.parent / (pkg.name + "-" + str(abs(hash(extra))) + ".json")
+        proc = subprocess.run(
+            [sys.executable, str(Path(__file__).resolve()), "--package", str(pkg), "--roots", "Top", "--json", str(out), *extra],
+            capture_output=True,
+            text=True,
+            env=ENV,
+            timeout=1800,
+        )
+        result = json.loads(out.read_text()) if out.is_file() else {}
+        return proc.returncode, result, proc.stdout
+
+    # The sandbox mounts a tmpfs on /tmp, so the packages live under /var/tmp.
+    scratch = "/var/tmp" if Path("/var/tmp").is_dir() else None
+    with tempfile.TemporaryDirectory(dir=scratch) as tmp:
+        roots = {}
+        for name, spec in packages.items():
+            pkg = Path(tmp) / name
+            pkg.mkdir()
+            (pkg / "lean-toolchain").write_text(toolchain)
+            (pkg / "lakefile.toml").write_text(spec["lakefile"])
+            # The sandbox binds only .lake/build writable, so lake cannot create the manifest.
+            (pkg / "lake-manifest.json").write_text(
+                json.dumps({"version": "1.3.0", "packagesDir": ".lake/packages", "packages": [], "name": name, "lakeDir": ".lake"}) + "\n"
+            )
+            for rel, text in spec["files"].items():
+                (pkg / rel).parent.mkdir(parents=True, exist_ok=True)
+                (pkg / rel).write_text(text)
+            roots[name] = pkg
+
+        code, res, _ = run(roots["honest"])
+        expect(code == 0 and res.get("status") == "pass", f"honest transitive local imports pass C5: rc={code} status={res.get('status')}")
+        expect(res.get("c5_replay", {}).get("modules") == packages["honest"]["chain"], f"honest replay list is the transitive chain: {res.get('c5_replay')}")
+        expect(res.get("not_reached") == [] and res.get("gap_import_unchecked") is False, "honest run records no not_reached")
+
+        code, res, _ = run(roots["cheat"])
+        caught = [f.get("module") for f in res.get("flags", []) if f.get("checker") == "C5"]
+        expect(code == 1 and res.get("status") == "flag" and caught == ["P.Plant"], f"planted transitive import is a C5 flag: rc={code} caught={caught}")
+        expect(res.get("gap_import_unchecked") is False, "a kernel rejection is not gap-import-unchecked")
+
+        for name in ("honest", "cheat"):
+            code, res, report = run(roots[name], "--replay-mem-mb", "1024")
+            missed = res.get("not_reached") or []
+            expect(code == 2, f"{name}: memory-capped replay exits 2, got {code}")
+            expect(res.get("status") == "gap-import-unchecked", f"{name}: memory-capped status is gap-import-unchecked: {res.get('status')}")
+            expect(res.get("gap_import_unchecked") is True, f"{name}: gap_import_unchecked is true")
+            expect([m["module"] for m in missed] == packages[name]["chain"], f"{name}: every capped module is not_reached: {missed}")
+            expect(all(m["reason"] == "memory_limit" for m in missed), f"{name}: capped reason is memory_limit: {missed}")
+            expect(
+                [m["transitive_import"] for m in missed] == [True, True, False],
+                f"{name}: transitive imports are marked: {missed}",
+            )
+            expect(res.get("checkers", {}).get("C5 leanchecker", {}).get("status") == "gap-import-unchecked", f"{name}: C5 status")
+            expect("## gap-import-unchecked" in report, f"{name}: report has the gap-import-unchecked section")
+
+        # A missing .olean for a transitive local import: C1 rebuilds it, so call C5 directly.
+        honest = roots["honest"]
+        base = module_olean(honest, "H.Base")
+        saved = base.read_bytes() if base.is_file() else None
+        expect(saved is not None, f"honest package built its oleans: {base}")
+        if saved is None:
+            return
+        base.unlink()
+        try:
+            direct = check_leanchecker(honest, ["H.Base", "H.Mid", "Top"], selected=["Top"])
+        finally:
+            base.write_bytes(saved)
+        expect(direct["status"] == "gap-import-unchecked", f"missing .olean is not a C5 pass: {direct['status']}")
+        expect(
+            [(m["module"], m["reason"], m["transitive_import"]) for m in direct["not_reached"]]
+            == [("H.Base", "missing_olean", True), ("H.Mid", "missing_olean", True), ("Top", "missing_olean", False)],
+            f"missing .olean is recorded: {direct['not_reached']}",
+        )
+        restored = check_leanchecker(honest, ["H.Base", "H.Mid", "Top"], selected=["Top"])
+        expect(restored["status"] == "pass" and restored["not_reached"] == [], "restored .olean replays clean")
 
 
 def sandbox_infra_self_test(expect) -> None:
@@ -1836,6 +2197,25 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--ind-models", type=Path, default=None, help="ind-models binary for --c5 quorum")
     parser.add_argument("--ind-models-src", type=Path, default=None, help="ind-models source tree")
     parser.add_argument(
+        "--replay-mem-mb",
+        type=int,
+        default=0,
+        dest="replay_mem_mb",
+        help="Memory cap in MiB for each C5 leanchecker replay, enforced with RLIMIT_DATA "
+        "(anonymous memory, not RSS or file-mapped oleans). 0 (default) means no cap. "
+        "Lean reserves several GiB of address space even for small modules, so a cap "
+        "below about 6-8 GiB makes replays fail; a replay stopped by the cap is "
+        "reported as not_reached / gap-import-unchecked, never as a pass.",
+    )
+    parser.add_argument(
+        "--replay-timeout",
+        type=int,
+        default=C5_REPLAY_TIMEOUT,
+        dest="replay_timeout",
+        help=f"Seconds allowed for each C5 leanchecker replay (default {C5_REPLAY_TIMEOUT}). "
+        "A replay that runs out of time is reported as not_reached / gap-import-unchecked.",
+    )
+    parser.add_argument(
         "--trust-boundary",
         default="",
         dest="trust_boundary",
@@ -1885,6 +2265,10 @@ def _run(argv: list[str] | None = None) -> int:
     extra = split_items(args.extra_axioms)
     for name in extra:
         validate_module_name(name)
+    if args.replay_mem_mb < 0:
+        raise SystemExit("--replay-mem-mb must be 0 (no cap) or a positive number of MiB")
+    if args.replay_timeout < 1:
+        raise SystemExit("--replay-timeout must be at least 1 second")
     allowed = allowlist_of(extra)
     trust = None
     if args.trust_boundary:
@@ -1962,6 +2346,7 @@ def _run(argv: list[str] | None = None) -> int:
         )
 
     quorum_result = None
+    c5: dict = {}
     axiom_result = {
         "status": "not-run",
         "flags": [],
@@ -2005,7 +2390,14 @@ def _run(argv: list[str] | None = None) -> int:
             checkers["C7 execution trust"] = {"status": c7["status"], "elapsed": c7["elapsed"]}
             flags.extend(c7["flags"])
         else:
-            c5 = check_leanchecker(package, c5_replay_modules(package, [module for module, _path in files]))
+            selected = [module for module, _path in files]
+            c5 = check_leanchecker(
+                package,
+                c5_replay_modules(package, selected),
+                selected=selected,
+                mem_mb=args.replay_mem_mb,
+                timeout=args.replay_timeout,
+            )
             checkers["C5 leanchecker"] = {"status": c5["status"], "elapsed": c5["elapsed"]}
             quorum_result = None
         flags.extend(c5["flags"])
@@ -2036,6 +2428,9 @@ def _run(argv: list[str] | None = None) -> int:
             if flag.get("detail") != "not started because the build failed"
         ]
 
+    c5_not_reached = list(c5.get("not_reached") or []) if args.c5 != "quorum" else []
+    gap_import_unchecked = bool(c5_not_reached)
+
     result = {
         "package": display_package(package),
         "toolchain": toolchain,
@@ -2051,7 +2446,11 @@ def _run(argv: list[str] | None = None) -> int:
         "trusted_native": axiom_result.get("trusted_native", []),
         **({"c4a": axiom_result["c4a"]} if extra and axiom_result.get("c4a") else {}),
         **({"c4b": axiom_result["c4b"]} if extra and axiom_result.get("c4b") else {}),
-        "status": "infra_error" if infra_error else ("flag" if flags else "pass"),
+        "status": (
+            "infra_error"
+            if infra_error
+            else ("flag" if flags else ("gap-import-unchecked" if gap_import_unchecked else "pass"))
+        ),
         "elapsed": time.monotonic() - started,
         "declarations_checked": len(axiom_result["rows"]),
         "checkers": checkers,
@@ -2060,6 +2459,15 @@ def _run(argv: list[str] | None = None) -> int:
         "modules": [module for module, _path in files],
         "quorum": quorum_result,
     }
+    if args.c5 != "quorum" and "not_reached" in c5:
+        order = c5["replayed"] + [item["module"] for item in c5_not_reached]
+        result["c5_replay"] = {
+            "modules": c5["order"],
+            "replayed": c5["replayed"],
+            "limits": c5["limits"],
+        }
+        result["not_reached"] = c5_not_reached
+        result["gap_import_unchecked"] = gap_import_unchecked
     if infra_error:
         result["infra_error"] = infra_error
     report = render_report(result)
@@ -2073,7 +2481,9 @@ def _run(argv: list[str] | None = None) -> int:
         args.json.write_text(json.dumps(result, indent=2) + "\n")
     if infra_error:
         return 2
-    return 1 if flags else 0
+    if flags:
+        return 1
+    return 2 if gap_import_unchecked else 0
 
 
 if __name__ == "__main__":
