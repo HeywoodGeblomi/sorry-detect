@@ -41,6 +41,7 @@ import signal
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 import tomllib
 from pathlib import Path
@@ -91,6 +92,74 @@ def build_env() -> dict:
 
 
 ENV = build_env()
+
+# C5 exact replay: leanchecker treats its argument as a module prefix and
+# replays every module under that prefix as parallel tasks, so an umbrella
+# module (PiPrimes, which has PiPrimes.Witnesses.*) replays its whole subtree
+# at once and can exhaust the memory cap. This helper replays exactly one
+# module: its imports are loaded (trusted, as without --fresh) and only the
+# constants the module itself adds are replayed through Lean's kernel. The
+# prefix descendants are replayed one at a time instead (see
+# c5_prefix_closure), so the set of replayed modules is unchanged.
+C5_EXACT_REPLAY_LEAN = r"""import Lean.CoreM
+import Lean.Replay
+
+/-!
+C5 exact replay helper for sorry-detect.
+
+`leanchecker M` (without `--fresh`) replays M and every module whose name has
+M as a prefix, as parallel tasks. For an umbrella module such as `PiPrimes`
+that means replaying the whole `PiPrimes.*` tree at once, in parallel, which
+exhausted the C5 memory cap on GitHub runners.
+
+This helper does what `leanchecker` does for one module only: it loads the
+module's imports (trusted, as without `--fresh`) and replays the constants the
+module itself adds through Lean's kernel. `scripts/lean_integrity.py` writes
+this file to a temporary directory and runs it with the package's own
+toolchain as `lake env lean --run <file> <module>`. It never passes `--fresh`.
+-/
+
+open Lean
+
+unsafe def replayExactly (module : Name) : IO Unit := do
+  let mFile ← findOLean module
+  unless (← mFile.pathExists) do
+    throw <| IO.userError s!"object file '{mFile}' of module {module} does not exist"
+  -- Load all module data parts (exported, server, private), as leanchecker does.
+  let mut fnames := #[mFile]
+  let sFile := OLeanLevel.server.adjustFileName mFile
+  if (← sFile.pathExists) then
+    fnames := fnames.push sFile
+    let pFile := OLeanLevel.private.adjustFileName mFile
+    if (← pFile.pathExists) then
+      fnames := fnames.push pFile
+  let parts ← readModuleDataParts fnames
+  if h : parts.size = 0 then throw <| IO.userError "failed to read module data" else
+  let (mod, _) := parts[0]
+  let (_, s) ← importModulesCore mod.imports |>.run
+  let env ← finalizeImport s mod.imports {} 0 false false (isModule := true)
+  let mut newConstants : Std.HashMap Name ConstantInfo := {}
+  -- Constants from the last ("most private") part, which subsumes all prior ones.
+  for name in parts[parts.size-1].1.constNames, ci in parts[parts.size-1].1.constants do
+    newConstants := newConstants.insert name ci
+  discard <| env.toKernelEnv.replay newConstants
+  env.freeRegions
+
+unsafe def main (args : List String) : IO UInt32 := do
+  initSearchPath (← findSysroot)
+  let [arg] := args | throw <| IO.userError "exactly one module name expected"
+  let module := arg.toName
+  if module.isAnonymous then
+    throw <| IO.userError s!"Could not resolve module: {arg}"
+  replayExactly module
+  return 0
+"""
+
+# Independent kernels tried, in order, when the exact Lean replay of a module
+# stops at the memory cap. Each checks the module's leanexport NDJSON (the
+# module with its import closure). Both must be present in the toolchain.
+C5_FALLBACK_KERNELS = ("con-leche", "con-ron")
+C5_EXPORT_TIMEOUT = 1800
 
 
 def run_at(cwd: Path, cmd: list[str], timeout: int) -> dict:
@@ -761,6 +830,126 @@ def c5_replay_modules(package: Path, selected: list[str]) -> list[str]:
                 if imported in local and imported != module and imported not in done:
                     stack.append((imported, False))
     return ordered
+
+
+
+def exact_replay_cmd(helper: Path, module: str) -> list[str]:
+    return ["lake", "env", "lean", "--run", str(helper), module]
+
+
+def c5_prefix_closure(package: Path, modules: list[str]) -> list[str]:
+    """Add every local-package module whose name has a listed module as a prefix.
+
+    leanchecker M also replays every module under the prefix M. Replaying
+    exactly M alone would drop those descendants when they are neither selected
+    nor imported, so they are added here and replayed one at a time, each
+    exactly. Descendants come right after the module whose prefix they share.
+    External modules (dependencies, sysroot) are never added.
+    """
+    local = sorted(local_package_modules(package))
+    out: list[str] = []
+    seen: set[str] = set()
+    for module in modules:
+        for candidate in [module] + [m for m in local if m.startswith(module + ".")]:
+            if candidate not in seen:
+                seen.add(candidate)
+                out.append(candidate)
+    return out
+
+
+def _toolchain_bin(package: Path, exe: str) -> Path | None:
+    try:
+        proc = subprocess.run(
+            ["lake", "env", "printenv", "LEAN_SYSROOT"],
+            cwd=package,
+            env=ENV,
+            capture_output=True,
+            text=True,
+            timeout=120,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    root = proc.stdout.strip()
+    if proc.returncode != 0 or not root:
+        return None
+    binary = Path(root) / "bin" / exe
+    return binary if binary.is_file() else None
+
+
+def fallback_export_check(package: Path, module: str, timeout: int, mem_mb: int = 0) -> dict:
+    """Check one module with independent kernels after its Lean replay hit the memory cap.
+
+    Exports the module (with its import closure) to NDJSON with leanexport,
+    then runs con-leche and con-ron on that export. Status is
+      accept  both kernels exit 0,
+      reject  a kernel exits non-zero with a rejection message,
+      inconclusive  anything else (missing binary, crash, timeout, memory cap,
+                    export failure). Inconclusive keeps the module
+                    not_reached / gap-import-unchecked, never a pass.
+    """
+    started = time.monotonic()
+    result: dict = {"status": "inconclusive", "kernels": {}}
+    bins = {name: _toolchain_bin(package, name) for name in ("leanexport",) + C5_FALLBACK_KERNELS}
+    missing = [name for name, path in bins.items() if path is None]
+    if missing:
+        result["detail"] = "not in the package toolchain: " + ", ".join(missing)
+        result["elapsed"] = round(time.monotonic() - started, 1)
+        return result
+    with tempfile.TemporaryDirectory(prefix="sorry-detect-c5-export-") as tmp:
+        export = Path(tmp) / "export.ndjson"
+        with export.open("wb") as fh:
+            try:
+                proc = subprocess.run(
+                    ["lake", "env", "leanexport", module],
+                    cwd=package,
+                    env=ENV,
+                    stdout=fh,
+                    stderr=subprocess.PIPE,
+                    timeout=min(timeout, C5_EXPORT_TIMEOUT) if timeout else C5_EXPORT_TIMEOUT,
+                )
+                export_rc = proc.returncode
+                export_err = proc.stderr.decode(errors="replace")
+            except subprocess.TimeoutExpired:
+                export_rc, export_err = None, "leanexport timed out"
+            except OSError as exc:
+                export_rc, export_err = None, f"leanexport could not start: {exc}"
+        result["export"] = {"exit_code": export_rc, "bytes": export.stat().st_size if export.exists() else 0}
+        if export_rc != 0 or not export.exists() or export.stat().st_size == 0:
+            result["detail"] = "leanexport failed: " + tail(export_err, 10)
+            result["elapsed"] = round(time.monotonic() - started, 1)
+            return result
+        statuses = []
+        for name in C5_FALLBACK_KERNELS:
+            print(f"C5 fallback {name} {module}", file=sys.stderr, flush=True)
+            rec = run_replay(package, ["lake", "env", name, str(export)], timeout=timeout, mem_mb=mem_mb)
+            text = combined(rec)
+            reason = replay_not_reached_reason(rec, mem_mb)
+            code = rec.get("exit_code")
+            if reason is None and code == 0:
+                status = "accept"
+            elif reason is None and code not in (0, None) and "reject" in text.lower():
+                status = "reject"
+            else:
+                status = "inconclusive"
+            statuses.append(status)
+            result["kernels"][name] = {
+                "status": status,
+                "exit_code": code,
+                "peak_rss_mb": rec.get("peak_rss_mb"),
+                "detail": tail(sanitize_log(text, package), 8),
+            }
+            if status == "reject":
+                result["status"] = "reject"
+                result["rejected_by"] = name
+                result["detail"] = result["kernels"][name]["detail"]
+                break
+        else:
+            if statuses and all(st == "accept" for st in statuses):
+                result["status"] = "accept"
+            else:
+                result["detail"] = "a fallback kernel did not reach a verdict"
+    result["elapsed"] = round(time.monotonic() - started, 1)
+    return result
 
 
 def allowlist_of(extra: list[str]) -> set[str]:
@@ -1707,7 +1896,11 @@ def check_leanchecker(
     flags = []
     not_reached: list[dict] = []
     replayed: list[str] = []
+    fallbacks: list[dict] = []
     chosen = set(selected if selected is not None else modules)
+    helper_dir = tempfile.TemporaryDirectory(prefix="sorry-detect-c5-")
+    helper = Path(helper_dir.name) / "C5ExactReplay.lean"
+    helper.write_text(C5_EXACT_REPLAY_LEAN)
     for index, module in enumerate(modules, start=1):
         print(f"C5 {index}/{len(modules)} {module}", file=sys.stderr, flush=True)
         if mem_mb > 0 and not proc_rss_available():
@@ -1738,9 +1931,29 @@ def check_leanchecker(
                 }
             )
             continue
-        rec = run_replay(package, ["lake", "env", "leanchecker", module], timeout=timeout, mem_mb=mem_mb)
+        rec = run_replay(package, exact_replay_cmd(helper, module), timeout=timeout, mem_mb=mem_mb)
         reason = replay_not_reached_reason(rec, mem_mb)
         code = rec.get("exit_code")
+        if reason == "memory_limit":
+            fb = fallback_export_check(package, module, timeout=timeout, mem_mb=mem_mb)
+            fallbacks.append({"module": module, "leanchecker_reason": reason, **fb})
+            if fb["status"] == "accept":
+                replayed.append(module)
+                continue
+            if fb["status"] == "reject":
+                replayed.append(module)
+                flags.append(
+                    {
+                        "checker": "C5",
+                        "module": module,
+                        "file": module_file(module),
+                        "detail": "exact Lean replay stopped at the memory cap; fallback kernel "
+                        + fb.get("rejected_by", "")
+                        + " rejected the module export: "
+                        + fb.get("detail", ""),
+                    }
+                )
+                continue
         if reason is not None:
             not_reached.append(
                 {
@@ -1772,6 +1985,7 @@ def check_leanchecker(
         "elapsed": time.monotonic() - started,
         "replayed": replayed,
         "not_reached": not_reached,
+        **({"fallback": fallbacks} if fallbacks else {}),
         "limits": {
             "memory_mb": mem_mb or None,
             "timeout_s": timeout,
@@ -2746,7 +2960,7 @@ def _run(argv: list[str] | None = None) -> int:
                 print("C5 replay memory cap: auto default unavailable, running uncapped", file=sys.stderr, flush=True)
             c5 = check_leanchecker(
                 package,
-                c5_replay_modules(package, selected),
+                c5_prefix_closure(package, c5_replay_modules(package, selected)),
                 selected=selected,
                 mem_mb=replay_mem_mb,
                 timeout=args.replay_timeout,
