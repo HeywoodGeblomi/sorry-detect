@@ -58,7 +58,7 @@ C5_REPLAY_TIMEOUT = 3600
 # replays in one run. A Mathlib import closure has hundreds to thousands of
 # dependency modules (about 2 s each), so above this limit they are reported as
 # not_reached / gap-import-unchecked (exit 2) instead of being replayed.
-C5_DEPENDENCY_REPLAY_LIMIT = 256
+C5_DEPENDENCY_REPLAY_LIMIT = 4096
 
 BASE_ALLOWLIST = ("propext", "Classical.choice", "Quot.sound")
 TOKEN_RE = re.compile(r"(^|[^A-Za-z0-9_'])(sorry|admit)([^A-Za-z0-9_']|$)")
