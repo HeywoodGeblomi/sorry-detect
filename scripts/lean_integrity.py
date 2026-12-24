@@ -54,6 +54,12 @@ C2_TIMEOUT = int(os.environ.get("LEAN_INTEGRITY_C2_TIMEOUT", "5400"))
 # Per-module limit for each C5 leanchecker replay. 0 means no memory limit.
 C5_REPLAY_TIMEOUT = 3600
 
+# Most dependency modules (path dependencies, .lake/packages/) that default C5
+# replays in one run. A Mathlib import closure has hundreds to thousands of
+# dependency modules (about 2 s each), so above this limit they are reported as
+# not_reached / gap-import-unchecked (exit 2) instead of being replayed.
+C5_DEPENDENCY_REPLAY_LIMIT = 4096
+
 BASE_ALLOWLIST = ("propext", "Classical.choice", "Quot.sound")
 TOKEN_RE = re.compile(r"(^|[^A-Za-z0-9_'])(sorry|admit)([^A-Za-z0-9_']|$)")
 MODULE_NAME_RE = re.compile(
@@ -831,6 +837,159 @@ def c5_replay_modules(package: Path, selected: list[str]) -> list[str]:
                     stack.append((imported, False))
     return ordered
 
+
+
+# C5 dependency import graph: for the modules C5 replays, list every module in
+# their import closure with the object file Lean loads for it. C5 uses this to
+# find compiled modules that come from a dependency (a path dependency, or a
+# package under .lake/packages/) rather than from this package or the toolchain.
+# Imports are read from the .olean files, so a dependency module without source
+# is still followed. The helper only reads module data; it checks nothing.
+C5_IMPORT_GRAPH_LEAN = r"""import Lean
+
+open Lean
+
+unsafe def main (args : List String) : IO Unit := do
+  initSearchPath (← findSysroot)
+  let mut seen : Std.HashSet Name := {}
+  let mut stack : List Name := args.map String.toName
+  while !stack.isEmpty do
+    let m := stack.head!
+    stack := stack.tail!
+    if seen.contains m then continue
+    seen := seen.insert m
+    let f ← try findOLean m catch _ => pure ⟨""⟩
+    if f.toString.isEmpty || !(← f.pathExists) then
+      IO.println s!"{m}	MISSING	"
+      continue
+    let parts ← readModuleDataParts #[f]
+    if h : parts.size = 0 then
+      IO.println s!"{m}	MISSING	"
+      continue
+    else
+      let (md, _) := parts[0]
+      let imps := md.imports.toList.map (fun i => toString i.module)
+      IO.println s!"{m}	{f}	{String.intercalate "," imps}"
+      for i in md.imports do
+        stack := i.module :: stack
+"""
+
+
+def _lean_sysroot(package: Path) -> Path | None:
+    try:
+        proc = subprocess.run(
+            ["lake", "env", "printenv", "LEAN_SYSROOT"],
+            cwd=package,
+            env=ENV,
+            capture_output=True,
+            text=True,
+            timeout=120,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    root = proc.stdout.strip()
+    if proc.returncode != 0 or not root:
+        return None
+    return Path(root)
+
+
+def _under(path: Path, root: Path) -> bool:
+    try:
+        path.relative_to(root)
+        return True
+    except ValueError:
+        return False
+
+
+def c5_dependency_modules(package: Path, modules: list[str]) -> tuple[list[str], dict[str, Path], list[dict]]:
+    """Dependency modules in the import closure of the C5 replay list.
+
+    Returns (dependency modules, dependencies first; module -> .olean path;
+    problems). A module is a dependency module when the .olean Lean loads for
+    it is neither in this package's own .lake/build/lib/lean nor in the
+    toolchain sysroot: path dependencies (also through symlinks) and packages
+    under .lake/packages/. Lean loads imports without replaying them
+    (lean4#17456), so a dependency .olean with an ill-typed declaration is
+    only caught when that module is replayed itself. Imports are read from
+    the .olean files, so dependency modules without source are followed too.
+
+    A problem (the graph helper failed, the sysroot is unknown, or an imported
+    module has no .olean) is returned so the caller reports it as not_reached
+    / gap-import-unchecked, never as a pass.
+    """
+    if not modules:
+        return [], {}, []
+    sysroot = _lean_sysroot(package)
+    if sysroot is None:
+        return [], {}, [{
+            "module": modules[0],
+            "reason": "dependency_scan_failed",
+            "detail": "could not read LEAN_SYSROOT, so dependency modules could not be told apart from toolchain modules",
+        }]
+    sysroot = sysroot.resolve()
+    local_lib = package_lib_dir(package).resolve()
+    with tempfile.TemporaryDirectory(prefix="sorry-detect-c5-deps-") as tmp:
+        helper = Path(tmp) / "C5ImportGraph.lean"
+        helper.write_text(C5_IMPORT_GRAPH_LEAN)
+        rec = run_at(package, ["lake", "env", "lean", "--run", str(helper), *modules], timeout=C5_REPLAY_TIMEOUT)
+    if rec.get("exit_code") != 0 or rec.get("timeout"):
+        return [], {}, [{
+            "module": modules[0],
+            "reason": "dependency_scan_failed",
+            "detail": "listing the import closure failed: " + tail(sanitize_log(combined(rec), package), 10),
+        }]
+    graph: dict[str, tuple[Path | None, list[str]]] = {}
+    for line in (rec.get("stdout") or "").splitlines():
+        parts = line.split("\t")
+        if len(parts) != 3:
+            continue
+        name, path, imports = parts
+        graph[name] = (None if path == "MISSING" else Path(path), [i for i in imports.split(",") if i])
+
+    def kind(name: str) -> str:
+        entry = graph.get(name)
+        if entry is None or entry[0] is None:
+            return "missing"
+        resolved = entry[0].resolve()
+        if _under(resolved, local_lib):
+            return "local"
+        if _under(resolved, sysroot):
+            return "sysroot"
+        return "dependency"
+
+    # Depth-first post-order from the replay list, so dependencies come first.
+    ordered: list[str] = []
+    done: set[str] = set()
+    for start in modules:
+        stack: list[tuple[str, bool]] = [(start, False)]
+        on_stack: set[str] = set()
+        while stack:
+            name, expanded = stack.pop()
+            if expanded:
+                on_stack.discard(name)
+                if name not in done:
+                    done.add(name)
+                    ordered.append(name)
+                continue
+            if name in done or name in on_stack:
+                continue
+            on_stack.add(name)
+            stack.append((name, True))
+            for imported in reversed(graph.get(name, (None, []))[1]):
+                if imported not in done:
+                    stack.append((imported, False))
+    deps = [name for name in ordered if kind(name) == "dependency"]
+    paths = {name: graph[name][0] for name in deps}
+    problems: list[dict] = []
+    local = local_package_modules(package)
+    for name in ordered:
+        if kind(name) == "missing" and name not in local and name not in modules:
+            problems.append({
+                "module": name,
+                "reason": "missing_olean",
+                "detail": "an imported module has no .olean, so its origin could not be checked",
+            })
+    return deps, paths, problems
 
 
 def exact_replay_cmd(helper: Path, module: str) -> list[str]:
@@ -1882,6 +2041,8 @@ def check_leanchecker(
     timeout: int = C5_REPLAY_TIMEOUT,
     mem_source: str | None = None,
     mem_auto: dict | None = None,
+    dependency_oleans: dict[str, Path] | None = None,
+    unchecked: list[dict] | None = None,
 ) -> dict:
     """Replay each module with leanchecker.
 
@@ -1898,6 +2059,22 @@ def check_leanchecker(
     replayed: list[str] = []
     fallbacks: list[dict] = []
     chosen = set(selected if selected is not None else modules)
+    dependency_oleans = dependency_oleans or {}
+    # Dependency modules that were not replayed (scan failure, or more of them
+    # than C5_DEPENDENCY_REPLAY_LIMIT) are unchecked, never a pass.
+    for item in unchecked or []:
+        not_reached.append(
+            {
+                "module": item["module"],
+                "transitive_import": True,
+                "dependency": True,
+                "exit_code": None,
+                "signal": None,
+                "reason": item["reason"],
+                "peak_rss_mb": None,
+                "detail": item.get("detail", ""),
+            }
+        )
     helper_dir = tempfile.TemporaryDirectory(prefix="sorry-detect-c5-")
     helper = Path(helper_dir.name) / "C5ExactReplay.lean"
     helper.write_text(C5_EXACT_REPLAY_LEAN)
@@ -1916,7 +2093,7 @@ def check_leanchecker(
                 }
             )
             continue
-        olean = module_olean(package, module)
+        olean = dependency_oleans.get(module) or module_olean(package, module)
         if not olean.is_file():
 
             not_reached.append(
@@ -1964,6 +2141,7 @@ def check_leanchecker(
                     "reason": reason,
                     "peak_rss_mb": rec.get("peak_rss_mb"),
                     "detail": tail(sanitize_log(combined(rec), package), 20),
+                    **({"dependency": True} if module in dependency_oleans else {}),
                 }
             )
         elif code != 0:
@@ -2948,6 +3126,28 @@ def _run(argv: list[str] | None = None) -> int:
             flags.extend(c7["flags"])
         else:
             selected = [module for module, _path in files]
+            replay_list = c5_prefix_closure(package, c5_replay_modules(package, selected))
+            dep_modules, dep_oleans, dep_problems = c5_dependency_modules(package, replay_list)
+            dep_unchecked: list[dict] = list(dep_problems)
+            if len(dep_modules) > C5_DEPENDENCY_REPLAY_LIMIT:
+                dep_unchecked.extend(
+                    {
+                        "module": module,
+                        "reason": "dependency_replay_limit",
+                        "detail": f"{len(dep_modules)} dependency modules are in the import closure, more than "
+                        f"C5_DEPENDENCY_REPLAY_LIMIT={C5_DEPENDENCY_REPLAY_LIMIT}; they were not replayed",
+                    }
+                    for module in dep_modules
+                )
+                dep_replay: list[str] = []
+            else:
+                dep_replay = [module for module in dep_modules if module not in replay_list]
+            print(
+                f"C5 dependency modules in import closure: {len(dep_modules)}"
+                + (" (over the replay limit, reported as gap-import-unchecked)" if len(dep_modules) > C5_DEPENDENCY_REPLAY_LIMIT else ""),
+                file=sys.stderr,
+                flush=True,
+            )
             replay_mem_mb, replay_mem_source, replay_mem_auto = resolve_replay_mem_mb(args.replay_mem_mb)
             if replay_mem_source == "auto":
                 print(
@@ -2960,8 +3160,10 @@ def _run(argv: list[str] | None = None) -> int:
                 print("C5 replay memory cap: auto default unavailable, running uncapped", file=sys.stderr, flush=True)
             c5 = check_leanchecker(
                 package,
-                c5_prefix_closure(package, c5_replay_modules(package, selected)),
+                dep_replay + replay_list,
                 selected=selected,
+                dependency_oleans=dep_oleans,
+                unchecked=dep_unchecked,
                 mem_mb=replay_mem_mb,
                 timeout=args.replay_timeout,
                 mem_source=replay_mem_source,
