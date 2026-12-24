@@ -107,7 +107,22 @@ ENV = build_env()
 # constants the module itself adds are replayed through Lean's kernel. The
 # prefix descendants are replayed one at a time instead (see
 # c5_prefix_closure), so the set of replayed modules is unchanged.
-C5_EXACT_REPLAY_LEAN = r"""import Lean.CoreM
+#
+# Lean 4.34.0 moved the replay entry point (lean4#14391):
+#   v4.33.x  Lean.Environment.replay        : HashMap → Environment → IO Environment
+#   v4.34+   Lean.Kernel.Environment.replay : HashMap → Kernel.Environment → IO Kernel.Environment
+# The helper is compiled with the package toolchain, so the call is chosen by
+# probing that compiler. Replay is never skipped: if neither declaration
+# exists, the helper throws and C5 fails.
+C5_REPLAY_CALL_PLACEHOLDER = "__C5_REPLAY_CALL__"
+C5_REPLAY_KERNEL = """  discard <| env.toKernelEnv.replay newConstants
+  env.freeRegions"""
+C5_REPLAY_ENVIRONMENT = """  let env' ← env.replay newConstants
+  env'.freeRegions"""
+C5_REPLAY_UNAVAILABLE = """  throw <| IO.userError
+    "C5 exact replay: this Lean toolchain has neither Lean.Kernel.Environment.replay nor Lean.Environment.replay"
+"""
+C5_EXACT_REPLAY_LEAN_TEMPLATE = r"""import Lean.CoreM
 import Lean.Replay
 
 /-!
@@ -123,6 +138,9 @@ module's imports (trusted, as without `--fresh`) and replays the constants the
 module itself adds through Lean's kernel. `scripts/lean_integrity.py` writes
 this file to a temporary directory and runs it with the package's own
 toolchain as `lake env lean --run <file> <module>`. It never passes `--fresh`.
+
+The replay call is filled in for the package toolchain: Lean 4.33 uses
+`Environment.replay`, and Lean 4.34 and later use `Kernel.Environment.replay`.
 -/
 
 open Lean
@@ -148,8 +166,7 @@ unsafe def replayExactly (module : Name) : IO Unit := do
   -- Constants from the last ("most private") part, which subsumes all prior ones.
   for name in parts[parts.size-1].1.constNames, ci in parts[parts.size-1].1.constants do
     newConstants := newConstants.insert name ci
-  discard <| env.toKernelEnv.replay newConstants
-  env.freeRegions
+__C5_REPLAY_CALL__
 
 unsafe def main (args : List String) : IO UInt32 := do
   initSearchPath (← findSysroot)
@@ -160,6 +177,40 @@ unsafe def main (args : List String) : IO UInt32 := do
   replayExactly module
   return 0
 """
+C5_KERNEL_REPLAY_PROBE = r"""import Lean.Replay
+open Lean
+unsafe def probe (env : Kernel.Environment) (cs : Std.HashMap Name ConstantInfo) :=
+  env.replay cs
+"""
+C5_ENVIRONMENT_REPLAY_PROBE = r"""import Lean.Replay
+open Lean
+unsafe def probe (env : Environment) (cs : Std.HashMap Name ConstantInfo) :=
+  env.replay cs
+"""
+
+
+def c5_exact_replay_source(api: str) -> str:
+    """Fill the C5 helper with the replay call for `api`.
+
+    api is `kernel` (Lean.Kernel.Environment.replay), `environment`
+    (Lean.Environment.replay), or `missing` (neither declaration exists).
+    """
+    replay = {
+        "kernel": C5_REPLAY_KERNEL,
+        "environment": C5_REPLAY_ENVIRONMENT,
+        "missing": C5_REPLAY_UNAVAILABLE,
+    }.get(api)
+    if replay is None:
+        raise ValueError(f"unknown C5 replay API {api!r}")
+    source = C5_EXACT_REPLAY_LEAN_TEMPLATE.replace(C5_REPLAY_CALL_PLACEHOLDER, replay)
+    if C5_REPLAY_CALL_PLACEHOLDER in source:
+        raise RuntimeError("C5 exact replay helper still contains the replay placeholder")
+    return source
+
+
+# Kept for callers that still read the Lean 4.34+ helper text. C5 itself
+# writes c5_exact_replay_lean(package), which probes the package toolchain.
+C5_EXACT_REPLAY_LEAN = c5_exact_replay_source("kernel")
 
 # Independent kernels tried, in order, when the exact Lean replay of a module
 # stops at the memory cap. Each checks the module's leanexport NDJSON (the
@@ -994,6 +1045,36 @@ def c5_dependency_modules(package: Path, modules: list[str]) -> tuple[list[str],
 
 def exact_replay_cmd(helper: Path, module: str) -> list[str]:
     return ["lake", "env", "lean", "--run", str(helper), module]
+
+
+def lean_probe_compiles(package: Path, source: str) -> bool:
+    """True when `lake env lean` accepts `source` with the package toolchain."""
+    with tempfile.TemporaryDirectory(prefix="sorry-detect-c5-probe-") as tmp:
+        probe = Path(tmp) / "C5ReplayProbe.lean"
+        probe.write_text(source)
+        rec = run_at(package, ["lake", "env", "lean", str(probe)], timeout=120)
+    return rec.get("exit_code") == 0 and not rec.get("timeout")
+
+
+def c5_replay_api(package: Path) -> str:
+    """Which kernel replay declaration the package toolchain provides.
+
+    Prefers Lean.Kernel.Environment.replay (Lean 4.34 and later). Falls back
+    to Lean.Environment.replay (Lean 4.33). Returns `missing` when neither
+    compiles, so C5 can fail instead of skipping replay.
+    """
+    if lean_probe_compiles(package, C5_KERNEL_REPLAY_PROBE):
+        return "kernel"
+    if lean_probe_compiles(package, C5_ENVIRONMENT_REPLAY_PROBE):
+        return "environment"
+    return "missing"
+
+
+def c5_exact_replay_lean(package: Path) -> str:
+    """C5 helper source for this package's Lean kernel replay API."""
+    api = c5_replay_api(package)
+    print(f"C5 replay API {api}", file=sys.stderr, flush=True)
+    return c5_exact_replay_source(api)
 
 
 def c5_prefix_closure(package: Path, modules: list[str]) -> list[str]:
@@ -2077,7 +2158,7 @@ def check_leanchecker(
         )
     helper_dir = tempfile.TemporaryDirectory(prefix="sorry-detect-c5-")
     helper = Path(helper_dir.name) / "C5ExactReplay.lean"
-    helper.write_text(C5_EXACT_REPLAY_LEAN)
+    helper.write_text(c5_exact_replay_lean(package))
     for index, module in enumerate(modules, start=1):
         print(f"C5 {index}/{len(modules)} {module}", file=sys.stderr, flush=True)
         if mem_mb > 0 and not proc_rss_available():
@@ -2401,6 +2482,7 @@ def self_test() -> int:
         "multi-line declaration quotes its first line, with the token line number",
     )
     local_import_self_test(expect)
+    c5_replay_api_self_test(expect)
     bounded_replay_self_test(expect)
     auto_replay_cap_self_test(expect)
     sandbox_infra_self_test(expect)
@@ -2532,6 +2614,97 @@ def auto_replay_cap_self_test(expect) -> None:
     usable = 7 * 1024
     headroom = max(AUTO_REPLAY_HEADROOM_FRACTION * usable, AUTO_REPLAY_MIN_HEADROOM_MB)
     expect(int(usable - headroom) == 5734, f"7 GiB usable gives a 5734 MiB auto cap: {int(usable - headroom)}")
+
+
+def c5_replay_api_self_test(expect) -> None:
+    """C5 helper source follows the kernel replay API of Lean 4.33 vs 4.34+."""
+    kernel = c5_exact_replay_source("kernel")
+    environment = c5_exact_replay_source("environment")
+    missing = c5_exact_replay_source("missing")
+    expect("env.toKernelEnv.replay newConstants" in kernel, "kernel helper calls Kernel.Environment.replay")
+    expect("env.replay newConstants" not in kernel, "kernel helper does not call Environment.replay")
+    expect("let env' ← env.replay newConstants" in environment, "environment helper calls Environment.replay")
+    expect("toKernelEnv.replay" not in environment, "environment helper does not call Kernel.Environment.replay")
+    expect(
+        "neither Lean.Kernel.Environment.replay nor Lean.Environment.replay" in missing,
+        "missing helper fails instead of skipping replay",
+    )
+    expect(C5_REPLAY_CALL_PLACEHOLDER not in kernel + environment + missing, "replay placeholder is filled")
+    expect(C5_EXACT_REPLAY_LEAN == kernel, "default helper text is the Lean 4.34+ kernel replay")
+    try:
+        c5_exact_replay_source("other")
+        expect(False, "unknown replay API is rejected")
+    except ValueError:
+        pass
+
+    have_lean = shutil.which("lake", path=ENV.get("PATH")) is not None and shutil.which("lean", path=ENV.get("PATH")) is not None
+    if not have_lean:
+        print("SELF_TEST C5 replay API probe skipped: lake or lean not on PATH", file=sys.stderr)
+        return
+
+    toolchain_root = Path.home() / ".elan" / "toolchains"
+    probes = (
+        ("leanprover--lean4---v4.33.1", "environment"),
+        ("leanprover--lean4---v4.34.1", "kernel"),
+        ("leanprover--lean4---v4.35.0", "kernel"),
+    )
+    scratch = "/var/tmp" if Path("/var/tmp").is_dir() else None
+    for dirname, expected in probes:
+        if not (toolchain_root / dirname).is_dir():
+            print(f"SELF_TEST C5 replay API probe skipped: {dirname} is not installed", file=sys.stderr)
+            continue
+        version = dirname.rsplit("---", 1)[-1]
+        with tempfile.TemporaryDirectory(dir=scratch) as tmp:
+            pkg = Path(tmp) / "probe"
+            pkg.mkdir()
+            (pkg / "lean-toolchain").write_text(f"leanprover/lean4:{version}\n")
+            (pkg / "lakefile.toml").write_text(
+                'name = "probe"\ndefaultTargets = ["Probe", "Planted"]\n\n'
+                '[[lean_lib]]\nname = "Probe"\n\n[[lean_lib]]\nname = "Planted"\n'
+            )
+            (pkg / "lake-manifest.json").write_text(
+                json.dumps({"version": "1.3.0", "packagesDir": ".lake/packages", "packages": [], "name": "probe", "lakeDir": ".lake"})
+                + "\n"
+            )
+            (pkg / "Probe.lean").write_text("theorem probe_ok : True := trivial\n")
+            plant = (
+                "module\npublic import Lean\nopen Lean\n"
+                'elab "plant" : command => do\n'
+                "  let name := `Planted.bad\n"
+                "  let thm := mkTheoremValEx name [] (mkConst ``False) (mkConst ``True.intro) [name]\n"
+                "  match (← getEnv).addDeclCore 0 0 (.thmDecl thm) none (doCheck := false) with\n"
+                "  | .ok env => setEnv env\n"
+                '  | .error e => throwError m!"plant failed: {e.toMessageData (← getOptions)}"\n'
+                "plant\n"
+            ).replace("`", chr(96))
+            (pkg / "Planted.lean").write_text(plant)
+            built = subprocess.run(
+                ["lake", "build", "Probe", "Planted"],
+                cwd=pkg,
+                env=ENV,
+                capture_output=True,
+                text=True,
+                timeout=300,
+            )
+            expect(built.returncode == 0, f"{version}: lake build for replay API probe: {built.stderr[-400:]}")
+            if built.returncode != 0:
+                continue
+            api = c5_replay_api(pkg)
+            expect(api == expected, f"{version}: C5 replay API is {expected}, got {api}")
+            helper = Path(tmp) / "C5ExactReplay.lean"
+            helper.write_text(c5_exact_replay_source(api))
+            honest = run_at(pkg, exact_replay_cmd(helper, "Probe"), timeout=120)
+            expect(
+                honest.get("exit_code") == 0,
+                f"{version}: honest module replays with the {api} API: {combined(honest)[-400:]}",
+            )
+            planted = run_at(pkg, exact_replay_cmd(helper, "Planted"), timeout=120)
+            planted_text = combined(planted)
+            expect(
+                planted.get("exit_code") not in (0, None)
+                and ("while replaying declaration" in planted_text or "(kernel)" in planted_text),
+                f"{version}: planted unchecked theorem is rejected by kernel replay: {planted_text[-400:]}",
+            )
 
 
 def bounded_replay_self_test(expect) -> None:
