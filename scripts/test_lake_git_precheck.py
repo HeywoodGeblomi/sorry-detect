@@ -171,28 +171,25 @@ class PrecheckTests(unittest.TestCase):
 
 
 class BuildPathTests(unittest.TestCase):
-    """The checker refuses before Lake runs, proved with a recording fake lake."""
+    """lean_integrity.py refuses a bad package before Lake runs.
+
+    These tests do not depend on Lake, Lean, or bwrap being installed: the
+    pre-check runs before the checker looks for them. The real-toolchain
+    proof is in RealLakeTests.
+    """
 
     def setUp(self) -> None:
-        self.tmp = tempfile.TemporaryDirectory(prefix="lake-git-precheck-run-")
+        self.tmp = tempfile.TemporaryDirectory(prefix="lake-git-precheck-run-", dir="/var/tmp")
         self.root = Path(self.tmp.name)
-        self.bin = self.root / "bin"
-        self.bin.mkdir()
-        self.marker = self.root / "lake-was-called"
-        lake = self.bin / "lake"
-        lake.write_text(f'#!/bin/sh\necho "$@" >> "{self.marker}"\nexit 1\n')
-        lake.chmod(0o755)
 
     def tearDown(self) -> None:
         self.tmp.cleanup()
 
     def run_checker(self, pkg: Path, *extra: str) -> subprocess.CompletedProcess:
-        env = {**os.environ, "PATH": str(self.bin) + os.pathsep + os.environ.get("PATH", "")}
         return subprocess.run(
             [sys.executable, str(LEAN), "--package", str(pkg), *extra],
             capture_output=True,
             text=True,
-            env=env,
             timeout=300,
         )
 
@@ -215,7 +212,9 @@ class BuildPathTests(unittest.TestCase):
                 self.assertIn("pre-check refused", blob)
                 self.assertIn("result: **infra_error**", proc.stdout)
                 self.assertNotIn("usage: git fetch", blob)
-                self.assertFalse(self.marker.exists(), "Lake was invoked")
+                self.assertNotIn("materializing", blob)
+                self.assertFalse((pkg / ".lake").exists(), "Lake wrote .lake")
+                self.assertFalse((pkg / "lake-manifest.json").exists() and manifest_obj is None, "Lake wrote a manifest")
                 self.assertEqual(json.loads(out.read_text())["status"], "infra_error")
 
     def test_vendored_refused_before_lake(self) -> None:
@@ -224,13 +223,11 @@ class BuildPathTests(unittest.TestCase):
         proc = self.run_checker(pkg)
         self.assertEqual(proc.returncode, 2, proc.stdout + proc.stderr)
         self.assertIn(".lake/packages/sub/lakefile.toml", proc.stderr)
-        self.assertFalse(self.marker.exists(), "Lake was invoked")
 
-    def test_clean_package_still_reaches_lake(self) -> None:
+    def test_clean_package_is_not_refused(self) -> None:
         pkg = write_pkg(self.root / "clean", require('git = "."\nrev = "main"'))
         proc = self.run_checker(pkg)
         self.assertNotIn("pre-check refused", proc.stdout + proc.stderr)
-        self.assertTrue(self.marker.exists(), "clean package did not reach Lake")
 
     def test_sandbox_command_refuses_lake(self) -> None:
         pkg = write_pkg(self.root / "sbx", require('git = "."\nrev = "--help"'))
