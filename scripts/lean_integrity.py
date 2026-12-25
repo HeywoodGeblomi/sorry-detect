@@ -2137,7 +2137,10 @@ def check_leanchecker(
     started = time.monotonic()
     flags = []
     not_reached: list[dict] = []
-    replayed: list[str] = []
+    # Each entry is {"module": name, "checker": [checkers]}: ["leanchecker"], or
+    # the fallback kernels that reached the verdict ("con-leche" and
+    # "con-ron" when both accepted, the rejecting kernel on a rejection).
+    replayed: list[dict] = []
     fallbacks: list[dict] = []
     chosen = set(selected if selected is not None else modules)
     dependency_oleans = dependency_oleans or {}
@@ -2196,10 +2199,10 @@ def check_leanchecker(
             fb = fallback_export_check(package, module, timeout=timeout, mem_mb=mem_mb)
             fallbacks.append({"module": module, "leanchecker_reason": reason, **fb})
             if fb["status"] == "accept":
-                replayed.append(module)
+                replayed.append({"module": module, "checker": fallback_verdict_checkers(fb)})
                 continue
             if fb["status"] == "reject":
-                replayed.append(module)
+                replayed.append({"module": module, "checker": fallback_verdict_checkers(fb)})
                 flags.append(
                     {
                         "checker": "C5",
@@ -2226,7 +2229,7 @@ def check_leanchecker(
                 }
             )
         elif code != 0:
-            replayed.append(module)
+            replayed.append({"module": module, "checker": ["leanchecker"]})
             flags.append(
                 {
                     "checker": "C5",
@@ -2236,7 +2239,7 @@ def check_leanchecker(
                 }
             )
         else:
-            replayed.append(module)
+            replayed.append({"module": module, "checker": ["leanchecker"]})
     status = "flag" if flags else ("gap-import-unchecked" if not_reached else "pass")
     return {
         "status": status,
@@ -2254,6 +2257,23 @@ def check_leanchecker(
         },
         "order": list(modules),
     }
+
+
+def fallback_verdict_checkers(fb: dict) -> list[str]:
+    """Fallback kernels that reached the verdict on a memory-capped module.
+
+    An accept needs every fallback kernel to exit 0, so the label lists them
+    all (["con-leche", "con-ron"]). A reject is the kernel named in
+    rejected_by.
+    """
+    if fb.get("status") == "reject" and fb.get("rejected_by"):
+        return [fb["rejected_by"]]
+    accepted = [
+        name
+        for name in C5_FALLBACK_KERNELS
+        if (fb.get("kernels") or {}).get(name, {}).get("status") == "accept"
+    ]
+    return accepted or list(C5_FALLBACK_KERNELS)
 
 
 def join_or_none(items: list[str]) -> str:
@@ -2506,6 +2526,13 @@ def self_test() -> int:
         unittest.defaultTestLoader.loadTestsFromModule(test_lake_git_precheck)
     )
     expect(lake_git.wasSuccessful(), "lake git argument pre-check tests (lean4#17482)")
+
+    import test_replayed_checker_label
+
+    replayed_label = unittest.TextTestRunner(stream=sys.stderr, verbosity=0).run(
+        unittest.defaultTestLoader.loadTestsFromModule(test_replayed_checker_label)
+    )
+    expect(replayed_label.wasSuccessful(), "c5_replay.replayed checker label tests")
     if failures:
         for failure in failures:
             print(f"SELF_TEST {failure}", file=sys.stderr)
@@ -3449,10 +3476,10 @@ def _run(argv: list[str] | None = None) -> int:
         "quorum": quorum_result,
     }
     if args.c5 != "quorum" and "not_reached" in c5:
-        order = c5["replayed"] + [item["module"] for item in c5_not_reached]
         result["c5_replay"] = {
             "modules": c5["order"],
             "replayed": c5["replayed"],
+            **({"fallback": c5["fallback"]} if c5.get("fallback") else {}),
             "limits": c5["limits"],
         }
         result["not_reached"] = c5_not_reached
