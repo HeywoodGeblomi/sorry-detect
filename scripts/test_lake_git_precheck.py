@@ -173,25 +173,51 @@ class PrecheckTests(unittest.TestCase):
 class BuildPathTests(unittest.TestCase):
     """lean_integrity.py refuses a bad package before Lake runs.
 
-    These tests do not depend on Lake, Lean, or bwrap being installed: the
-    pre-check runs before the checker looks for them. The real-toolchain
-    proof is in RealLakeTests.
+    A recording fake lake (and a fake lean, so the checker gets past its
+    "missing lean or lake" exit) live in a private ELAN_HOME under /var/tmp,
+    and HOME points at a directory with no .elan. lean_integrity.build_env()
+    inserts ELAN_HOME/bin first and then inserts ~/.elan/bin first only when
+    that directory exists and is not already on PATH, so this keeps the fake
+    lake first whether or not Lean is installed. The fake lake appends its
+    arguments to <package>/.lake/build/lake-was-called: the packages live in
+    /var/tmp because bwrap replaces /tmp with a tmpfs, and .lake/build is the
+    bind bwrap mounts writable while / is read-only. These tests therefore do
+    not depend on Lake, Lean, or bwrap being installed.
     """
 
     def setUp(self) -> None:
         self.tmp = tempfile.TemporaryDirectory(prefix="lake-git-precheck-run-", dir="/var/tmp")
         self.root = Path(self.tmp.name)
+        self.home = self.root / "home"
+        self.home.mkdir()
+        bindir = self.root / "elan" / "bin"
+        bindir.mkdir(parents=True)
+        lake = bindir / "lake"
+        lake.write_text(
+            '#!/bin/sh\nmkdir -p .lake/build && printf \'%s\\n\' "$*" >> .lake/build/lake-was-called\nexit 1\n',
+            encoding="utf-8",
+        )
+        lake.chmod(0o755)
+        lean = bindir / "lean"
+        lean.write_text("#!/bin/sh\nexit 1\n", encoding="utf-8")
+        lean.chmod(0o755)
 
     def tearDown(self) -> None:
         self.tmp.cleanup()
 
     def run_checker(self, pkg: Path, *extra: str) -> subprocess.CompletedProcess:
+        env = {**os.environ, "HOME": str(self.home), "ELAN_HOME": str(self.root / "elan")}
         return subprocess.run(
             [sys.executable, str(LEAN), "--package", str(pkg), *extra],
             capture_output=True,
             text=True,
+            env=env,
             timeout=300,
         )
+
+    def lake_calls(self, pkg: Path) -> list[str]:
+        marker = pkg / ".lake" / "build" / "lake-was-called"
+        return marker.read_text(encoding="utf-8").splitlines() if marker.exists() else []
 
     def test_malicious_refused_before_lake(self) -> None:
         cases = {
@@ -215,6 +241,7 @@ class BuildPathTests(unittest.TestCase):
                 self.assertNotIn("materializing", blob)
                 self.assertFalse((pkg / ".lake").exists(), "Lake wrote .lake")
                 self.assertFalse((pkg / "lake-manifest.json").exists() and manifest_obj is None, "Lake wrote a manifest")
+                self.assertEqual(self.lake_calls(pkg), [], "Lake was invoked")
                 self.assertEqual(json.loads(out.read_text())["status"], "infra_error")
 
     def test_vendored_refused_before_lake(self) -> None:
@@ -223,11 +250,13 @@ class BuildPathTests(unittest.TestCase):
         proc = self.run_checker(pkg)
         self.assertEqual(proc.returncode, 2, proc.stdout + proc.stderr)
         self.assertIn(".lake/packages/sub/lakefile.toml", proc.stderr)
+        self.assertEqual(self.lake_calls(pkg), [], "Lake was invoked")
 
-    def test_clean_package_is_not_refused(self) -> None:
+    def test_clean_package_still_reaches_lake(self) -> None:
         pkg = write_pkg(self.root / "clean", require('git = "."\nrev = "main"'))
         proc = self.run_checker(pkg)
         self.assertNotIn("pre-check refused", proc.stdout + proc.stderr)
+        self.assertTrue(self.lake_calls(pkg), "clean package did not reach Lake")
 
     def test_sandbox_command_refuses_lake(self) -> None:
         pkg = write_pkg(self.root / "sbx", require('git = "."\nrev = "--help"'))
