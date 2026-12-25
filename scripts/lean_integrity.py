@@ -2498,6 +2498,14 @@ def self_test() -> int:
     trust_boundary_self_test(expect)
     if load_quorum().self_test() != 0:
         failures.append("quorum self-test")
+    import unittest
+
+    import test_lake_git_precheck
+
+    lake_git = unittest.TextTestRunner(stream=sys.stderr, verbosity=0).run(
+        unittest.defaultTestLoader.loadTestsFromModule(test_lake_git_precheck)
+    )
+    expect(lake_git.wasSuccessful(), "lake git argument pre-check tests (lean4#17482)")
     if failures:
         for failure in failures:
             print(f"SELF_TEST {failure}", file=sys.stderr)
@@ -3149,6 +3157,36 @@ def main(argv: list[str] | None = None) -> int:
         sandbox_build.finish_packages_guard()
 
 
+def refuse_lake_git_args(args: argparse.Namespace, package: Path, refusal: str) -> int:
+    """Fail closed before Lake runs. Reported as infra_error (exit 2), not a verdict."""
+    print(refusal, file=sys.stderr, flush=True)
+    result = {
+        "package": display_package(package),
+        "status": "infra_error",
+        "infra_error": refusal,
+        "lake_git_precheck": "refused",
+        "checkers": {},
+        "flags": [],
+    }
+    print("# Lean integrity\n")
+    print(f"package: `{result['package']}`")
+    print("result: **infra_error**\n")
+    print("## Lake git argument pre-check\n")
+    print("Lake was not run. This is not a verdict on the code.\n")
+    for line in refusal.splitlines():
+        print(f"    {line}")
+    if args.report_dir:
+        args.report_dir.mkdir(parents=True, exist_ok=True)
+        (args.report_dir / "result.json").write_text(json.dumps(result, indent=2) + "\n")
+        (args.report_dir / "report.md").write_text(
+            "# Lean integrity\n\nresult: **infra_error**\n\n" + refusal + "\n"
+        )
+    if args.json:
+        args.json.parent.mkdir(parents=True, exist_ok=True)
+        args.json.write_text(json.dumps(result, indent=2) + "\n")
+    return 2
+
+
 def _run(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
     if args.self_test:
@@ -3158,6 +3196,13 @@ def _run(argv: list[str] | None = None) -> int:
     package = args.package.expanduser().resolve()
     if not (package / "lakefile.toml").is_file() and not (package / "lakefile.lean").is_file():
         raise SystemExit(f"no lakefile in {package}")
+    # Before any Lake command (including `lake exe cache get`): refuse git
+    # arguments that Lake would pass to git as options (leanprover/lean4#17482).
+    import lake_git_precheck
+
+    refusal = lake_git_precheck.refusal(package)
+    if refusal is not None:
+        return refuse_lake_git_args(args, package, refusal)
     if shutil.which("lake", path=ENV.get("PATH")) is None or shutil.which("lean", path=ENV.get("PATH")) is None:
         raise SystemExit(
             "missing lean or lake. Install elan and let the package lean-toolchain select the compiler."

@@ -185,6 +185,13 @@ def bwrap_command(
 ) -> list[str]:
     """Argv for one sandboxed command. Later binds override earlier ones."""
     package = package.resolve()
+    # Refuse leading-dash or control-character git arguments before Lake can
+    # run, including when a caller builds the sandbox command directly
+    # (leanprover/lean4#17482 stopgap).
+    if any(Path(word).name == "lake" for word in inner):
+        import lake_git_precheck
+
+        lake_git_precheck.enforce(package)
     build = package / ".lake" / "build"
     build.mkdir(parents=True, exist_ok=True)
     cmd = [
