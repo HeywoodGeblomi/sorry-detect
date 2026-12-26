@@ -54,11 +54,14 @@ C2_TIMEOUT = int(os.environ.get("LEAN_INTEGRITY_C2_TIMEOUT", "5400"))
 # Per-module limit for each C5 leanchecker replay. 0 means no memory limit.
 C5_REPLAY_TIMEOUT = 3600
 
-# Most dependency modules (path dependencies, .lake/packages/) that default C5
-# replays in one run. A Mathlib import closure has hundreds to thousands of
-# dependency modules (about 2 s each), so above this limit they are reported as
-# not_reached / gap-import-unchecked (exit 2) instead of being replayed.
+# Threshold above which default C5 replays dependency modules (path dependencies,
+# .lake/packages/) in sequential bounded chunks. A Mathlib import closure has
+# hundreds to thousands of dependency modules (about 2 s each). Every module is
+# still replayed; any module that does not reach a verdict is reported as
+# not_reached / gap-import-unchecked (exit 2).
 C5_DEPENDENCY_REPLAY_LIMIT = 4096
+C5_DEPENDENCY_CHUNK_SIZE = 256
+C5_CHUNK_ARG_BYTES = 64 * 1024
 
 BASE_ALLOWLIST = ("propext", "Classical.choice", "Quot.sound")
 TOKEN_RE = re.compile(r"(^|[^A-Za-z0-9_'])(sorry|admit)([^A-Za-z0-9_']|$)")
@@ -952,6 +955,37 @@ def _under(path: Path, root: Path) -> bool:
         return False
 
 
+def c5_arg_size(module: str) -> int:
+    """Conservative command-line cost of one module argument, including its pointer."""
+    return len(module.encode("utf-8", "surrogatepass")) + 1 + 8
+
+
+def c5_module_chunks(modules: list[str]):
+    """Yield sequential chunks bounded by module count and command-line bytes."""
+    limit = min(C5_DEPENDENCY_CHUNK_SIZE, C5_DEPENDENCY_REPLAY_LIMIT)
+    if limit < 1:
+        raise ValueError("C5 chunk size must be positive")
+    chunk: list[str] = []
+    used = 0
+    for module in modules:
+        cost = c5_arg_size(module)
+        if cost > C5_CHUNK_ARG_BYTES:
+            if chunk:
+                yield chunk
+                chunk = []
+                used = 0
+            yield [module]
+            continue
+        if chunk and (len(chunk) >= limit or used + cost > C5_CHUNK_ARG_BYTES):
+            yield chunk
+            chunk = []
+            used = 0
+        chunk.append(module)
+        used += cost
+    if chunk:
+        yield chunk
+
+
 def c5_dependency_modules(package: Path, modules: list[str]) -> tuple[list[str], dict[str, Path], list[dict]]:
     """Dependency modules in the import closure of the C5 replay list.
 
@@ -979,23 +1013,66 @@ def c5_dependency_modules(package: Path, modules: list[str]) -> tuple[list[str],
         }]
     sysroot = sysroot.resolve()
     local_lib = package_lib_dir(package).resolve()
+    graph: dict[str, tuple[Path | None, list[str]]] = {}
+    scan_problems: list[dict] = []
+    split_scan = (
+        len(modules) > C5_DEPENDENCY_REPLAY_LIMIT
+        or sum(c5_arg_size(module) for module in modules) > C5_CHUNK_ARG_BYTES
+    )
     with tempfile.TemporaryDirectory(prefix="sorry-detect-c5-deps-") as tmp:
         helper = Path(tmp) / "C5ImportGraph.lean"
         helper.write_text(C5_IMPORT_GRAPH_LEAN)
-        rec = run_at(package, ["lake", "env", "lean", "--run", str(helper), *modules], timeout=C5_REPLAY_TIMEOUT)
-    if rec.get("exit_code") != 0 or rec.get("timeout"):
-        return [], {}, [{
-            "module": modules[0],
-            "reason": "dependency_scan_failed",
-            "detail": "listing the import closure failed: " + tail(sanitize_log(combined(rec), package), 10),
-        }]
-    graph: dict[str, tuple[Path | None, list[str]]] = {}
-    for line in (rec.get("stdout") or "").splitlines():
-        parts = line.split("\t")
-        if len(parts) != 3:
-            continue
-        name, path, imports = parts
-        graph[name] = (None if path == "MISSING" else Path(path), [i for i in imports.split(",") if i])
+        try:
+            scan_chunks = list(c5_module_chunks(modules)) if split_scan else [modules]
+        except ValueError as exc:
+            return [], {}, [{"module": modules[0], "reason": "dependency_scan_failed", "detail": str(exc)}]
+        for chunk in scan_chunks:
+            if split_scan:
+                # Earlier successful chunks already traversed these roots.
+                chunk = [module for module in chunk if module not in graph]
+                if not chunk:
+                    continue
+            if split_scan and any(c5_arg_size(module) > C5_CHUNK_ARG_BYTES for module in chunk):
+                scan_problems.append({
+                    "module": chunk[0],
+                    "reason": "dependency_scan_failed",
+                    "detail": "module name exceeds the C5 command-line argument limit",
+                })
+                continue
+            try:
+                rec = run_at(
+                    package,
+                    ["lake", "env", "lean", "--run", str(helper), *chunk],
+                    timeout=C5_REPLAY_TIMEOUT,
+                )
+            except OSError as exc:
+                if not split_scan:
+                    raise
+                rec = {"exit_code": None, "stdout": "", "stderr": str(exc), "timeout": False}
+            if rec.get("exit_code") != 0 or rec.get("timeout"):
+                problem = {
+                    "module": chunk[0],
+                    "reason": "dependency_scan_failed",
+                    "detail": "listing the import closure failed: " + tail(sanitize_log(combined(rec), package), 10),
+                }
+                if not split_scan:
+                    return [], {}, [problem]
+                scan_problems.append(problem)
+                continue
+            for line in (rec.get("stdout") or "").splitlines():
+                parts = line.split("\t")
+                if len(parts) != 3:
+                    continue
+                name, path, imports = parts
+                entry = (None if path == "MISSING" else Path(path), [i for i in imports.split(",") if i])
+                if split_scan and name in graph and graph[name] != entry:
+                    scan_problems.append({
+                        "module": name,
+                        "reason": "dependency_scan_failed",
+                        "detail": "import graph chunks reported conflicting data for this module",
+                    })
+                    continue
+                graph[name] = entry
 
     def kind(name: str) -> str:
         entry = graph.get(name)
@@ -1031,7 +1108,7 @@ def c5_dependency_modules(package: Path, modules: list[str]) -> tuple[list[str],
                     stack.append((imported, False))
     deps = [name for name in ordered if kind(name) == "dependency"]
     paths = {name: graph[name][0] for name in deps}
-    problems: list[dict] = []
+    problems: list[dict] = list(scan_problems)
     local = local_package_modules(package)
     for name in ordered:
         if kind(name) == "missing" and name not in local and name not in modules:
@@ -2124,6 +2201,8 @@ def check_leanchecker(
     mem_auto: dict | None = None,
     dependency_oleans: dict[str, Path] | None = None,
     unchecked: list[dict] | None = None,
+    _helper_source: str | None = None,
+    _progress: dict | None = None,
 ) -> dict:
     """Replay each module with leanchecker.
 
@@ -2144,8 +2223,10 @@ def check_leanchecker(
     fallbacks: list[dict] = []
     chosen = set(selected if selected is not None else modules)
     dependency_oleans = dependency_oleans or {}
-    # Dependency modules that were not replayed (scan failure, or more of them
-    # than C5_DEPENDENCY_REPLAY_LIMIT) are unchecked, never a pass.
+    if _progress is not None:
+        _progress.update(flags=flags, not_reached=not_reached, replayed=replayed, fallbacks=fallbacks)
+    # Dependency modules that were not replayed (for example a scan failure)
+    # are unchecked, never a pass.
     for item in unchecked or []:
         not_reached.append(
             {
@@ -2161,7 +2242,7 @@ def check_leanchecker(
         )
     helper_dir = tempfile.TemporaryDirectory(prefix="sorry-detect-c5-")
     helper = Path(helper_dir.name) / "C5ExactReplay.lean"
-    helper.write_text(c5_exact_replay_lean(package))
+    helper.write_text(_helper_source if _helper_source is not None else c5_exact_replay_lean(package))
     for index, module in enumerate(modules, start=1):
         print(f"C5 {index}/{len(modules)} {module}", file=sys.stderr, flush=True)
         if mem_mb > 0 and not proc_rss_available():
@@ -2256,6 +2337,257 @@ def check_leanchecker(
             **({"memory_mb_auto": mem_auto} if mem_auto is not None else {}),
         },
         "order": list(modules),
+    }
+
+
+def check_leanchecker_chunked(
+    package: Path,
+    dep_modules: list[str],
+    replay_list: list[str],
+    selected: list[str] | None = None,
+    mem_mb: int = 0,
+    timeout: int = C5_REPLAY_TIMEOUT,
+    mem_source: str | None = None,
+    mem_auto: dict | None = None,
+    dependency_oleans: dict[str, Path] | None = None,
+    unchecked: list[dict] | None = None,
+) -> dict:
+    """Replay a large dependency closure sequentially, then audit full coverage.
+
+    Dependencies come first, in the dependency-first order discovered from the
+    import graph, followed by the local replay list. Each module still runs in
+    its own process under the existing per-module timeout and memory cap.
+    """
+    started = time.monotonic()
+    dependency_oleans = dependency_oleans or {}
+    local_set = set(replay_list)
+    dep_set = set(dep_modules)
+    dep_replay = list(dict.fromkeys(module for module in dep_modules if module not in local_set))
+    modules = dep_replay + list(replay_list)
+    chosen = set(selected if selected is not None else modules)
+    flags: list[dict] = []
+    replayed: list[dict] = []
+    fallbacks: list[dict] = []
+    not_reached: list[dict] = [
+        {
+            "module": item["module"],
+            "transitive_import": True,
+            "dependency": True,
+            "exit_code": None,
+            "signal": None,
+            "reason": item["reason"],
+            "peak_rss_mb": None,
+            "detail": item.get("detail", ""),
+        }
+        for item in unchecked or []
+    ]
+
+    def mark(module: str, reason: str, detail: str) -> None:
+        item = {
+            "module": module,
+            "transitive_import": module not in chosen,
+            "exit_code": None,
+            "signal": None,
+            "reason": reason,
+            "peak_rss_mb": None,
+            "detail": detail,
+        }
+        if module in dep_set or module in dependency_oleans:
+            item["dependency"] = True
+        not_reached.append(item)
+
+    limits = {
+        "memory_mb": mem_mb or None,
+        "timeout_s": timeout,
+        "memory_limit": memory_limit_kind(),
+        **({"memory_mb_source": mem_source} if mem_source is not None else {}),
+        **({"memory_mb_auto": mem_auto} if mem_auto is not None else {}),
+    }
+    known_checkers = {"leanchecker", *C5_FALLBACK_KERNELS}
+    seen_replayed: set[str] = set()
+    seen_unchecked: set[str] = set()
+
+    source: str | None = None
+    init_error: str | None = None
+    try:
+        source = c5_exact_replay_lean(package)
+    except Exception as exc:
+        init_error = f"could not prepare C5 replay: {type(exc).__name__}: {exc}"
+
+    def chunks():
+        yield from c5_module_chunks(dep_replay)
+        yield from c5_module_chunks(list(replay_list))
+
+    chunk_index = 0
+    try:
+        if init_error is not None:
+            for module in modules:
+                mark(module, "dependency_replay_error", sanitize_log(init_error, package))
+                seen_unchecked.add(module)
+        else:
+            for chunk in chunks():
+                chunk_index += 1
+                print(
+                    f"C5 chunk {chunk_index}: {len(chunk)} modules ({chunk[0]} ... {chunk[-1]})",
+                    file=sys.stderr,
+                    flush=True,
+                )
+                expected = set(chunk)
+                progress: dict = {}
+                result = None
+                failure: tuple[str, str] | None = None
+                if any(c5_arg_size(module) > C5_CHUNK_ARG_BYTES for module in chunk):
+                    failure = (
+                        "dependency_replay_limit",
+                        "module name exceeds the C5 command-line argument limit; it was not replayed",
+                    )
+                else:
+                    try:
+                        result = check_leanchecker(
+                            package,
+                            chunk,
+                            selected=[module for module in chunk if module in chosen],
+                            mem_mb=mem_mb,
+                            timeout=timeout,
+                            mem_source=mem_source,
+                            mem_auto=mem_auto,
+                            dependency_oleans={
+                                module: dependency_oleans[module]
+                                for module in chunk
+                                if module in dependency_oleans
+                            },
+                            unchecked=[],
+                            _helper_source=source,
+                            _progress=progress,
+                        )
+                    except (TimeoutError, subprocess.TimeoutExpired) as exc:
+                        failure = ("timeout", f"C5 chunk {chunk_index} timed out: {exc}")
+                    except Exception as exc:
+                        failure = (
+                            "dependency_replay_error",
+                            f"C5 chunk {chunk_index} failed: {type(exc).__name__}: {exc}",
+                        )
+
+                if failure is None:
+                    if not isinstance(result, dict) or not all(
+                        isinstance(result.get(key), list)
+                        for key in ("replayed", "not_reached", "flags")
+                    ):
+                        failure = ("dependency_replay_error", f"C5 chunk {chunk_index} returned a malformed result")
+                        result = None
+
+                data = result if isinstance(result, dict) else progress
+                chunk_flags = list(data.get("flags") or [])
+                flags.extend(chunk_flags)
+                fallbacks.extend(data.get("fallback") or data.get("fallbacks") or [])
+
+                chunk_unchecked: set[str] = set()
+                for item in data.get("not_reached") or []:
+                    if isinstance(item, dict) and item.get("module") in expected:
+                        not_reached.append(item)
+                        chunk_unchecked.add(item["module"])
+                        seen_unchecked.add(item["module"])
+                    else:
+                        failure = failure or (
+                            "dependency_replay_error",
+                            f"C5 chunk {chunk_index} reported an unexpected unchecked module",
+                        )
+
+                for entry in data.get("replayed") or []:
+                    module = entry.get("module") if isinstance(entry, dict) else None
+                    if not isinstance(module, str) or module not in expected:
+                        failure = failure or (
+                            "dependency_replay_error",
+                            f"C5 chunk {chunk_index} reported an unexpected replayed module",
+                        )
+                        continue
+                    checkers = entry.get("checker")
+                    valid = (
+                        set(entry) == {"module", "checker"}
+                        and isinstance(checkers, list)
+                        and bool(checkers)
+                        and all(isinstance(c, str) and c in known_checkers for c in checkers)
+                    )
+                    if not valid or module in seen_replayed or module in chunk_unchecked:
+                        if module not in chunk_unchecked:
+                            mark(
+                                module,
+                                "dependency_replay_incomplete",
+                                "C5 chunk returned invalid, duplicate, or conflicting checker provenance",
+                            )
+                            chunk_unchecked.add(module)
+                            seen_unchecked.add(module)
+                        if module in seen_replayed:
+                            replayed[:] = [e for e in replayed if e["module"] != module]
+                            seen_replayed.discard(module)
+                        continue
+                    replayed.append(entry)
+                    seen_replayed.add(module)
+
+                if failure is None and isinstance(result, dict):
+                    chunk_status = result.get("status")
+                    consistent = (
+                        chunk_status == "pass"
+                        or (chunk_status == "flag" and bool(chunk_flags))
+                        or (chunk_status == "gap-import-unchecked" and bool(chunk_unchecked))
+                    )
+                    if not consistent:
+                        failure = (
+                            "dependency_replay_error",
+                            f"C5 chunk {chunk_index} returned inconsistent status {chunk_status!r}",
+                        )
+                        # An unexplained failure invalidates the chunk's verdicts.
+                        invalidated = [e["module"] for e in replayed if e["module"] in expected]
+                        replayed[:] = [e for e in replayed if e["module"] not in expected]
+                        seen_replayed.difference_update(invalidated)
+
+                for module in chunk:
+                    if module not in seen_replayed and module not in chunk_unchecked:
+                        reason, detail = failure or (
+                            "dependency_replay_incomplete",
+                            f"C5 chunk {chunk_index} finished without replaying this module",
+                        )
+                        mark(module, reason, sanitize_log(detail, package))
+                        chunk_unchecked.add(module)
+                        seen_unchecked.add(module)
+                if failure is not None and chunk and not chunk_unchecked:
+                    # Preserve a chunk failure even if every module in the chunk
+                    # had already reported a verdict.
+                    module = chunk[0]
+                    replayed[:] = [e for e in replayed if e["module"] != module]
+                    seen_replayed.discard(module)
+                    mark(module, failure[0], sanitize_log(failure[1], package))
+                    seen_unchecked.add(module)
+    except Exception as exc:
+        detail = sanitize_log(f"C5 chunk iteration failed: {type(exc).__name__}: {exc}", package)
+        remaining = [
+            module for module in modules
+            if module not in seen_replayed and module not in seen_unchecked
+        ]
+        for module in remaining:
+            mark(module, "dependency_replay_error", detail)
+            seen_unchecked.add(module)
+        if not remaining and modules:
+            mark(modules[0], "dependency_replay_error", detail)
+            seen_unchecked.add(modules[0])
+
+    # Final coverage audit: no discovered dependency or local module may be
+    # silently omitted, even if chunk generation stopped early.
+    for module in modules:
+        if module not in seen_replayed and module not in seen_unchecked:
+            mark(module, "dependency_replay_incomplete", "module was not reached by C5 chunked replay")
+            seen_unchecked.add(module)
+
+    status = "flag" if flags else ("gap-import-unchecked" if not_reached else "pass")
+    return {
+        "status": status,
+        "flags": flags,
+        "elapsed": time.monotonic() - started,
+        "replayed": replayed,
+        "not_reached": not_reached,
+        **({"fallback": fallbacks} if fallbacks else {}),
+        "limits": limits,
+        "order": modules,
     }
 
 
@@ -2533,6 +2865,13 @@ def self_test() -> int:
         unittest.defaultTestLoader.loadTestsFromModule(test_replayed_checker_label)
     )
     expect(replayed_label.wasSuccessful(), "c5_replay.replayed checker label tests")
+
+    import test_chunked_dependency_replay
+
+    chunked_replay = unittest.TextTestRunner(stream=sys.stderr, verbosity=0).run(
+        unittest.defaultTestLoader.loadTestsFromModule(test_chunked_dependency_replay)
+    )
+    expect(chunked_replay.wasSuccessful(), "C5 chunked dependency replay tests")
     if failures:
         for failure in failures:
             print(f"SELF_TEST {failure}", file=sys.stderr)
@@ -3374,22 +3713,10 @@ def _run(argv: list[str] | None = None) -> int:
             replay_list = c5_prefix_closure(package, c5_replay_modules(package, selected))
             dep_modules, dep_oleans, dep_problems = c5_dependency_modules(package, replay_list)
             dep_unchecked: list[dict] = list(dep_problems)
-            if len(dep_modules) > C5_DEPENDENCY_REPLAY_LIMIT:
-                dep_unchecked.extend(
-                    {
-                        "module": module,
-                        "reason": "dependency_replay_limit",
-                        "detail": f"{len(dep_modules)} dependency modules are in the import closure, more than "
-                        f"C5_DEPENDENCY_REPLAY_LIMIT={C5_DEPENDENCY_REPLAY_LIMIT}; they were not replayed",
-                    }
-                    for module in dep_modules
-                )
-                dep_replay: list[str] = []
-            else:
-                dep_replay = [module for module in dep_modules if module not in replay_list]
+            large_dependencies = len(dep_modules) > C5_DEPENDENCY_REPLAY_LIMIT
             print(
                 f"C5 dependency modules in import closure: {len(dep_modules)}"
-                + (" (over the replay limit, reported as gap-import-unchecked)" if len(dep_modules) > C5_DEPENDENCY_REPLAY_LIMIT else ""),
+                + (" (replaying in bounded chunks)" if large_dependencies else ""),
                 file=sys.stderr,
                 flush=True,
             )
@@ -3403,17 +3730,32 @@ def _run(argv: list[str] | None = None) -> int:
                 )
             elif replay_mem_source == "auto-unavailable":
                 print("C5 replay memory cap: auto default unavailable, running uncapped", file=sys.stderr, flush=True)
-            c5 = check_leanchecker(
-                package,
-                dep_replay + replay_list,
-                selected=selected,
-                dependency_oleans=dep_oleans,
-                unchecked=dep_unchecked,
-                mem_mb=replay_mem_mb,
-                timeout=args.replay_timeout,
-                mem_source=replay_mem_source,
-                mem_auto=replay_mem_auto,
-            )
+            if large_dependencies:
+                c5 = check_leanchecker_chunked(
+                    package,
+                    dep_modules,
+                    replay_list,
+                    selected=selected,
+                    dependency_oleans=dep_oleans,
+                    unchecked=dep_unchecked,
+                    mem_mb=replay_mem_mb,
+                    timeout=args.replay_timeout,
+                    mem_source=replay_mem_source,
+                    mem_auto=replay_mem_auto,
+                )
+            else:
+                dep_replay = [module for module in dep_modules if module not in replay_list]
+                c5 = check_leanchecker(
+                    package,
+                    dep_replay + replay_list,
+                    selected=selected,
+                    dependency_oleans=dep_oleans,
+                    unchecked=dep_unchecked,
+                    mem_mb=replay_mem_mb,
+                    timeout=args.replay_timeout,
+                    mem_source=replay_mem_source,
+                    mem_auto=replay_mem_auto,
+                )
             checkers["C5 leanchecker"] = {"status": c5["status"], "elapsed": c5["elapsed"]}
             quorum_result = None
         flags.extend(c5["flags"])
