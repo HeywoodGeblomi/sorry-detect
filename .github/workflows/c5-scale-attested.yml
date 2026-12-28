@@ -1,0 +1,255 @@
+name: c5-scale-attested
+
+# Manual, sharded C5 replay of the pinned Mathlib closure.
+# Pull requests run only the lightweight tests and synthetic dry run.
+on:
+  workflow_dispatch:
+    inputs:
+      shards:
+        description: Number of parallel shards (1-32; default 8)
+        required: false
+        type: string
+        default: "8"
+      mathlib_ref:
+        description: Mathlib commit, tag, or branch (must use Lean v4.36.0-rc2)
+        required: false
+        type: string
+        default: "527b85abc1b6f08038d22339005d98d5233dc7e8"
+      dry_run:
+        description: Run fast synthetic smoke tests without Mathlib or attestation
+        required: false
+        type: boolean
+        default: false
+  pull_request:
+    paths:
+      - ".github/workflows/c5-scale-attested.yml"
+      - "scripts/c5_shard_replay.py"
+      - "scripts/c5_shard_merge.py"
+      - "scripts/test_c5_shards.py"
+      - "benchmarks/mathlib_c5_probe/**"
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  PYTHONDONTWRITEBYTECODE: "1"
+  PYTHONUNBUFFERED: "1"
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    outputs:
+      shards: ${{ steps.plan.outputs.shards }}
+      matrix: ${{ steps.plan.outputs.matrix }}
+      mathlib_commit: ${{ steps.plan.outputs.mathlib_commit }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install workflow parser
+        run: python3 -m pip install --user PyYAML
+
+      - name: Run shard and merge tests
+        run: python3 -m unittest -v scripts/test_c5_shards.py scripts/test_chunked_dependency_replay.py
+
+      - name: Validate inputs and resolve Mathlib
+        id: plan
+        env:
+          SHARDS: ${{ inputs.shards || '8' }}
+          MATHLIB_REF: ${{ inputs.mathlib_ref || '527b85abc1b6f08038d22339005d98d5233dc7e8' }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 scripts/c5_shard_replay.py plan --shards "$SHARDS" --mathlib-ref "$MATHLIB_REF"
+
+      - name: Synthetic dry run
+        if: github.event_name == 'pull_request' || inputs.dry_run
+        env:
+          SHARDS: ${{ steps.plan.outputs.shards }}
+        run: python3 scripts/c5_shard_replay.py dry-run --shards "$SHARDS" --out-dir "$RUNNER_TEMP/c5-dry-run"
+
+      - name: Upload dry-run report
+        if: github.event_name == 'pull_request' || inputs.dry_run
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: c5-dry-run
+          path: ${{ runner.temp }}/c5-dry-run/merged/
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 7
+
+  replay:
+    needs: prepare
+    if: github.event_name == 'workflow_dispatch' && !inputs.dry_run
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        shard: ${{ fromJSON(needs.prepare.outputs.matrix) }}
+    env:
+      SHARD: ${{ matrix.shard }}
+      SHARDS: ${{ needs.prepare.outputs.shards }}
+      MATHLIB_COMMIT: ${{ needs.prepare.outputs.mathlib_commit }}
+      SORRY_DETECT_REQUIRE_SANDBOX: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set working paths
+        run: |
+          echo "PROBE=$RUNNER_TEMP/mathlib-probe" >> "$GITHUB_ENV"
+          echo "MATHLIB_CACHE_DIR=$RUNNER_TEMP/mathlib-cache" >> "$GITHUB_ENV"
+
+      - name: Free space on the hosted runner
+        run: |
+          df -h /
+          if [[ "$RUNNER_ENVIRONMENT" == "github-hosted" ]]; then
+            # The Lean toolchain and Mathlib closure need roughly 11 GB.
+            sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          fi
+          df -h /
+
+      - name: Install elan
+        run: |
+          if [ ! -x "$HOME/.elan/bin/elan" ]; then
+            curl -sSf https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --default-toolchain none
+          fi
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Prepare the bubblewrap sandbox
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y bubblewrap
+          sudo mkdir -p "/run/user/$(id -u)"
+          bwrap --unshare-net --die-with-parent --ro-bind / / --tmpfs /tmp --tmpfs /run/user \
+            --dev /dev --proc /proc -- true
+
+      - name: Prepare pinned probe and toolchain
+        run: |
+          python3 scripts/c5_shard_replay.py prepare --destination "$PROBE" --mathlib-commit "$MATHLIB_COMMIT"
+          tc=$(tr -d '[:space:]' < "$PROBE/lean-toolchain")
+          elan toolchain install "$tc"
+          cd "$PROBE"
+          lake env lean --version
+
+      - name: Fetch locked dependencies and Mathlib cache
+        working-directory: ${{ runner.temp }}/mathlib-probe
+        run: |
+          python3 "$GITHUB_WORKSPACE/scripts/lake_git_precheck.py" "$PROBE"
+          if [[ "$MATHLIB_COMMIT" != "527b85abc1b6f08038d22339005d98d5233dc7e8" ]]; then
+            lake update
+          fi
+          lake exe cache get Mathlib
+          # Only the decompressed build files are needed from here on.
+          rm -rf "$MATHLIB_CACHE_DIR"
+          # Populate .lake/config before entering the read-only sandbox.
+          lake build MathlibProbe
+          python3 "$GITHUB_WORKSPACE/scripts/c5_shard_replay.py" verify-dependencies \
+            --package "$PROBE" --mathlib-commit "$MATHLIB_COMMIT"
+          df -h /
+
+      - name: Replay assigned C5 shard
+        run: |
+          python3 scripts/c5_shard_replay.py run \
+            --package "$PROBE" \
+            --c5-shard "$SHARD/$SHARDS" \
+            --mathlib-commit "$MATHLIB_COMMIT" \
+            --output "$RUNNER_TEMP/c5-shard/shard.json"
+
+      - name: Upload shard report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: c5-shard-${{ matrix.shard }}
+          path: ${{ runner.temp }}/c5-shard/shard.json
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 14
+
+  merge-and-attest:
+    needs: [prepare, replay]
+    if: success() && github.event_name == 'workflow_dispatch' && !inputs.dry_run
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      id-token: write
+      attestations: write
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Download all shard reports
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: c5-shard-*
+          path: ${{ runner.temp }}/c5-shards
+          merge-multiple: false
+
+      - name: Verify completeness and merge
+        env:
+          SHARDS: ${{ needs.prepare.outputs.shards }}
+          MATHLIB_COMMIT: ${{ needs.prepare.outputs.mathlib_commit }}
+        run: |
+          python3 scripts/c5_shard_merge.py \
+            --shards-dir "$RUNNER_TEMP/c5-shards" \
+            --shards "$SHARDS" \
+            --mathlib-commit "$MATHLIB_COMMIT" \
+            --require-github-context \
+            --out-dir "$RUNNER_TEMP/c5-attested"
+          cd "$RUNNER_TEMP/c5-attested"
+          sha256sum --check SHA256SUMS
+
+      - name: Attest merged C5 replay
+        id: attest
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: |
+            ${{ runner.temp }}/c5-attested/c5-replay-attested-result.json
+            ${{ runner.temp }}/c5-attested/c5-replay-attested-summary.json
+            ${{ runner.temp }}/c5-attested/SHA256SUMS
+
+      - name: Upload attested replay
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: c5-replay-attested
+          path: ${{ runner.temp }}/c5-attested/
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 90
+
+      - name: Upload attestation bundle
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: c5-replay-attestation-bundle
+          path: ${{ steps.attest.outputs.bundle-path }}
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 90
+
+      - name: Summarize
+        env:
+          ATTESTATION_URL: ${{ steps.attest.outputs.attestation-url }}
+        run: |
+          {
+            echo '## Attested C5 replay'
+            echo
+            echo "Attestation: $ATTESTATION_URL"
+            echo
+            echo '```json'
+            cat "$RUNNER_TEMP/c5-attested/c5-replay-attested-summary.json"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
