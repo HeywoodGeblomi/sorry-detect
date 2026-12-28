@@ -258,14 +258,24 @@ def export_digest(module: str, theorem: str, env: dict, timeout: int) -> dict:
     rec = run(["lake", "env", "leanexport", module, "--", theorem], PKG, env, timeout)
     blob = (rec["stdout"] or "").encode()
     digest = hashlib.sha256(blob).hexdigest() if rec["exit_code"] == 0 and blob else ""
+    error = rec["stderr"] or ""
+    # The first lines name the cause; later lines list the Lean search path.
+    if len(error) > 1200:
+        error = error[:800] + "\n...\n" + error[-400:]
     return {
         "module": module,
         "sha256": digest,
         "bytes": len(blob),
         "exit_code": rec["exit_code"],
         "elapsed_s": round(rec["elapsed"], 3),
-        "error": "" if digest else (rec["stderr"] or "")[-400:],
+        "error": "" if digest else error,
     }
+
+
+def build_specs(cases: list[dict], env: dict, timeout: int) -> dict:
+    """Compile protected specs before exporting them on a fresh checkout."""
+    specs = list(dict.fromkeys(case["spec"] for case in cases))
+    return run(["lake", "build", *["+" + spec for spec in specs]], PKG, env, timeout)
 
 
 def compare_case(case: dict, env: dict, timeout: int) -> dict:
@@ -380,6 +390,16 @@ def main(argv: list[str] | None = None) -> int:
     digests: dict[str, dict] = {}
     rows = []
     failures = []
+    # leanexport only reads compiled modules. lake comparator builds them later,
+    # which is too late for the protected spec digest on a fresh checkout.
+    if cases:
+        print("build protected specs", flush=True)
+        built = build_specs(cases, env, args.timeout)
+        if built["exit_code"] != 0:
+            print(built["stdout"], file=sys.stderr)
+            print(built["stderr"], file=sys.stderr)
+            print("FAILURE protected spec build failed", file=sys.stderr)
+            return 1
     # Export each protected spec before comparing any solution that uses it.
     for case in cases:
         if case["spec"] in digests:
@@ -387,7 +407,9 @@ def main(argv: list[str] | None = None) -> int:
         print(f"export {case['spec']}", flush=True)
         digests[case["spec"]] = export_digest(case["spec"], case["theorem"], env, args.timeout)
         if not digests[case["spec"]]["sha256"]:
-            failures.append(f"spec export failed: {case['spec']}")
+            detail = digests[case["spec"]]["error"]
+            failure = f"spec export failed: {case['spec']}"
+            failures.append(f"{failure}\n{detail}" if detail else failure)
     for case in cases:
         print(f"compare {case['id']}", flush=True)
         row = compare_case(case, env, args.timeout)

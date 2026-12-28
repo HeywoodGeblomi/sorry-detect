@@ -4,10 +4,20 @@ on:
   push:
     paths:
       - "regression/defense_in_depth/**"
+      - "scripts/run_pi_prime_checkers.py"
+      - "pi_primes/PiPrimes.lean"
+      - "pi_primes/fixtures/NativeDecidePrime.lean"
+      - "pi_primes/witnesses/PiPrimes/Witnesses/Small.lean"
+      - ".github/workflows/pi-primes.yml"
       - ".github/workflows/defense-in-depth.yml"
   pull_request:
     paths:
       - "regression/defense_in_depth/**"
+      - "scripts/run_pi_prime_checkers.py"
+      - "pi_primes/PiPrimes.lean"
+      - "pi_primes/fixtures/NativeDecidePrime.lean"
+      - "pi_primes/witnesses/PiPrimes/Witnesses/Small.lean"
+      - ".github/workflows/pi-primes.yml"
       - ".github/workflows/defense-in-depth.yml"
 
 jobs:
