@@ -6,7 +6,7 @@ with v0.1.1. It uses Lean `v4.36.0-rc2` and Mathlib commit
 transitive dependencies.
 
 Run the attested replay from GitHub Actions: **c5-scale-attested → Run workflow**.
-The default is eight shards. Set `dry_run` to run a fast synthetic smoke test;
+The workflow uses a fixed eight shards, indexed 0 through 7. Set `dry_run` to run a fast synthetic smoke test;
 dry runs do not execute Lean and are never attested.
 
 The workflow copies this package into a separate working directory, fetches the

@@ -366,7 +366,10 @@ class ConfigurationTests(unittest.TestCase):
         doc = yaml.load(path.read_text(), Loader=integrity_gate.UniqueKeyLoader)
         triggers = doc.get("on", doc.get(True))
         inputs = triggers["workflow_dispatch"]["inputs"]
-        self.assertEqual(inputs["shards"]["default"], "8")
+        self.assertNotIn("shards", inputs)
+        self.assertEqual(doc["jobs"]["replay"]["strategy"]["matrix"], {"shard": [0, 1, 2, 3, 4, 5, 6, 7]})
+        self.assertEqual(doc["jobs"]["replay"]["env"]["SHARDS"], "8")
+        self.assertEqual(integrity_gate.scan_workflow_bytes(".github/workflows/c5-scale-attested.yml", path.read_bytes()), [])
         self.assertEqual(inputs["mathlib_ref"]["default"], cm.MATHLIB_COMMIT)
         self.assertIs(inputs["dry_run"]["default"], False)
         self.assertEqual(doc["permissions"], {"contents": "read"})
@@ -386,6 +389,26 @@ class ConfigurationTests(unittest.TestCase):
             step.get("uses", "").startswith("actions/attest-build-provenance@")
             for step in merge["steps"]
         ))
+        for name, job in jobs.items():
+            permissions = job.get("permissions", {})
+            if name != "merge-and-attest":
+                self.assertNotIn("id-token", permissions)
+                self.assertNotIn("attestations", permissions)
+            for step in job["steps"]:
+                self.assertFalse(step.get("uses", "").startswith("actions/cache"))
+        downloads = [
+            step for step in merge["steps"]
+            if step.get("uses", "").startswith("actions/download-artifact@")
+        ]
+        self.assertEqual(len(downloads), 1)
+        self.assertEqual(
+            downloads[0]["with"],
+            {
+                "pattern": "c5-shard-*",
+                "path": "$" + "{{ runner.temp }}" + "/c5-shards",
+                "merge-multiple": False,
+            },
+        )
         for job in jobs.values():
             for step in job["steps"]:
                 if "run" in step:

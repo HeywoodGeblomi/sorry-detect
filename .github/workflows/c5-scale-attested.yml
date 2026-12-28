@@ -5,11 +5,6 @@ name: c5-scale-attested
 on:
   workflow_dispatch:
     inputs:
-      shards:
-        description: Number of parallel shards (1-32; default 8)
-        required: false
-        type: string
-        default: "8"
       mathlib_ref:
         description: Mathlib commit, tag, or branch (must use Lean v4.36.0-rc2)
         required: false
@@ -46,8 +41,6 @@ jobs:
     permissions:
       contents: read
     outputs:
-      shards: ${{ steps.plan.outputs.shards }}
-      matrix: ${{ steps.plan.outputs.matrix }}
       mathlib_commit: ${{ steps.plan.outputs.mathlib_commit }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -63,17 +56,14 @@ jobs:
       - name: Validate inputs and resolve Mathlib
         id: plan
         env:
-          SHARDS: ${{ inputs.shards || '8' }}
           MATHLIB_REF: ${{ inputs.mathlib_ref || '527b85abc1b6f08038d22339005d98d5233dc7e8' }}
           GH_TOKEN: ${{ github.token }}
         run: |
-          python3 scripts/c5_shard_replay.py plan --shards "$SHARDS" --mathlib-ref "$MATHLIB_REF"
+          python3 scripts/c5_shard_replay.py plan --shards 8 --mathlib-ref "$MATHLIB_REF"
 
       - name: Synthetic dry run
         if: github.event_name == 'pull_request' || inputs.dry_run
-        env:
-          SHARDS: ${{ steps.plan.outputs.shards }}
-        run: python3 scripts/c5_shard_replay.py dry-run --shards "$SHARDS" --out-dir "$RUNNER_TEMP/c5-dry-run"
+        run: python3 scripts/c5_shard_replay.py dry-run --shards 8 --out-dir "$RUNNER_TEMP/c5-dry-run"
 
       - name: Upload dry-run report
         if: github.event_name == 'pull_request' || inputs.dry_run
@@ -96,10 +86,10 @@ jobs:
       fail-fast: false
       max-parallel: 8
       matrix:
-        shard: ${{ fromJSON(needs.prepare.outputs.matrix) }}
+        shard: [0, 1, 2, 3, 4, 5, 6, 7]
     env:
       SHARD: ${{ matrix.shard }}
-      SHARDS: ${{ needs.prepare.outputs.shards }}
+      SHARDS: "8"
       MATHLIB_COMMIT: ${{ needs.prepare.outputs.mathlib_commit }}
       SORRY_DETECT_REQUIRE_SANDBOX: "1"
     steps:
@@ -201,7 +191,7 @@ jobs:
 
       - name: Verify completeness and merge
         env:
-          SHARDS: ${{ needs.prepare.outputs.shards }}
+          SHARDS: "8"
           MATHLIB_COMMIT: ${{ needs.prepare.outputs.mathlib_commit }}
         run: |
           python3 scripts/c5_shard_merge.py \
