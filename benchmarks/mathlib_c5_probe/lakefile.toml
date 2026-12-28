@@ -1,0 +1,10 @@
+name = "mathlib_probe"
+defaultTargets = ["MathlibProbe"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "527b85abc1b6f08038d22339005d98d5233dc7e8"
+
+[[lean_lib]]
+name = "MathlibProbe"
