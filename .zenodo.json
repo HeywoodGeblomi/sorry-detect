@@ -1,0 +1,33 @@
+{
+  "upload_type": "software",
+  "title": "sorry-detect: Lean 4 proof-integrity lab record for sorry, admit, new-axiom, and native_decide variants, plus prose-to-declaration pairs",
+  "description": "<p>A public lab record of two related questions about Lean 4. The first is a small, preregistered checker experiment: can a checker tell the real proof of LucasMplus.A_eig (by decide) from a copy whose theorem statement is byte-identical, but whose proof uses extra trust (sorry, a hidden sorry macro, a new axiom, native_decide, or admit)? In the frozen Lean 4.35.0 record, lake build (C1) and kernel replay with leanchecker (C5) were fooled by all five bad variants, and #print axioms with the allowlist {propext, Classical.choice, Quot.sound} (C4) was the only one of the six checkers that caught every fake and still passed the real file. The second question, in claims/, asks whether a Lean declaration says what a prose claim means.</p><p>Version 0.2.0 fills in the README reproducibility table with a fresh replay (the frozen matrix and the F1-F6 native_decide fixtures reproduced, frozen sidecars 4/4 OK) and adds two one-pagers, each as a PDF and a 300 DPI PNG. The CDPS one-pager separates two trust axes: whether the proof is honest about its axioms, and whether the declaration states the prose claim. In pi_primes/, 12 statement spoofs are real proofs of a corrupted statement inside the axiom allowlist; C1-C5 accept all 12, the source-text statement check missed 11 of 12, and the lake comparator against a protected spec caught those 11. This is a lab record for one lemma and hand-built fixtures, not a finished benchmark and not an efficacy claim about checkers or reviewers in general.</p>",
+  "creators": [
+    {
+      "name": "Geblomi, Heywood"
+    }
+  ],
+  "license": "mit",
+  "keywords": [
+    "Lean 4",
+    "formal verification",
+    "proof integrity",
+    "sorry",
+    "native_decide",
+    "axiom audit",
+    "kernel replay",
+    "autoformalization",
+    "statement spoofing"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/HeywoodGeblomi/sorry-detect",
+      "relation": "isSupplementTo"
+    },
+    {
+      "identifier": "https://github.com/HeywoodGeblomi/sorry-detect-cli",
+      "relation": "isSupplementedBy"
+    }
+  ],
+  "version": "v0.2.0"
+}
