@@ -31,7 +31,7 @@ Recorded on 2027-01-01 (America/New_York) on a Linux x86_64 host, from a fresh c
 - [sorry-detect-one-pager-v0.2.0.pdf](sorry-detect-one-pager-v0.2.0.pdf) and its 300 DPI PNG, [sorry-detect-one-pager-v0.2.0.png](sorry-detect-one-pager-v0.2.0.png): the frozen matrix, the reproduction above, and the later layers.
 - [sorry-detect-cdps-one-pager-v0.2.0.pdf](sorry-detect-cdps-one-pager-v0.2.0.pdf) and its 300 DPI PNG, [sorry-detect-cdps-one-pager-v0.2.0.png](sorry-detect-cdps-one-pager-v0.2.0.png): the two trust axes. A passing build and a clean axiom list say the proof is honest about its axioms; they do not say the declaration states the prose claim.
 
-Both are rendered by `python3 scripts/make_onepagers.py` (ReportLab, plus `pdftoppm` from poppler-utils for the PNGs).
+Both are rendered by `python3 make_onepagers.py` (ReportLab, plus `pdftoppm` from poppler-utils for the PNGs).
 
 Companion command-line tool and GitHub Action: [HeywoodGeblomi/sorry-detect-cli](https://github.com/HeywoodGeblomi/sorry-detect-cli).
 

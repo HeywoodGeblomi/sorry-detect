@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Render the sorry-detect v0.2.0 one-pagers (ReportLab, US Letter), then the 300 DPI PNGs.
 
-    python3 scripts/make_onepagers.py
+    python3 make_onepagers.py
 
 Writes, in the repository root:
     sorry-detect-one-pager-v0.2.0.pdf / .png
@@ -20,7 +20,7 @@ from reportlab.lib.pagesizes import letter
 from reportlab.pdfgen import canvas
 from reportlab.lib import colors
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parent
 W, H = letter
 LM, RM = 46, W - 46
 
